@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/next" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:background="@drawable/card" android:paddingLeft="16dp" android:paddingRight="16dp" android:paddingTop="8dp" android:paddingBottom="8dp">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/title" android:textStyle="bold" android:textSize="14sp" android:textColor="#FFFFFFFF" android:singleLine="true"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="PATH" android:textStyle="bold" android:textSize="11sp" android:textColor="#FFFFFFFF" android:background="@drawable/tag" android:paddingLeft="6dp" android:paddingRight="6dp"/>
+  </LinearLayout>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="World Trade Center" android:textSize="12sp" android:textColor="#FFC9D8EE" android:singleLine="true"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
+    <TextView android:id="@+id/to_first" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textStyle="bold" android:textSize="19sp" android:textColor="#FFFFFFFF" android:singleLine="true"/>
+    <TextView android:id="@+id/to_rest" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="10dp" android:textSize="13sp" android:textColor="#FFFFFFFF" android:singleLine="true" android:ellipsize="end"/>
+  </LinearLayout>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Newark" android:textSize="12sp" android:textColor="#FFC9D8EE" android:singleLine="true"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
+    <TextView android:id="@+id/back_first" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textStyle="bold" android:textSize="19sp" android:textColor="#FFFFFFFF" android:singleLine="true"/>
+    <TextView android:id="@+id/back_rest" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="10dp" android:textSize="13sp" android:textColor="#FFFFFFFF" android:singleLine="true" android:ellipsize="end"/>
+  </LinearLayout>
+  <TextView android:id="@+id/old" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/old" android:textSize="12sp" android:textColor="#FFFFFFFF" android:visibility="gone"/>
+</LinearLayout>

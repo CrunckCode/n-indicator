@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="title">Próximos desde Harrison</string>
+  <string name="label">Próximos trenes desde Harrison</string>
+  <string name="old">Este horario ya terminó. Actualice N-Indicator.</string>
+</resources>

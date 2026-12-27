@@ -1,0 +1,27 @@
+# Private: the Android signing key. Never commit it.
+signing/
+*.keystore
+*.jks
+password.txt
+*.pem
+.env*
+
+# Made by the tools
+node_modules/
+raw/
+android/out/
+android/assets/
+android/N-Indicator.apk
+/N-Indicator.apk
+tools/*.png
+tools/*.log
+tools/I/
+.idea/
+.vscode/
+android/*.idsig
+android/test/work/
+tools/raw.json
+tools/railraw.json
+tools/busraw.json
+tools/busids.json
+tools/__pycache__/

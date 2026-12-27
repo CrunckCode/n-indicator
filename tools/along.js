@@ -1,0 +1,5 @@
+const fs=require('fs'),T=require('../docs/router.js');const t=new T(JSON.parse(fs.readFileSync('../docs/timetable.json')));let tracks={};
+for(const [a,b,c,f] of JSON.parse(fs.readFileSync('../docs/tracks.json'))){const p=[];let len=0;for(let i=0;i<f.length;i+=2){p.push([f[i],f[i+1]]);if(i)len+=Math.hypot(f[i]-f[i-2],f[i+1]-f[i-1])}(tracks[a]||=[]).push({to:b,c,p,len});(tracks[b]||=[]).push({to:a,c,p:[...p].reverse(),len})}
+const src=fs.readFileSync('../docs/app.js','utf8');const i=src.indexOf('function along');const along=eval('('+src.slice(i,src.indexOf('\n}\n',i)+2)+')');
+const seen={},bad=[];for(const l of t.lines)for(let k=1;k<l.s.length;k++){const a=l.s[k-1],b=l.s[k],key=a+b+t.routes[l.r].c;if(seen[key])continue;seen[key]=1;const p=along(a,b,t.routes[l.r].c);if(!p){bad.push(['none',l.r,a,b]);continue}let len=0;for(let q=1;q<p.length;q++)len+=Math.hypot(p[q][0]-p[q-1][0],p[q][1]-p[q-1][1]);const d=Math.hypot(p[0][0]-p.at(-1)[0],p[0][1]-p.at(-1)[1]);if(len>d*1.7+60)bad.push([l.r,t.stops[a].n,t.stops[b].n,Math.round(len),Math.round(d)].join(' '))}
+console.log(Object.keys(seen).length,'hops; odd:',bad);

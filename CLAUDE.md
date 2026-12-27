@@ -1,0 +1,253 @@
+# N-Indicator: instructions for Claude
+
+Read this file first. It assumes you know nothing about the project. `GUIDE.md` is the version for people, and `README.md` is the short front page.
+
+## 1. What this is
+
+N-Indicator is a New York train app by Deepak Chaudhary. The model is m-Indicator, the app Mumbai uses for its local trains, and the goal is the same thing for New York, starting with trips from Harrison, New Jersey (a PATH station) into New York City.
+
+You pick two stations, or type a street address at either end. The app shows the next trains, where to change, the fare and the route on a map. It covers subway, PATH, NJ Transit trains and light rail, LIRR, Metro-North, city buses, NYC Ferry and Citi Bike. It works without internet.
+
+One set of pages runs in three places:
+
+| Where | How | Version |
+| --- | --- | --- |
+| Website | GitHub Pages serves `docs/` | 9.2 |
+| iPhone | The same website, added to the Home Screen from Safari | 9.2 |
+| Android | The pages packed inside an app (`install/N-Indicator-version-9.1.apk`) | 9.1 |
+
+It is plain HTML, CSS and JavaScript. There is no framework, no bundler and no server. Keep it that way unless Deepak asks for a change.
+
+## 2. What Deepak decided, and why
+
+Do not undo these without asking.
+
+- **Same idea as m-Indicator.** Fast, simple, works offline, and has a drawn rail map. The map uses clear colored lines, bold interchange stations (like Dadar on the Mumbai map) and famous places such as Times Square and Brooklyn Bridge.
+- **The route someone picks is highlighted on the map**, and the steps say which station to start from and where to change.
+- **Addresses work, not only stations.** The app picks the station to start from and the one to walk from at the end.
+- **One app for everything:** suburban trains, buses, ferries, bikes, alerts, widget, step-free routes, three languages and dark mode.
+- **Show both the fastest and the shortest route.**
+- **Labels on the map must not overlap.** This was an early complaint. Run `check.js` after any map change.
+- **It must not embarrass Deepak in front of friends.** Test before saying something works, and say plainly what was not tested.
+- **Look:** professional. Navy `#0F2C59` header, blue `#1552A8` for things to tap, coral `#FF5A3C` only for the destination dot and the logo, green for live and step-free, red only for delays and problems. Official line colors are never changed. The next train comes first on the screen.
+- **Logo:** a white N whose right stem is a coral map pin, on a navy tile with soft corners.
+- **Credit:** "Developed by Deepak Chaudhary" stays in the About section of every version.
+- **Never show a guess as live.** A time is marked Live only when a live feed gave it.
+
+## 3. Rules
+
+1. Never commit the Android signing key (`n-indicator.keystore`, `password.txt`) or any API key. `.gitignore` covers them. Never print their contents.
+2. Commit with the GitHub no-reply email. Never put a personal email in the repository.
+3. After changing any file in `docs/`, raise the number in `NAME` in `docs/sw.js`, for example `n-indicator-12` to `n-indicator-13`. Otherwise phones keep the old copy. Raise the version in `docs/index.html` too.
+4. Every text people see needs a row in `docs/i18n.js`: English | Spanish | Hindi.
+5. Ask Deepak before anything that is hard to undo: deleting a repository, rewriting history, making something public, or spending money.
+6. Deepak's messages are short. If one can be read two ways, take the likely meaning, say which one you took, and go on.
+
+## 4. What is in the folder
+
+```
+docs/       the website and iPhone app (GitHub Pages serves this)
+android/    the Android app around the same pages
+  src/        Main.java (pages, live feeds), Bell.java (alerts), Next.java (widget)
+  build.sh    makes the install file from docs/
+  test/       tests that run without a phone (run.sh)
+install/    the finished Android install file
+tools/      scripts that make the data, map and logo, and the tests
+raw/        downloaded timetable files. Not in the repository. Made by tools/getdata.js
+design/     pictures of the app and the rail map
+logo/       the logo in several forms
+```
+
+### The code in `docs/`
+
+| File | What it does |
+| --- | --- |
+| `index.html` | The page: four sections (Trains, Stations, Map, Fares & more) and one panel that slides up |
+| `app.js` | Everything on screen: search, trips, steps, boards, map, fares, alerts, settings |
+| `router.js` | `Timetable`: finds trips between stations, fares, walking changes, step-free routes |
+| `live.js` | `Live`: reads the live feeds and lays them over the timetable |
+| `addr.js` | `Addresses`: finds a street address and the stations near it, with no internet |
+| `bus.js` | `Buses`: bus boards and direct bus trips |
+| `i18n.js` | `Lang`: turns the English text into Spanish or Hindi as it reaches the screen |
+| `sw.js` | Keeps a copy on the phone, so the website opens without internet |
+| `app.css` | Colors are variables at the top. Later rules override earlier ones, so read to the end |
+
+### The data in `docs/`
+
+| File | Holds | Made by |
+| --- | --- | --- |
+| `timetable.json` | Every station, line, trip and change. One record per line; `k` is its kind: `meta`, `route`, `stop`, `transfers`, `shape`, `line` | `build.py`, `distgen.py`, `railgen.py`, `ferrygen.py`, in that order |
+| `bus.json` | 408 bus lines and about 18,000 stops | `busgen.py` |
+| `addresses.json` | 10,722 streets with house numbers | `addrgen.py` |
+| `acc.json` | Step-free stations and 430 subway elevators | `accgen.py` |
+| `exits.json` | Subway street entrances | `exitgen.js` |
+| `bikes.json` | Citi Bike stations | `bikegen.py` |
+| `map.svg`, `tracks.json` | The city map, and the drawn track between neighboring stations | `mapgen.py` |
+| `region.svg` | The suburbs map | `regionmap.py`, then `ferrygen.py` adds the docks |
+| `places.json` | 25 famous places | by hand |
+| `widget.json` | Trains for the Android widget | `widgetgen.js` |
+
+In `timetable.json` the station systems are `sub` subway, `path` PATH, `lirr`, `mnr` Metro-North, `njt` NJ Transit, `lrt` light rail and `fry` ferry. Times are seconds after midnight, and trips after midnight count past 86,400.
+
+### How it works
+
+1. `app.js` loads `timetable.json` and builds a `Timetable`.
+2. A search calls the router, which works in rounds: stations reachable with one train, then with one change, and so on.
+3. When live times are allowed, `live.js` reads the feeds every few seconds and makes a copy of the timetable with the live times in it. The screens then search that copy. Without live times they use the printed one.
+4. In the Android app the page asks for `/live/<name>`, and `Main.java` fetches the real feed. A normal website reads the feeds directly.
+5. The page finds out it is inside the Android app from `NIndicatorApp` in the browser name. The phone features are in `window.Phone`: `alarm`, `cancel`, `canNotify`, `askNotify`, `settings`, `share`, `look`, `samsung`.
+
+## 5. Set up the Windows computer
+
+1. Install [Git](https://git-scm.com), [Node.js](https://nodejs.org) (version 20 or newer) and Google Chrome.
+2. In this folder run `npm install`. This installs Playwright, which drives Chrome in the tests.
+3. For the data scripts and the Android build, use WSL with Ubuntu: run `wsl --install` in an administrator terminal and restart. This folder is then at `/mnt/d/N-Indicator`. Those scripts were written and tested on Linux, not on Windows.
+
+Ask Deepak before installing anything.
+
+## 6. Run it
+
+```
+cd tools
+node serve.js
+```
+
+Open http://localhost:8124. This small server also passes on the live feeds. It uses `curl`, which Windows already has. The normal website cannot show live PATH times, and neither does this page in a normal browser.
+
+## 7. Test it
+
+Run everything from `tools/`. Start `node serve.js` in one terminal and the tests in another.
+
+| Command | Checks | Needs the server |
+| --- | --- | --- |
+| `node ui9.js` | Location, alerts, sharing, fastest and shortest | yes |
+| `node ui11.js` | Buses, ferries, bikes | yes |
+| `node ui13.js` | Step-free routes and elevators | yes |
+| `node back.js` | Panels, Back button, dark mode | yes |
+| `node uil.js` | Live times | yes |
+| `node off.js` | Works with no internet | yes |
+| `node ovf.js` | Nothing cut off, in 3 languages and 4 widths | yes |
+| `node ui12.js es`, `node ui12.js hi dark` | Text left in English. Station and place names are meant to stay English | yes |
+| `node ui5.js 0 2`, then `node ui5.js 1 2` | Every city station, through the screens. Slow | yes |
+| `node ui10.js 2 0` | Every second suburban station and dock | yes |
+| `node check.js` | Labels on the map overlapping. Must be 0 | no |
+| `node t_trips.js 0`, `node t_step.js`, `node t_short.js 100` | Trips make sense | no |
+| `node bus_smoke.js` | Bus trips make sense | no |
+
+These compare the app with the official files, so run `node getdata.js` first:
+
+- `python3 -I rawboard.py`, then `node t_board.js` (subway and PATH). The dates it checks are written in the script, so change them after a refresh.
+- `python3 -I rail_raw.py ../raw`, then `node t_railboard.js` (suburban). Secaucus differs because the app joins its two levels.
+- `python3 -I bus_raw.py ../raw/bus`, then `node t_bus.js busraw.json` (buses). It also needs `busids.json`, which `busgen.py` writes when you give it that name last.
+
+`ghp.js` and `ios.js` test the iPhone version in WebKit, the engine of Safari. They need Linux with the `webkit2gtk-driver` and `xvfb` packages, and a self-made certificate (`k.pem`, `c.pem`) in `tools/`.
+
+Pick the tests that fit the change. A text change needs `ovf.js` and `ui12.js`. A router change needs the `t_` tests and `ui5.js`.
+
+## 8. Put a new version online
+
+1. Make the change in `docs/` and test it.
+2. Raise the number in `docs/sw.js` and the version in `docs/index.html`.
+3. Commit and push to `main`. GitHub Pages (branch `main`, folder `/docs`) updates by itself in a few minutes.
+4. Open the address and check it. A phone that already has the app downloads the new copy in the background, so it shows the next time the app is opened.
+
+The first time, the expected address is https://crunckcode.github.io/n-indicator/. GitHub Pages on a free account needs a public repository.
+
+## 9. Build the Android install file
+
+In Ubuntu (WSL):
+
+```
+sudo apt install aapt dalvik-exchange apksigner zipalign libandroid-23-java openjdk-21-jdk
+mkdir -p ~/android && cd ~/android
+curl -O https://repo1.maven.org/maven2/org/robolectric/android-all/14-robolectric-10818077/android-all-14-robolectric-10818077.jar
+cd /mnt/d/N-Indicator/android
+ANDROID_JAR=~/android/android-all-14-robolectric-10818077.jar bash build.sh <folder with the signing key>
+```
+
+- Raise `versionCode` (now 11) and `versionName` in `AndroidManifest.xml` first. Android refuses an update with a lower number.
+- **The signing key is not here.** Deepak has it in the project files on claude.ai (`n-indicator/signing`). Keep it outside this repository. Without the same key, a new version cannot install over the old one.
+- Put the result in `install/` with its version in the name, and keep the last tested one.
+- Test the Android code with `JAVA_HOME=<java 8> bash test/run.sh`. It needs Maven and Java 8 (`openjdk-8-jdk`).
+- `targetSdk` stays 34. From 35 on, Android draws pages under the status and navigation bars, so the layout must change first.
+- The first download is 138 MB.
+
+## 10. Refresh the timetables
+
+| Timetable | Ends | Script |
+| --- | --- | --- |
+| MTA buses | **2 January 2027** | `busgen.py` |
+| LIRR | 28 February 2027 | `railgen.py` |
+| PATH | 26 March 2027 | `build.py` |
+| NJ Transit | 1 May 2027 | `railgen.py` |
+| Subway | 15 May 2027 | `build.py` |
+| Metro-North | 22 May 2027 | `railgen.py` |
+
+After those dates the app repeats the last normal week. It says so for buses.
+
+**Buses only:**
+
+```
+cd tools
+node getdata.js bus
+python3 -I busgen.py ../raw/bus ../docs/timetable.json ../docs/bus.json busids.json
+```
+
+**Trains and ferries.** The order matters, because each script adds to the same file:
+
+```
+node getdata.js
+python3 -I build.py
+python3 -I distgen.py ../raw/sub ../raw/path-old ../docs/timetable.json
+python3 -I railgen.py ../raw ../docs/timetable.json
+python3 -I regionmap.py ../raw/land/land.json ../docs/timetable.json ../docs/region.svg
+python3 -I ferrygen.py ../raw/ferry ../docs/timetable.json ../docs/region.svg
+python3 -I accgen.py ../raw
+node widgetgen.js
+```
+
+On 26 December 2026 these steps gave exactly the timetable, bus, step-free, widget and address files that are in `docs/`. The suburbs map came out the same except for a few tiny line ends.
+
+What to check by hand after a refresh:
+
+- **Holiday weeks.** `busgen.py` treats 28 to 31 December 2026 as special days. Look for new holiday dates and change it.
+- **Dates written in the text.** Search `docs/app.js` and `docs/i18n.js` for `2027`: the About text in three languages, the bus note, and the first and last day the app accepts.
+- **Fares.** They are in `docs/router.js` and `docs/app.js`. PATH goes from $3.25 to $3.50 on 3 January 2027, and this is already in. They were checked on 26 December 2026.
+- **New or renamed stations.** Compare the counts the scripts print, look at both maps, and run the comparison tests in part 7.
+- `raw/path-old` is an older PATH file from August 2026, kept in `tools/data/`. The newer one has no track shapes.
+
+Other data: `node exitgen.js ../raw/exits/exits.json`, and `python3 -I bikegen.py ../raw/bike/info.json ../docs/bikes.json`. Addresses come from Overture Maps (`tools/addresses/`, needs the Python package `pyarrow`) and rarely change.
+
+## 11. Where the live times come from
+
+| Feed | Address | Can a website read it? |
+| --- | --- | --- |
+| Subway, LIRR, Metro-North, elevators, notices | api-endpoint.mta.info, no key | yes |
+| Citi Bike | gbfs.lyft.com | yes |
+| PATH | panynj.gov `ridepath.json` | **no**, only the Android app |
+| NYC Ferry | nycferry.connexionz.net | **no**, only the Android app |
+
+## 12. Known limits
+
+- **iPhone:** no widget, no alerts while the app is closed (it shows the time to set in the Clock app), no live PATH or ferry times. These are limits of iPhone web apps and of those two feeds.
+- **iPhone status bar:** do not add `apple-mobile-web-app-status-bar-style: black-translucent`. On iOS 26 and 27 it leaves an empty strip at the bottom of the screen.
+- **iPhone install steps** in the app follow iOS 27 and 26. Apple moves the Share button, so check them after each big iOS update.
+- NJ Transit has no live times and no fares in the app. Buses have no live times.
+- Bus trips are one bus from door to door. A bus and a train are not planned together.
+- The Atlantic City Line, the River Line and ferry shuttle buses are left out.
+- The best train car to stand in is not shown, because nobody publishes it.
+- PATH and NJ Transit elevator outages are not shown.
+- Live ferry times were built after the last boat of the day, so they were never seen working with a running boat.
+- Samsung phones can put rarely used apps to sleep, and then alerts stay silent. The Alerts panel explains the setting.
+- From 2027 Google plans to check who made apps that are installed from outside its store. This may add steps when friends install the Android file.
+
+## 13. What is done and what is left
+
+**Done:** everything in part 1. Deepak runs the Android app on a Galaxy S25 Ultra and says it works well. The iPhone version passed its tests in Safari's engine.
+
+**Left:**
+1. Publish the website (part 8) and try it on a real iPhone.
+2. Refresh the MTA bus times in the first days of January 2027.
+3. Optional: live NJ Transit times. Only Deepak can register for the free developer account.
+4. Optional: live buses. Only Deepak can request the free MTA key.
+5. Optional: live PATH times on iPhone. This needs a small relay server that fetches the PATH feed and lets the website read it, on an account of Deepak's.

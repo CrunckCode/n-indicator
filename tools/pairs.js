@@ -1,0 +1,5 @@
+const T_=require('../docs/router.js'),A_=require('../docs/addr.js'),fs=require('fs');
+const T=new T_(JSON.parse(fs.readFileSync('../docs/timetable.json'))),A=new A_(JSON.parse(fs.readFileSync('../docs/addresses.json')),T);
+const go=(f,t,h=9*3600,day='2026-12-29')=>{const g=x=>{const h=A.search(x,1)[0];if(!h)return [{id:T.stops[x].c,stop:x,walk:0}];return A.near(h.at,h.area,f!="PHAR"&&t!="PHAR"?4:7)};const a=g(f),b=g(t),t0=Date.now(),r=A.best(day,a,b,h);console.log('\n',f,'>',t,Date.now()-t0+'ms');for(const o of r.slice(0,4))console.log('  ',T.stops[o.from.stop].n,o.from.walk/60,'|',T.stops[o.to.stop].n,o.to.walk/60,'| total',Math.round(o.time/60),'$'+o.fare,o.trains)};
+go('PHAR','11 Wall Street');go('PHAR','Wall Street');go('PHAR','350 5th Avenue');go('221 Harrison Avenue, Harrison','350 5th Avenue');go('221 Harrison Avenue, Harrison','11 Wall Street');go('PHAR','200 Central Park West');go('PHAR','1 East 161st Street, Bronx');go('PHAR','37-12 75th street');go('200 water street, brooklyn','PHAR',18*3600);go('PHAR','1000 5th avenue, manhattan')
+go('PHAR','11 Wall Street',2*3600);go('PHAR','100 Washington Street, Hoboken')

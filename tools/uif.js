@@ -1,0 +1,7 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});
+const go=async(name,pat,ua,f)=>{const c=await b.newContext({viewport:{width:360,height:740},hasTouch:true,isMobile:true,...(ua?{userAgent:'Android NIndicatorApp/1.0'}:{})}),p=await c.newPage(),er=[];p.on('pageerror',e=>er.push(e.message));if(pat)await p.route(pat,r=>f?f(r):r.abort());await p.goto('http://localhost:8124/index.html');await p.waitForSelector('.hero');await p.waitForSelector('.lv:not(.wait)',{timeout:20000});await p.click('#to');await p.fill('#q','times squ');await p.click('.res');await p.waitForTimeout(300);
+const t=q=>p.$eval(q,e=>e.innerText.replace(/\n+/g,' / '));console.log(name,'|',(await t('#live')).slice(0,170),'|',(await t('.hero')).slice(0,80),'| sideways',await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),er);return p};
+await go('PATH down',/live\/path/,1);await go('subway down',/live\/mta/,1);await go('garbage',/live\//,1,r=>r.fulfill({status:200,body:'<html>login</html>'}));await go('all 502',/live\//,1,r=>r.fulfill({status:502,body:''}));
+const p=await go('website, no app',null,0);
+await p.click('#later');for(const [d,h] of [['2027-01-02','11:00'],['2027-01-03','11:00'],['2026-12-28','23:30']]){await p.fill('#day',d);await p.fill('#time',h);await p.waitForTimeout(200);console.log(d,h,(await p.$eval('#live',e=>e.innerText.replace(/\n+/g,' / '))).slice(0,500))}
+await p.screenshot({path:'./pw.png'});await b.close()})().catch(e=>{console.log(e.message);process.exit(1)})

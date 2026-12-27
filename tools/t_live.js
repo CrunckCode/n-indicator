@@ -1,0 +1,16 @@
+// Real live feeds laid over the timetable. node t_live.js <folder of saved feeds>
+const fs=require('fs'),T_=require('../docs/router.js'),L=require('../docs/live.js'),D=process.argv[2]||'../raw/live/real/';const T=new T_(JSON.parse(fs.readFileSync('../docs/timetable.json')));
+const V=new L(T,{});let u=0;for(const f of L.FEEDS){const x=L.parse(new Uint8Array(fs.readFileSync(D+'mta'+f)));V.feeds[f]=x;u=Math.max(u,x.t);console.log((f||'123').padEnd(6),'trips',x.trips.length,'moving',x.trips.filter(t=>t.on).length,'time',new Date(x.t*1000).toISOString(),'until',Object.entries(x.until).map(([r,e])=>r+':'+Math.round((e-x.t)/60)).join(' '))}
+V.news=[];V.path=L.parsePath(JSON.parse(fs.readFileSync(D+'path')));V.alerts=L.parseAlerts(JSON.parse(fs.readFileSync(D+'alerts')));
+const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date(u*1000)).map(x=>[x.type,x.value]));const now={day:`${p.year}-${p.month}-${p.day}`,s:+p.hour*3600+ +p.minute*60+ +p.second};
+const t0=Date.now(),X=V.mix(now,u);console.log('mix',Date.now()-t0,'ms',X.live,now);
+const sub=X.lines.slice(T.lines.length).map((l,i)=>[l,X.net(now.day)[T.lines.length+i][0]]).filter(x=>x[0].r[0]!=='P'),hit=sub.filter(x=>Object.keys(x[1].plan).length);console.log('subway live trips',sub.length,'matched to the timetable',hit.length);
+const by={};for(const [l,t] of sub){const k=Object.keys(t.plan).length>0;(by[l.r]||=[0,0])[k?0:1]++}console.log('matched/unmatched by line',JSON.stringify(by));
+const late=hit.filter(x=>x[1].live===2).map(([l,t])=>{const s=l.s.find(s=>t.plan[s]!=null);return s?Math.round((t.b+t.rel[l.s.indexOf(s)]-t.plan[s])/60):null}).filter(x=>x!=null).sort((a,b)=>a-b);console.log('minutes late: median',late[late.length>>1],'min',late[0],'max',late.at(-1),'n',late.length);
+const f=s=>new Date((s+18000)*1000).toISOString().slice(11,19).replace(/^(..)/,(m)=>String((+m+19)%24).padStart(2,'0'));
+for(const s of ['PHAR','127','142'])console.log('\n',T.stops[s].n,X.board(now.day,T.stops[s].c,now.s,2400).slice(0,14).map(l=>`${l.r} ${T.stops[l.to].n} ${f(l.dep)} ${JSON.stringify(L.state(l))}`).join('\n   '));
+for(const b of ['PWTC','127','P33S'])for(const j of X.journeys(now.day,'PHAR',T.stops[b].c,now.s,3))console.log(b,f(j.dep),f(j.arr),j.legs.filter(l=>l.trip).map(l=>l.r+(L.state(l)?'*':'')).join());
+let R=Object.keys(T.places),bad=0,n=0,none=0,liveN=0;const t1=Date.now();for(let i=0;i<R.length;i++){const a=R[i],b=R[(i*37+11)%R.length];if(a===b)continue;const j=X.plan(now.day,a,b,now.s);n++;if(!j){none++;console.log('none',T.places[a].name,T.places[b].name);continue}let t=now.s;for(const l of j.legs){if(l.trip){if(l.dep<t||l.arr<l.dep||X.skip(l.L,l.i,l.dep,l.trip))bad++;if(L.state(l))liveN++;t=l.arr}else t+=0}}console.log('trips',n,'bad',bad,'none',none,'live legs',liveN,Date.now()-t1+'ms');
+let quick=0;for(const [l,t] of sub)for(let i=1;i<l.s.length;i++)if(t.b+t.rel[i]>now.s+60&&t.rel[i]-t.rel[i-1]<15)quick++;console.log('impossible hops',quick);
+const al=V.alertsFor(['A','1','L'],[],u);console.log('alerts',V.alerts.length,'now on A 1 L',al.length,al.slice(0,3).map(a=>[a.kind,a.head,a.when]));
+module.exports={V,X,T,now,u};

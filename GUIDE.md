@@ -1,0 +1,152 @@
+# N-Indicator guide
+
+This guide has two parts: how to use the app, and how it was built.
+
+![The app in light mode](design/version-9-light.png)
+
+---
+
+# Part 1: Using the app
+
+## Install it
+
+**Android**
+
+1. Copy `install/N-Indicator-version-9.1.apk` to the phone, or download it there.
+2. Tap the file. If the phone asks, allow installing from that app.
+3. On a Samsung phone, Auto Blocker may stop it. Turn it off in Settings, Security and privacy, Auto Blocker, install the app, then turn it on again.
+4. Open N-Indicator.
+
+**iPhone** (once the website is online)
+
+1. Open the web address in Safari.
+2. Tap the menu at the left end of the address bar, then Share. On iOS 26 the menu is three dots on the right. If you see a Share button instead, tap that.
+3. Tap View More or scroll down, then tap Add to Home Screen.
+4. Leave Open as Web App on and tap Add.
+5. Open it from the Home Screen once while you have internet. After that it opens without internet too.
+
+![The app on an iPhone](design/iphone-preview.png)
+
+## Find a train
+
+1. On **Trains**, tap **From** and choose a station, a famous place or a street address. **My location** works too.
+2. Tap **To** and do the same. The round button with arrows swaps them.
+3. The next train is at the top, with the minutes until it leaves. Other routes and later trains are below.
+
+- **Steps** says what to do, one line at a time: which station, which train, where to change, where to get off.
+- **Map** shows the route in color on the map.
+- **Alerts** reminds you when to leave, when to get off, and when the last good train goes.
+- **Share** sends the trip as text.
+- **Fastest** and **Shortest** mark the quickest route and the one with the fewest miles.
+- The **star** saves a trip.
+- The **wheelchair** button shows only step-free routes.
+- **Pick a time** plans for another day or hour.
+
+**Example.** From Harrison to an address on Wall Street, the app says to start at Harrison, which station to get off at, and how to walk the rest.
+
+## The other screens
+
+- **Stations:** the next trains at any station. It also has nearby buses and Citi Bike, elevators and street exits.
+- **Map:** the city map and a suburbs map. Tap a station to see its trains.
+- **Fares & more:** ticket prices, a taxi estimate, famous places, language (English, Spanish, Hindi), light or dark look, help numbers and the About section.
+
+## What the times mean
+
+- **Live** means the time comes from the railroad right now.
+- A time with no mark comes from the printed timetable.
+- With no internet, every time is a timetable time.
+
+## Android and iPhone side by side
+
+| | Android | iPhone |
+| --- | --- | --- |
+| Routes, map, fares, addresses | Yes | Yes |
+| Works without internet | Yes | Yes |
+| Live subway, LIRR, Metro-North | Yes | Yes |
+| Live PATH and NYC Ferry | Yes | No, timetable times |
+| Live NJ Transit and buses | No, timetable times | No, timetable times |
+| Alerts with the app closed | Yes | No. It shows the time to set in the Clock app |
+| Home screen widget | Yes, trains from Harrison | No |
+
+## If something is wrong
+
+- **An alert did not ring on a Samsung phone.** Go to Settings, Apps, N-Indicator, Battery and choose Unrestricted.
+- **It cannot find you.** Allow location for the app, or type an address.
+- **No live times.** Check the internet connection. The timetable still works.
+- **Old times.** Timetables end on certain dates in 2027, and the app then repeats the last week. The dates are in the About section.
+
+## Privacy
+
+Your location and the addresses you type stay on the phone. The one exception is when you open a Google Maps link, which sends the trip to Google Maps.
+
+---
+
+# Part 2: How it was built
+
+## The idea
+
+People in Mumbai use m-Indicator to catch local trains. Deepak Chaudhary wanted the same for New York, starting from Harrison in New Jersey, where one trip can use PATH, the subway and a walk, each run by someone else.
+
+Deepak decided what the app should do, tried each version and asked for changes. Claude, an AI assistant made by Anthropic, wrote and tested the code.
+
+## Step by step
+
+All of this happened on 26 December 2026. Each version was finished and tested before the next one began.
+
+| Version | What Deepak asked for | What was added |
+| --- | --- | --- |
+| 1 | An app like m-Indicator, with a map in the same style and famous places | Subway and PATH timetables, station boards, the drawn map, fares |
+| 2 | Clear steps, the route shown on the map, no overlapping names | Numbered directions, several routes, highlighting, bold change stations |
+| 3 | "Give it an address and it tells me the nearest station" | Address search that works offline, with walks at both ends |
+| 4 | Live times | Live subway and PATH times, delays and notices |
+| 4.1 | A professional logo | The N with a map pin |
+| 5 | One app for everything, plus fastest and shortest routes | My location, alerts, sharing, distances, the credit |
+| 6 | | NJ Transit trains, light rail, LIRR and Metro-North, and the suburbs map |
+| 7 | | City buses, NYC Ferry and Citi Bike |
+| 8 | | Spanish and Hindi, dark mode, widget, step-free routes, elevators, street exits |
+| 9 | A professional look | The new design: the next train first, calm colors, one row of actions |
+| 9.1 | It must suit a Galaxy S25 Ultra | Dark mode follows the phone, and Back closes panels |
+| 9.2 | An iPhone version | The website that installs on the Home Screen |
+
+## Where the information comes from
+
+Everything comes from official or open sources.
+
+| Information | Source |
+| --- | --- |
+| Subway, bus, LIRR and Metro-North timetables, live times, elevators | MTA |
+| PATH timetable and live times | Port Authority of New York and New Jersey |
+| NJ Transit trains, light rail and buses | NJ Transit |
+| Ferries | NYC Ferry |
+| Bikes | Citi Bike |
+| Subway entrances | New York State open data |
+| Street addresses | Overture Maps Foundation |
+| Coastline on the suburbs map | Natural Earth |
+
+## How it works, in plain words
+
+1. **The timetables are shrunk.** The official files are very large. Scripts turn them into small files that fit on a phone, so the app needs no internet.
+2. **The phone plans the trip itself.** It first finds every station you can reach on one train, then with one change, then two, and keeps the best.
+3. **Live times are laid on top.** When there is internet, the app replaces the printed times with live ones and searches again.
+4. **The map is drawn by a script.** It places every line and name, and another script checks that no names overlap.
+5. **One set of pages does everything.** The website, the iPhone version and the Android app use the same pages. The Android app adds alerts, the widget and more live times around them.
+
+## How it was tested
+
+- Every subway and PATH station was searched and opened through the real screens, and so were the suburban stations and ferry docks.
+- Station boards were compared with the official timetable files.
+- 300 street addresses were tried from start to finish.
+- All 496 subway platforms were compared with the state's own list of step-free stations.
+- Every screen was checked for cut-off text in three languages and several phone sizes, in light and dark.
+- The app was tested with no internet, with broken live feeds, and with location turned off.
+- Deepak runs it on a Galaxy S25 Ultra. The iPhone version was tested in the engine Safari uses, but not yet on a real iPhone.
+
+The tests found real mistakes, and they were fixed. Two examples: one station was wrongly marked step-free, and the widget showed a train during the hour that is skipped when the clocks change in March.
+
+## Keeping it up to date
+
+Timetables expire, and the first to end is the MTA bus timetable on 2 January 2027. To refresh them or to change the app, open this folder in VS Code and ask Claude. It reads `CLAUDE.md`, which has every step.
+
+---
+
+Developed by **Deepak Chaudhary**. N-Indicator is not connected with the MTA, PATH, NJ Transit, NYC Ferry, Citi Bike or m-Indicator.

@@ -1,0 +1,6 @@
+const fs=require('fs'),T_=require('../docs/router.js');const T=new T_(JSON.parse(fs.readFileSync('../docs/timetable.json'))),R=JSON.parse(fs.readFileSync('raw.json'));
+let n=0,bad=[],st=new Set();const lo=5*3600,hi=86400;
+for(const [d,pd,day,prev,pprev] of [['W','20261229','2026-12-29','W','20261229'],['W','20261231','2026-12-31','W','20261229'],['U','20270101','2027-01-01','W','20261231'],['S','20270102','2027-01-02','U','20270101'],['U','20270103','2027-01-03','S','20270102'],['W','20270112','2027-01-12','W','20270112'],['S','20270116','2027-01-16','W','20270112'],['U','20270117','2027-01-17','S','20270116'],['S','20270118','2027-01-18','U','20270117']])for(const s of Object.values(T.stops).filter(s=>["sub","path"].includes(s.s))){const P=s.s==='path',k=P?'P:'+(s.n==='Newark Penn Station'?'Newark':s.n):s.id,a=R[P?pd:d][k]||[],b=R[P?pprev:prev][k]||[];
+const w=[...a.filter(x=>x[0]>=lo&&x[0]<hi),...b.map(x=>[x[0]-86400,x[1]]).filter(x=>x[0]>=lo)].map(x=>x[0]+' '+(P?'P':'')+x[1]).sort();
+const g=T.board(day,s.c,lo,hi-lo).filter(x=>x.from===s.id).map(x=>x.dep+' '+x.r).sort();n+=w.length;st.add(s.id);if(w.join()!==g.join())bad.push([day,s.id,s.n,w.length,g.length])}
+console.log('stations',st.size,'departures compared',n,'mismatched station-days',bad.length,bad.slice(0,8));

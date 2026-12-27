@@ -1,0 +1,4 @@
+// Direct bus trips between many random points: every one must be a real run in the timetable and reach the door later than it leaves
+global.Timetable=require('../docs/router.js');const B=require('../docs/bus.js'),b=new B(require('../docs/bus.json'));let s=7;const r=n=>(s=(s*48271)%2147483647)%n;let n=0,bad=0,t=0,mx=0,none=0;
+for(let i=0;i<4000;i++){const a=b.stops[r(b.stops.length)],z=b.stops.filter(x=>Math.abs(x.y-a.y)<.03&&Math.abs(x.x-a.x)<.03);const c=z[r(z.length)],T=Date.now(),l=b.direct(a,c,['2026-12-29','2027-01-01','2027-01-02','2027-01-04'][i%4],r(1440),{'2027-01-01':'U'});const w=Date.now()-T;t+=w;mx=Math.max(mx,w);if(!l.length)none++;for(const o of l){n++;const q=B.rel(o.p,o.k);if(o.arr<o.dep||o.j<=o.i||o.b+q[o.i]!==o.dep||o.b+q[o.j]!==o.arr||o.w0>13||o.w1>13||isNaN(o.end))bad++}}
+console.log({trips:n,bad,none,avg:t/4000,mx})

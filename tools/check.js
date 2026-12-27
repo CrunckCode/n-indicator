@@ -1,0 +1,14 @@
+// real overlap check: every label against every other label, box, bullet and badge
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});const p=await b.newPage();await p.setContent('<style>@font-face{font-family:"Inter Tight";src:url(data:font/woff2;base64,'+fs.readFileSync('../docs/inter-tight.woff2').toString('base64')+');font-weight:100 900}</style>'+fs.readFileSync('../docs/map.svg','utf8'));await p.evaluate(()=>document.fonts.ready);
+const r=await p.evaluate(()=>{const svg=document.querySelector('svg'),inv=svg.getScreenCTM().inverse(),it=[];
+const quad=(e,k)=>{const b=e.getBBox(),m=inv.multiply(e.getScreenCTM());return [[b.x,b.y+b.height*k],[b.x+b.width,b.y+b.height*k],[b.x+b.width,b.y+b.height*(1-k)],[b.x,b.y+b.height*(1-k)]].map(([x,y])=>[m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f])};
+const wid={};
+document.querySelectorAll('.st').forEach((g,n)=>{g.querySelectorAll(':scope>text').forEach(e=>{it.push({t:e.textContent,k:'label',q:quad(e,.18)});wid[e.textContent+'|'+e.getAttribute('font-size')]=e.getBBox().width});g.querySelectorAll('rect').forEach(e=>it.push({t:g.querySelector('title').textContent,k:'mark',id:g.dataset.id,q:quad(e,0)}))});
+document.querySelectorAll('g[pointer-events] rect').forEach(e=>it.push({t:'box',k:'box',q:quad(e,0)}));
+document.querySelectorAll('.pl').forEach(g=>{it.push({t:g.querySelector('text').textContent,k:'place',q:quad(g.querySelector('text'),.15)},{t:g.querySelector('text').textContent,k:'icon',q:quad(g.querySelector('rect'),0)})});
+document.querySelectorAll('svg>circle').forEach(e=>it.push({t:'bullet',k:'bullet',q:quad(e,.05)}));
+document.querySelectorAll('svg>text').forEach(e=>e.textContent.length>1&&it.push({t:e.textContent,k:'place',q:quad(e,.2)}));document.querySelectorAll('svg>g[font-size="9.5"] text').forEach(e=>it.push({t:e.textContent,k:'min',q:quad(e,.15)}));
+const ax=q=>[0,1].map(i=>{const a=q[i],b=q[i+1];const d=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...d);return[d[0]/l,d[1]/l]});
+const hit=(a,b)=>[...ax(a),...ax(b)].reduce((m,[x,y])=>{const p=a.map(v=>v[0]*x+v[1]*y),q=b.map(v=>v[0]*x+v[1]*y);return Math.min(m,Math.min(Math.max(...p),Math.max(...q))-Math.max(Math.min(...p),Math.min(...q)))},99);
+const out=[];for(let i=0;i<it.length;i++)for(let j=i+1;j<it.length;j++){const a=it[i],b=it[j];if(!['label','place','icon'].includes(a.k)&&!['label','place','icon'].includes(b.k))continue;if(a.t===b.t&&(a.k==='place'||a.k==='icon'))continue;const h=hit(a.q,b.q);if(h>1)out.push(`${h.toFixed(1)} ${a.k}:${a.t} x ${b.k}:${b.t} @${a.q[0].map(Math.round)}`)}return{out,wid,n:it.length}});
+if(process.argv[2])fs.writeFileSync('./wid.json',JSON.stringify(r.wid));console.log(r.n,'items,',r.out.length,'overlaps');console.log(r.out.join('\n'));await b.close()})()

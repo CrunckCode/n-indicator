@@ -1,0 +1,5 @@
+// Makes ../docs/widget.json for the home screen widget: Harrison's PATH trains for every date in the timetable.
+// { from: first date, days: one letter for each date, sets: { letter: [[minutes to World Trade Center], [minutes to Newark]] } }
+const fs=require('fs'),R=require('../docs/router.js'),T=new R(JSON.parse(fs.readFileSync('../docs/timetable.json')));const sets={},seen=new Map();let days='',d=T.meta.from_;const from=d;
+for(;d<=T.meta.to;d=R.shift(d,1)){const b=T.board(d,T.stops.PHAR.c,0,86400),m=z=>[...new Set(b.filter(x=>x.to===z).map(x=>Math.floor(x.dep/60)))].sort((a,b)=>a-b),v=[m('PWTC'),m('PNWK')],k=JSON.stringify(v);if(!seen.has(k)){seen.set(k,String.fromCharCode(65+seen.size));sets[seen.get(k)]=v}days+=seen.get(k);for(const x of b)if(!['PWTC','PNWK'].includes(x.to))console.log(d,'other',x.to)}
+fs.writeFileSync('../docs/widget.json',JSON.stringify({from,days,sets}));console.log(from,days,Object.keys(sets).length,fs.statSync('../docs/widget.json').size,Object.entries(sets).map(([k,v])=>k+v[0].length+'/'+v[1].length).join(' '));

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="title">Next from Harrison</string>
+  <string name="label">Next trains from Harrison</string>
+  <string name="old">This timetable has run out. Update N-Indicator.</string>
+</resources>

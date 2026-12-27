@@ -1,0 +1,9 @@
+{
+  "name": "n-indicator",
+  "version": "9.2.0",
+  "private": true,
+  "description": "New York train times on your phone",
+  "author": "Deepak Chaudhary",
+  "scripts": { "start": "cd tools && node serve.js" },
+  "devDependencies": { "playwright": "^1.50.0" }
+}

@@ -1,0 +1,175 @@
+package app.nindicator;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.NotificationManager;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.view.View;
+import android.webkit.GeolocationPermissions;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+/** Shows the N-Indicator pages packed inside the app, so it works with no signal. */
+public class Main extends Activity {
+  private static final String HOST = "appassets.androidplatform.net";
+  private static final String MTA = "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/";
+  private static final int PLACE = 1, BELLS = 2;
+  private WebView web;
+  private GeolocationPermissions.Callback asked;
+  private String askedBy;
+
+  @Override protected void onCreate(Bundle state) {
+    super.onCreate(state);
+    web = new WebView(this);
+    web.setBackgroundColor(getColor(R.color.page));
+    look("");
+    WebSettings s = web.getSettings();
+    s.setJavaScriptEnabled(true);
+    s.setDomStorageEnabled(true);
+    s.setAllowFileAccess(false);
+    s.setAllowContentAccess(false);
+    s.setTextZoom(100);
+    s.setUserAgentString(s.getUserAgentString() + " NIndicatorApp/1.0");
+    web.setWebViewClient(new WebViewClient() {
+      @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+        Uri u = r.getUrl();
+        if (!HOST.equals(u.getHost())) return null;
+        String name = u.getLastPathSegment();
+        if (u.getPath() != null && u.getPath().startsWith("/live/")) return live(name);
+        try {
+          return new WebResourceResponse(type(name), "utf-8", getAssets().open(name == null ? "index.html" : name));
+        } catch (IOException e) {
+          return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, null);
+        }
+      }
+      public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+        if (HOST.equals(r.getUrl().getHost())) return false;
+        try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); } catch (RuntimeException e) { /* no browser on this phone */ }
+        return true;
+      }
+    });
+    // The page asks for a position; this passes the question on to the phone's own permission box
+    web.setWebChromeClient(new WebChromeClient() {
+      @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback answer) {
+        if (!HOST.equals(Uri.parse(origin).getHost())) { answer.invoke(origin, false, false); return; }
+        if (mayLocate()) { answer.invoke(origin, true, false); return; }
+        asked = answer; askedBy = origin;
+        requestPermissions(new String[] { Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION }, PLACE);
+      }
+    });
+    web.addJavascriptInterface(new Phone(), "Phone");
+    setContentView(web);
+    if (state == null || web.restoreState(state) == null) web.loadUrl("https://" + HOST + "/index.html");
+  }
+
+  /** Colors the phone's own bars to match the page: "light", "dark", or "" for the same as the phone. */
+  private void look(String want) {
+    boolean night = want.isEmpty() ? (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES : want.equals("dark");
+    getWindow().setStatusBarColor(night ? 0xFF0D1C36 : 0xFF0F2C59);
+    // Before Android 8 the buttons cannot be dark, so the bar stays navy there
+    getWindow().setNavigationBarColor(night ? 0xFF151F2F : Build.VERSION.SDK_INT < 26 ? 0xFF0F2C59 : 0xFFFFFFFF);
+    if (Build.VERSION.SDK_INT >= 26) web.setSystemUiVisibility(night ? 0 : View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+  }
+
+  private boolean mayLocate() {
+    return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+  }
+
+  private boolean mayRing() {
+    return (Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
+        && getSystemService(NotificationManager.class).areNotificationsEnabled();
+  }
+
+  @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) {
+    super.onRequestPermissionsResult(code, names, results);
+    if (code == PLACE && asked != null) { asked.invoke(askedBy, mayLocate(), false); asked = null; }
+    if (code == BELLS) tell(mayRing());
+  }
+
+  private void tell(boolean ok) { web.evaluateJavascript("window.fromPhone && fromPhone('notify', " + ok + ")", null); }
+
+  /** What the app's own pages may ask of the phone. Other sites open in the browser, so they never reach this. */
+  final class Phone {
+    @JavascriptInterface public void alarm(int id, String at, String title, String text) { Bell.set(Main.this, id, Long.parseLong(at), title, text); }
+    @JavascriptInterface public void cancel(int id) { Bell.cancel(Main.this, id); }
+    @JavascriptInterface public void look(final String want) {
+      runOnUiThread(new Runnable() { @Override public void run() { Main.this.look(want == null ? "" : want); } });
+    }
+    @JavascriptInterface public boolean samsung() { return "samsung".equalsIgnoreCase(Build.MANUFACTURER); }
+    @JavascriptInterface public boolean canNotify() { return mayRing(); }
+    @JavascriptInterface public void askNotify() {
+      runOnUiThread(new Runnable() { @Override public void run() {
+        if (Build.VERSION.SDK_INT >= 33 && !mayRing()) requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, BELLS); else tell(mayRing());
+      } });
+    }
+    @JavascriptInterface public void settings() {
+      startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null)));
+    }
+    @JavascriptInterface public void share(String text) {
+      startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Share this trip"));
+    }
+  }
+
+  /** Fetches one of the official live feeds. A web page may not read other sites, so the app does it. */
+  private static WebResourceResponse live(String name) {
+    String at = null;
+    if ("path".equals(name)) at = "https://www.panynj.gov/bin/portauthority/ridepath.json";
+    else if ("news".equals(name)) at = "https://www.panynj.gov/bin/portauthority/everbridge/incidents?status=All&department=Path";
+    else if ("ferry".equals(name)) at = "https://nycferry.connexionz.net/rtt/public/utility/gtfsrealtime.aspx/tripupdate";
+    else if ("bikes".equals(name)) at = "https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_status.json";
+    else if ("alerts".equals(name)) at = MTA + "camsys%2Fsubway-alerts.json";
+    else if ("lirr".equals(name) || "mnr".equals(name)) at = MTA + name + "%2Fgtfs-" + name;
+    else if ("lifts".equals(name)) at = MTA + "nyct%2Fnyct_ene.json";
+    else if ("lirralerts".equals(name) || "mnralerts".equals(name)) at = MTA + "camsys%2F" + name.replace("alerts", "-alerts.json");
+    else if (name != null && name.matches("mta(-(ace|bdfm|g|jz|nqrw|l|si))?")) at = MTA + "nyct%2Fgtfs" + name.substring(3);
+    try {
+      if (at == null) throw new IOException("unknown feed");
+      HttpURLConnection c = (HttpURLConnection) new URL(at).openConnection();
+      c.setConnectTimeout(8000);
+      c.setReadTimeout(10000);
+      c.setUseCaches(false);
+      c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) NIndicatorApp/1.0");
+      if (c.getResponseCode() != 200) throw new IOException("status " + c.getResponseCode());
+      return new WebResourceResponse("application/octet-stream", null, c.getInputStream());
+    } catch (IOException e) {
+      return new WebResourceResponse("text/plain", "utf-8", 502, "Not available", null, new java.io.ByteArrayInputStream(new byte[0]));
+    }
+  }
+
+  private static String type(String n) {
+    if (n == null || n.endsWith(".html")) return "text/html";
+    if (n.endsWith(".js")) return "text/javascript";
+    if (n.endsWith(".css")) return "text/css";
+    if (n.endsWith(".json")) return "application/json";
+    if (n.endsWith(".svg")) return "image/svg+xml";
+    if (n.endsWith(".woff2")) return "font/woff2";
+    return "image/png";
+  }
+
+  @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
+
+  /** Back closes an open panel first, then goes to the screen before, then leaves the app. */
+  @Override public void onBackPressed() {
+    web.evaluateJavascript("!!(window.closePanel && closePanel())", new ValueCallback<String>() {
+      @Override public void onReceiveValue(String closed) { if (!"true".equals(closed)) leave(); }
+    });
+  }
+
+  private void leave() { if (isFinishing()) return; if (web.canGoBack()) web.goBack(); else finish(); }
+}

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>N-Indicator</title>
+<meta name="author" content="Deepak Chaudhary">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F2C59">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="New York train times on your phone: subway, PATH, NJ Transit, LIRR, Metro-North, buses, NYC Ferry and Citi Bike, with routes, a rail map and fares. Works without internet.">
+<meta property="og:title" content="N-Indicator">
+<meta property="og:description" content="New York train times, routes and rail map.">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="N-Indicator">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1><svg viewBox="96 80 326 348" aria-hidden="true"><clipPath id="lg"><path d="M0 0H302V512H0Z"/></clipPath><path d="M134 390V158L344 390" fill="none" stroke="#fff" stroke-width="62" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#lg)"/><path d="M344 390V226" fill="none" stroke="#FF5A3C" stroke-width="62" stroke-linecap="round"/><path d="M344 88a70 70 0 1 0 0 140a70 70 0 1 0 0-140Zm0 43a27 27 0 1 1 0 54a27 27 0 1 1 0-54Z" fill="#FF5A3C" stroke="none" fill-rule="evenodd"/></svg>N-Indicator</h1>
+  <nav id="nav" aria-label="Sections">
+    <a href="#trains"><svg viewBox="0 0 24 24"><path d="M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM4 11h16M8 18l-2 3M16 18l2 3M8 14.6h.1M16 14.6h.1"/></svg>Trains</a>
+    <a href="#stations"><svg viewBox="0 0 24 24"><path d="M3 5h18v11H3ZM7 9h6M7 12h10M12 16v5"/></svg>Stations</a>
+    <a href="#map"><svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15M15 6v15"/></svg>Map</a>
+    <a href="#more"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Fares &amp; more</a>
+  </nav>
+</header>
+<main>
+  <section id="v-trains">
+    <div class="ask">
+      <div class="pair">
+        <button id="from" class="pick"><small>From</small><b></b></button>
+        <button id="to" class="pick"><small>To</small><b></b></button>
+        <button id="swap" aria-label="Swap From and To"><svg viewBox="0 0 24 24"><path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/></svg></button>
+      </div>
+      <div class="when">
+        <button id="now" aria-pressed="true">Leave now</button><button id="later">Pick a time</button>
+        <input id="day" type="date" aria-label="Date"><input id="time" type="time" aria-label="Time">
+        <button id="step" role="switch" aria-checked="false" aria-label="Step-free only"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="4" r="1.6"/><path d="M11 8v6h5l2.500 5M11 10.500h4M8.500 11.300a5 5 0 1 0 6.200 6.500"/></svg></button>
+        <button id="save" aria-pressed="false" aria-label="Save this trip"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.2L12 17.1l-5.6 3.1L7.6 14 3 9.600l6.3-.8Z"/></svg></button>
+      </div>
+    </div>
+    <div id="hs"></div>
+    <div id="trips" class="chips"></div>
+    <div id="bells"></div>
+    <div id="live"></div>
+    <div id="note"></div>
+    <div id="list" aria-live="polite"><p class="load">Loading the timetable…</p></div>
+  </section>
+  <section id="v-stations" hidden>
+    <div class="ask"><button id="stn" class="pick"><small>Station, address or bus</small><b></b></button></div>
+    <div class="seg" id="seg"><button data-seg="rail">Trains</button><button data-seg="bus">Buses</button><button data-seg="bike">Citi Bike</button></div>
+    <div id="live2"></div><div id="board"></div>
+  </section>
+  <section id="v-map" hidden>
+    <div class="tools"><button data-go="har">Harrison</button><button data-go="mid">Midtown</button><button data-go="far" id="far">Suburbs</button><button data-go="all">All</button><span></span><button data-z="0.7" aria-label="Zoom out">−</button><button data-z="1.45" aria-label="Zoom in">+</button></div>
+    <div id="rbar" hidden></div>
+    <div id="map" tabindex="0" aria-label="Rail map. Tap a station to see its trains."></div>
+  </section>
+  <section id="v-more" hidden>
+    <div class="chips jump" id="jump"><button data-to="h-set">Settings</button><button data-to="h-pl">Famous places</button><button data-to="h-fare">Fares</button><button data-to="h-taxi">Taxi</button><button data-to="h-help">Help</button><button data-to="h-about">About</button></div>
+    <h2 id="h-set">Settings</h2>
+    <div class="taxi">
+      <label>Language<select id="lang"><option value="en">English</option><option value="es">Español</option><option value="hi">हिन्दी</option></select></label>
+      <label>Look<select id="theme"><option value="">Same as phone</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    </div>
+    <p class="fine" id="lnote" hidden>Station names and MTA or PATH notices stay in English.</p>
+    <h2 id="h-pl">Famous places</h2><p>Tap a place for trains from your starting station.</p>
+    <div id="places" class="rows"></div>
+    <h2 id="h-fare">Fares</h2><div id="fares" class="rows"></div>
+    <h2 id="h-taxi">Yellow taxi estimate</h2>
+    <div class="taxi">
+      <label>Distance, miles<input id="mi" type="number" inputmode="decimal" min="0" step="0.1" value="3"></label>
+      <label>Minutes stopped or slow<input id="slow" type="number" inputmode="numeric" min="0" value="6"></label>
+      <label>When<select id="tw"><option value="0">Normal hours</option><option value="2.5">Weekday 4 to 8 pm</option><option value="1">Night, 8 pm to 6 am</option></select></label>
+      <label>Area<select id="ta"><option value="3.25">Manhattan, 60 St or south</option><option value="2.5">Manhattan, 60 to 96 St</option><option value="0">Outside those areas</option></select></label>
+      <output id="taxi"></output>
+    </div>
+    <h2 id="h-help">Service changes and help</h2><div id="help" class="rows"></div>
+    <div id="install"></div>
+    <h2 id="h-about">About</h2>
+    <div class="credit"><span><svg viewBox="96 80 326 348" aria-hidden="true"><clipPath id="lg2"><path d="M0 0H302V512H0Z"/></clipPath><path d="M134 390V158L344 390" fill="none" stroke="#fff" stroke-width="62" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#lg2)"/><path d="M344 390V226" fill="none" stroke="#FF5A3C" stroke-width="62" stroke-linecap="round"/><path d="M344 88a70 70 0 1 0 0 140a70 70 0 1 0 0-140Zm0 43a27 27 0 1 1 0 54a27 27 0 1 1 0-54Z" fill="#FF5A3C" stroke="none" fill-rule="evenodd"/></svg></span><p><b>N-Indicator</b><br>Developed by <b>Deepak Chaudhary</b><br><small>Version 9.2</small></p></div>
+    <p class="fine" id="about"></p>
+  </section>
+</main>
+<dialog id="sheet"><div class="bar"><h2 id="st"></h2><button id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="sq" hidden><input id="q" type="search" placeholder="Station, place or address" autocomplete="off" aria-label="Search stations"></div><div id="sb"></div></dialog>
+<script src="i18n.js"></script>
+<script src="router.js"></script>
+<script src="live.js"></script>
+<script src="addr.js"></script>
+<script src="bus.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+// Location, alerts, sharing, fastest and shortest: node serve.js first, then node ui9.js
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});
+const mk=async(o={})=>{const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1.5,hasTouch:true,isMobile:true,userAgent:'Mozilla/5.0 (Linux; Android 14) NIndicatorApp/1.0',permissions:o.deny?[]:['geolocation'],geolocation:{latitude:40.7440,longitude:-74.1560},timezoneId:'America/New_York',...o});const p=await c.newPage();p.er=[];p.on('pageerror',e=>p.er.push(e.stack));
+await p.addInitScript(()=>{window.calls=[];window.allow=true;const P=(...n)=>n.forEach(k=>Phone[k]=(...a)=>{calls.push([k,...a])});window.Phone={canNotify:()=>window.can??false};P('alarm','cancel','settings','share');Phone.askNotify=()=>{calls.push(['ask']);setTimeout(()=>{window.can=allow;fromPhone('notify',allow)},50)}});return p};
+let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n,x)},U='http://localhost:8124/index.html';
+const p=await mk(),txt=s=>p.$eval(s,e=>e.innerText.replace(/\n+/g,' / ')),shot=n=>p.screenshot({path:`N_${n}.png`});
+await p.clock.install({time:new Date('2026-12-28T22:10:00Z')});await p.route('**/live/**',r=>r.abort());await p.goto(U);await p.waitForSelector('.hero');
+ok('one way is both fastest and shortest',/Fastest/.test(await txt('.hero'))&&/mi/.test(await txt('.hero')),await txt('.hero'));
+await p.click('#from');await shot(1);await p.click('[data-me]');await p.waitForSelector('.door',{timeout:9000});ok('my location',/My location/.test(await txt('#from')),await txt('#from'));console.log('   ',await txt('.door'));
+await p.click('#to');await p.fill('#q','times squ');await p.click('.res[data-p]');await p.waitForTimeout(300);await shot(2);console.log('   ',(await txt('#list')).slice(0,700));
+ok('fastest named once',(await p.$$('#list .tg.f')).length===1);ok('shortest named once',(await p.$$('#list .tg:not(.f)')).length===1);
+await p.click('[data-act=alerts]');await shot(3);console.log('   ',await txt('#sb'));
+await p.click('[data-al=leave]');await p.waitForTimeout(150);let c=await p.evaluate(()=>calls);ok('asks for notifications, then sets the alert',c[0][0]==='ask'&&c[1][0]==='alarm',JSON.stringify(c[1])+' '+new Date(+c[1][2]).toLocaleTimeString('en-US',{timeZone:'America/New_York'}));
+await p.click('[data-al=stop]');c=await p.evaluate(()=>calls.slice(2));ok('one alert per stop',c.length>=2,c.map(x=>new Date(+x[2]).toLocaleTimeString('en-US',{timeZone:'America/New_York'})+' '+x[3]+' | '+x[4]).join(' ; '));
+await shot(4);await p.click('[data-al=stop]');c=await p.evaluate(()=>calls.filter(x=>x[0]==='cancel').length);ok('stop alerts cancel',c>=2);
+await p.click('#close');await shot(5);ok('alert listed',/Leave for/.test(await txt('#bells')),await txt('#bells'));await p.reload();await p.waitForSelector('.hero');ok('alert kept after reopening',/Leave for/.test(await txt('#bells')));await p.click('[data-off]');ok('cancel from the list',(await txt('#bells'))==='');
+await p.click('[data-act=share]');c=await p.evaluate(()=>calls.at(-1));ok('share',c[0]==='share'&&!/40\.|74\./.test(c[1]),'\n'+c[1]);
+await p.click('.hero');await shot(6);ok('distance in steps',/Distance [\d.]+ mi/.test(await txt('#sb')));await p.click('[data-map]');await p.waitForSelector('#hl');await p.waitForTimeout(300);await shot(7);console.log('    map bar:',await txt('#rbar'));
+const n=await p.$$eval('#rbar .chips button',e=>e.length);const ds=new Set();for(let i=0;i<n;i++){await p.click(`#rbar .chips [data-r="${i}"]`);await p.waitForTimeout(150);ds.add(await p.$$eval('#hl path',e=>e.map(x=>x.getAttribute('d')).join('')))}ok('each route draws its own line',ds.size===n,n);
+await p.click('#nav a[href="#stations"]');await p.click('#stn');await p.click('[data-me]');await p.waitForTimeout(500);ok('nearest station board',/My location/.test(await txt('#stn'))&&/Harrison/.test(await txt('#board')),await txt('#stn'));
+await p.click('#nav a[href="#more"]');await p.$eval('.credit',e=>e.scrollIntoView());await shot(8);ok('credit',/Developed by Deepak Chaudhary/.test(await txt('.credit')));
+// Late evening: the last good train
+await p.clock.setFixedTime(new Date('2026-12-29T03:00:00Z'));await p.click('#nav a[href="#trains"]');await p.click('#swap');await p.waitForTimeout(300);await p.click('[data-act=alerts]');console.log('    10 pm:',await txt('#sb'));
+ok('no page errors',!p.er.length,p.er.join());
+const q=await mk({permissions:[]});await q.goto(U);await q.waitForSelector('.hero');await q.click('#from');await q.click('[data-me]');await q.waitForTimeout(800);ok('location refused',/Location is off/.test(await q.$eval('#mesay',e=>e.innerText)));await q.evaluate(()=>{allow=false});await q.click('#close');await q.click('[data-act=alerts]');await q.click('[data-al]:not(:disabled)');await q.waitForTimeout(200);ok('notifications refused',/Notifications are off/.test(await q.$eval('#sb',e=>e.innerText))&&!(await q.$('.al_[aria-checked=true]')));
+const f=await mk({geolocation:{latitude:41.88,longitude:-87.63}});await f.goto(U);await f.waitForSelector('.hero');await f.click('#from');await f.click('[data-me]');await f.waitForTimeout(2500);ok('far away',/miles from the nearest/.test(await f.$eval('#mesay',e=>e.innerText)),await f.$eval('#mesay',e=>e.innerText));ok('no errors there',!q.er.length&&!f.er.length,q.er+f.er);
+console.log(bad?bad+' FAILED':'all passed');await b.close()})().catch(e=>{console.log(e.message);process.exit(1)})
