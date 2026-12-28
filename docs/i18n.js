@@ -619,6 +619,34 @@ I am inside a station | Estoy dentro de una estación | मैं स्टे�
 Inside a station? | ¿Dentro de una estación? | स्टेशन के अंदर हैं?
 Read the name on the wall and pick it here. | Lea el nombre en la pared y elíjalo aquí. | दीवार पर लिखा नाम पढ़ें और यहाँ चुनें।
 In danger? Call | ¿En peligro? Llame al | ख़तरे में हैं? कॉल करें
+Account | Cuenta | खाता
+Optional. The app works without an account. Sign in to keep your saved trips, home, work and settings when you change phones. | Opcional. La app funciona sin cuenta. Inicie sesión para conservar sus viajes guardados, su casa, su trabajo y sus ajustes al cambiar de teléfono. | यह ज़रूरी नहीं है। ऐप बिना खाते के भी चलता है। फ़ोन बदलने पर सेव की गई यात्राएँ, घर, काम की जगह और सेटिंग बनी रहें, इसके लिए साइन इन करें।
+Continue with Google | Continuar con Google | Google से जारी रखें
+Signing in… | Iniciando sesión… | साइन इन हो रहा है…
+Signed in as | Sesión iniciada como | इस खाते से साइन इन हैं
+Your trips, home, work and settings are saved in your account. | Sus viajes, su casa, su trabajo y sus ajustes están guardados en su cuenta. | आपकी यात्राएँ, घर, काम की जगह और सेटिंग आपके खाते में सेव हैं।
+Not saved yet. It will try again when you have internet. | Aún no se ha guardado. Se intentará de nuevo cuando tenga internet. | अभी सेव नहीं हुआ। इंटरनेट आने पर फिर कोशिश होगी।
+Sign out | Cerrar sesión | साइन आउट
+Delete account | Eliminar cuenta | खाता मिटाएँ
+Privacy | Privacidad | निजता
+Sign in needs internet. | Para iniciar sesión se necesita internet. | साइन इन के लिए इंटरनेट चाहिए।
+You are not signed in. Nothing was changed. | No ha iniciado sesión. No se cambió nada. | आप साइन इन नहीं हैं। कुछ नहीं बदला।
+Sign in did not finish. Open N-Indicator where you started and try again there. | No se terminó de iniciar sesión. Abra N-Indicator donde empezó e inténtelo allí. | साइन इन पूरा नहीं हुआ। N-Indicator वहीं खोलें जहाँ से शुरू किया था और फिर कोशिश करें।
+Sign in did not finish. Try again. | No se terminó de iniciar sesión. Inténtelo de nuevo. | साइन इन पूरा नहीं हुआ। फिर कोशिश करें।
+You were signed out. Your trips are still on this phone. | Se cerró su sesión. Sus viajes siguen en este teléfono. | आप साइन आउट हो गए। आपकी यात्राएँ इस फ़ोन में हैं।
+You are signed out. Your trips are still on this phone. | Ha cerrado la sesión. Sus viajes siguen en este teléfono. | आप साइन आउट हैं। आपकी यात्राएँ इस फ़ोन में हैं।
+Delete your account? | ¿Eliminar su cuenta? | क्या खाता मिटाना है?
+This deletes your account and everything saved in it, for good. What is on this phone stays here. | Esto elimina para siempre su cuenta y todo lo guardado en ella. Lo que está en este teléfono se queda aquí. | इससे आपका खाता और उसमें सेव सब कुछ हमेशा के लिए मिट जाएगा। जो इस फ़ोन में है, वह यहीं रहेगा।
+Keep my account | Conservar mi cuenta | खाता रहने दें
+Delete for good | Eliminar para siempre | हमेशा के लिए मिटाएँ
+Your account is deleted. | Su cuenta fue eliminada. | आपका खाता मिटा दिया गया।
+Please sign in again. | Inicie sesión de nuevo. | फिर से साइन इन करें।
+This did not work. Check your internet and try again. | No funcionó. Revise su internet e inténtelo de nuevo. | यह नहीं हो पाया। इंटरनेट देखें और फिर कोशिश करें।
+Work | Trabajo | काम
+Set my work | Guardar mi trabajo | काम की जगह सेट करें
+Where is work? | ¿Dónde está su trabajo? | काम की जगह कहाँ है?
+Home → Work | Casa → Trabajo | घर → काम
+Work → Home | Trabajo → Casa | काम → घर
 Set my home, for the way back | Guardar mi casa, para volver | घर सेट करें, वापसी के लिए
 Set my home | Guardar mi casa | घर सेट करें
 Home, for the way back | Casa, para volver | घर, वापसी के लिए

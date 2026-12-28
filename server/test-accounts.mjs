@@ -1,0 +1,47 @@
+// Tests accounts without the internet and without Google: npm install --no-save miniflare@4, then node test-accounts.mjs
+import { accountServer, googleCode } from './fake.mjs';
+import { createHash, randomBytes } from 'node:crypto';
+let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n, v ? '' : x); }, sha = s => createHash('sha256').update(s).digest('base64url');
+const PAGE = 'https://crunckcode.github.io', g = {}, { m, db } = await accountServer(g), n = async t => (await db.prepare(`SELECT COUNT(*) n FROM ${t}`).first()).n;
+const go = (path, o = {}) => m.dispatchFetch('https://x' + path, { redirect: 'manual', ...o });
+const api = async (method, path, token, body, origin = PAGE) => { const r = await go(path, { method, headers: { ...(origin ? { Origin: origin } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}) }, ...(body !== undefined ? { body: typeof body === 'string' ? body : JSON.stringify(body) } : {}) }); return { s: r.status, b: await r.json().catch(() => null) }; };
+const start = async (app = 'web', key = randomBytes(32).toString('base64url')) => { const r = await go(`/in?app=${app}&lock=${sha(key)}`), u = new URL(r.headers.get('location')); return { key, u, state: u.searchParams.get('state'), nonce: u.searchParams.get('nonce') }; };
+const back = async (s, sub = 'G1', email = 'a@example.com', app = 'web') => { const r = await go(`/back?code=${googleCode(sub, email, s.nonce)}&state=${encodeURIComponent(s.state)}`); return app === 'web' ? r.headers.get('location')?.split('#signin=')[1] : r.text(); };
+const signin = async (sub, email) => { const s = await start(), code = await back(s, sub, email); return (await api('POST', '/session', '', { code, key: s.key })).b; };
+// Going to Google
+let s = await start(); ok('goes to Google', s.u.origin + s.u.pathname === 'https://accounts.google.com/o/oauth2/v2/auth' && s.u.searchParams.get('scope') === 'openid email profile' && s.u.searchParams.get('redirect_uri') === 'https://x/back', s.u.href);
+ok('a bad start is refused', (await go('/in?app=evil&lock=' + sha('a'))).status === 200 && !(await go('/in?app=web&lock=x')).headers.get('location')); ok('starting leaves nothing in the database', await n('codes') === 0);
+let code = await back(s); ok('comes back to the website with a code', /^[\w-]{43}$/.test(code), code); ok('Google gets the secret and the same address', g.asked.client_secret === 'not a real secret' && g.asked.redirect_uri === 'https://x/back'); ok('no account yet', await n('users') === 0);
+// Trading the code
+ok('a stolen code without the key is refused', (await api('POST', '/session', '', { code, key: randomBytes(32).toString('base64url') })).s === 403); ok('and is then used up', (await api('POST', '/session', '', { code, key: s.key })).s === 403);
+s = await start(); code = await back(s); ok('another page is refused', (await api('POST', '/session', '', { code, key: s.key }, 'https://evil.example')).s === 403);
+let r = await api('POST', '/session', '', { code, key: s.key }); const A = r.b; ok('signed in', r.s === 200 && /^[\w-]{43}$/.test(A.token) && A.email === 'a@example.com' && A.name === 'Rider G1' && A.data === null && A.rev === 0, JSON.stringify(r)); ok('a code works once', (await api('POST', '/session', '', { code, key: s.key })).s === 403);
+const all = JSON.stringify([(await db.prepare('SELECT * FROM users').all()).results, (await db.prepare('SELECT * FROM sessions').all()).results, (await db.prepare('SELECT * FROM codes').all()).results]); ok('no phone key and no code in the database', !all.includes(A.token) && !all.includes(s.key) && !all.includes(code)); const U = await db.prepare('SELECT * FROM users').first(); ok('name and email are kept, and used codes are not', U.name === 'Rider G1' && U.email === 'a@example.com' && await n('codes') === 0);
+// Bad answers
+ok('a changed state is refused', /too long/.test(await (await go(`/back?code=x&state=${s.state.slice(0, -3)}abc`)).text())); ok('no state', (await go('/back')).status === 200); ok('saying no at Google', (await go('/back?error=access_denied&state=' + s.state)).headers.get('location').endsWith('#signin=no'));
+for (const [k, v] of Object.entries({ aud: 'other-app', iss: 'https://evil.example', nonce: 'old', exp: 1, sub: '' })) { g.spoil = { [k]: v }; ok('wrong ' + k + ' is refused', await back(await start()) === 'no'); } g.spoil = {}; g.down = true; ok('Google is down', await back(await start()) === 'no'); g.down = false;
+// Android
+s = await start('android'); let html = await back(s, 'G1', 'a@example.com', 'android'); ok('Android gets a link only our app can open', /intent:\/\/signin\?code=[\w-]{43}#Intent;scheme=nindicator;package=app\.nindicator;end/.test(html)); code = html.match(/code=([\w-]{43})/)[1]; r = await api('POST', '/session', '', { code, key: s.key }, 'https://appassets.androidplatform.net'); ok('Android signs in to the same account', r.s === 200 && r.b.id === A.id && await n('users') === 1); const A2 = r.b;
+// Saving
+const D = { saved: [['PHAR', '127', '', 'Times Square', null, null]], home: ['PHAR', '', null], lang: 'hi', theme: 'dark', voice: true, step: false, walk0: 10 };
+r = await api('PUT', '/data', A.token, { rev: 0, data: D }); ok('saves', r.s === 200 && r.b.rev === 1, JSON.stringify(r)); r = await api('GET', '/data', A2.token); ok('the second phone gets it', JSON.stringify(r.b.data) === JSON.stringify(D) && r.b.rev === 1);
+r = await api('PUT', '/data', A2.token, { rev: 0, data: { ...D, saved: [] } }); ok('an old copy does not overwrite', r.s === 409 && r.b.rev === 1 && r.b.data.saved.length === 1);
+const two = await Promise.all([A, A2].map(x => api('PUT', '/data', x.token, { rev: 1, data: D }))); ok('two at once: one wins', two.map(x => x.s).sort().join() === '200,409', two.map(x => x.s));
+for (const [k, b] of Object.entries({ text: 'hello', list: { rev: 2, data: [] }, 'unknown thing': { rev: 2, data: { ...D, note: 'x' } }, 'long list': { rev: 2, data: { saved: Array(101).fill([]) } }, 'too big': { rev: 2, data: { ...D, home: ['x'.repeat(21000)] } }, 'no number': { data: D }, 'wrong kind': { rev: 2, data: { lang: { a: 1 } } } })) ok('refused: ' + k, (await api('PUT', '/data', A.token, b)).s === 400);
+// Other people
+const B = await signin('G2', 'b@example.com'); ok('another person sees nothing of the first', B.data === null && B.id !== A.id && (await api('GET', '/data', B.token)).b.data === null); await api('PUT', '/data', B.token, { rev: 0, data: { ...D, home: null } }); ok('and changes nothing of the first', (await api('GET', '/data', A.token)).b.data.home[0] === 'PHAR');
+ok('no key, no data', (await api('GET', '/data')).s === 401 && (await api('GET', '/data', 'x'.repeat(43))).s === 401 && (await api('DELETE', '/account')).s === 401); ok('another page with a key', (await api('GET', '/data', A.token, undefined, 'https://evil.example')).s === 403 && (await api('GET', '/data', A.token, undefined, '')).s === 403);
+// Flood
+await db.prepare("UPDATE users SET saves = 400, day = ? WHERE google = 'G2'").bind(Math.floor(Date.now() / 864e5)).run(); ok('a flood of saves is stopped', (await api('PUT', '/data', B.token, { rev: 1, data: D })).s === 429); await db.prepare("UPDATE users SET day = day - 1 WHERE google = 'G2'").run(); ok('until the next day', (await api('PUT', '/data', B.token, { rev: 1, data: D })).s === 200);
+// Time
+await db.prepare('UPDATE sessions SET till = till - 8 * 86400000').run(); const t0 = (await db.prepare('SELECT MIN(till) t FROM sessions').first()).t; await api('GET', '/data', A.token); await api('GET', '/data', A2.token); await api('GET', '/data', B.token); ok('a phone in use stays signed in', (await db.prepare('SELECT MIN(till) t FROM sessions').first()).t > t0);
+s = await start(); code = await back(s); await db.prepare('UPDATE codes SET till = 1').run(); ok('an old code is refused', (await api('POST', '/session', '', { code, key: s.key })).s === 403);
+// Out and delete
+ok('signs out one phone', (await api('POST', '/out', A2.token)).s === 200 && (await api('GET', '/data', A2.token)).s === 401 && (await api('GET', '/data', A.token)).s === 200);
+const A3 = await signin('G1', 'a@example.com'); ok('data is there at the next sign in', A3.data.home[0] === 'PHAR' && A3.id === A.id);
+ok('delete removes everything of that person', (await api('DELETE', '/account', A.token)).s === 200 && (await api('GET', '/data', A3.token)).s === 401 && await n('users') === 1 && (await db.prepare("SELECT COUNT(*) n FROM users WHERE google = 'G1'").first()).n === 0 && await n('sessions') === 1);
+ok('and nobody else', (await api('GET', '/data', B.token)).b.data.saved.length === 1); const A4 = await signin('G1', 'a@example.com'); ok('a new start after deleting', A4.data === null && A4.rev === 0);
+// The rest of the server
+r = await go('/data', { method: 'OPTIONS', headers: { Origin: PAGE } }); ok('browser check', r.status === 204 && /PUT/.test(r.headers.get('access-control-allow-methods')) && /Authorization/.test(r.headers.get('access-control-allow-headers'))); ok('reports still work', (await api('GET', '/reports')).s === 200); await m.dispose();
+const off = await accountServer({}, { GOOGLE_ID: '' }); ok('off without Google’s keys', (await off.m.dispatchFetch('https://x/in?app=web&lock=' + sha('a'))).status === 503 && (await off.m.dispatchFetch('https://x/reports')).status === 200); await off.m.dispose();
+console.log('bad', bad); process.exitCode = bad ? 1 : 0;

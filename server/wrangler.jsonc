@@ -6,6 +6,10 @@
   "workers_dev": true,
   // Off, so requests are not logged
   "observability": { "enabled": false },
+  // Accounts. The database is made at the first deploy, and wrangler then writes its number (database_id) here: commit it, it is not a secret.
+  "d1_databases": [{ "binding": "DB", "database_name": "n-indicator-accounts", "migrations_dir": "migrations" }],
+  // Google's client ID is public. The client secret is NOT: set it with "npx wrangler@4 secret put GOOGLE_SECRET" and never write it in a file.
+  "vars": { "GOOGLE_ID": "" },
   "durable_objects": { "bindings": [{ "name": "REPORTS", "class_name": "Reports" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Reports"] }]
 }

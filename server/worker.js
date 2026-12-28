@@ -1,8 +1,10 @@
-// N-Indicator's small server, for Cloudflare Workers (free plan). It does two things:
+// N-Indicator's small server, for Cloudflare Workers (free plan). It does three things:
 //   1. Rider reports: GET /reports gives what riders agree on now, POST /report adds one tap.
 //   2. PATH live times: GET /path and GET /news pass on PATH's public feeds, because PATH does not let web pages read them.
+//   3. Accounts, if someone wants one: accounts.js. They are off until Google's keys are set.
 // Reports are fixed choices. There is no text, no name, no account and no location in them.
 import { DurableObject } from 'cloudflare:workers';
+import { accounts } from './accounts.js';
 
 const PEOPLE = 2; // how many different networks must say the same before anyone else sees it
 const LIVES = { crowd: 30, closed: 720, lift: 720 }; // minutes a report counts
@@ -101,7 +103,7 @@ export default {
     const say = (status, body, more) => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...head, ...more } });
     try {
       const store = () => env.REPORTS.get(env.REPORTS.idFromName('all'));
-      if (req.method === 'OPTIONS') return new Response(null, { status: known ? 204 : 403, headers: { ...head, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' } });
+      if (req.method === 'OPTIONS') return new Response(null, { status: known ? 204 : 403, headers: { ...head, 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '86400' } });
       if (req.method === 'GET' && FEEDS[url.pathname]) {
         const [at, seconds] = FEEDS[url.pathname];
         return say(200, await keep(url.pathname, seconds, async () => {
@@ -121,6 +123,7 @@ export default {
         kept.delete('reports');
         return say(200, { ok: true });
       }
+      const a = await accounts(req, url, env, say, known); if (a) return a;
       return say(404, { error: 'unknown' });
     } catch (e) {
       return say(502, { error: 'try later' });

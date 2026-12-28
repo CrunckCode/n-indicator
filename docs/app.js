@@ -1,7 +1,7 @@
 {
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('ni-' + k)) ?? d; } catch { return d; } };
-const keep = (k, v) => { try { localStorage.setItem('ni-' + k, JSON.stringify(v)); } catch {} };
+const keep = (k, v) => { try { localStorage.setItem('ni-' + k, JSON.stringify(v)); } catch {} if (k === 'saved' || Account.KEYS.includes(k)) keep.told?.(); };
 { const t = load('theme', ''); if (t) document.documentElement.dataset.theme = t; window.Phone?.look?.(t); }
 let T, A, live, places = [], tracks, sel = null, plain_ = false, mapReady, count = 8, shown = [], early = false;
 const S = { from: 'PHAR', to: 'PWTC', fromAs: '', toAs: '', fromAt: null, toAt: null, fromPin: '', toPin: '', stn: 'PHAR', stnAt: null, seg: 'rail', now: true, day: '', time: '' };
@@ -88,8 +88,10 @@ function form() {
   const c = clock(); if (S.now) { S.day = c.day; S.time = `${String(Math.floor(c.s / 3600)).padStart(2, '0')}:${String(Math.floor(c.s / 60) % 60).padStart(2, '0')}`; }
   $('day').value = S.day; $('time').value = S.time; $('day').min = T.meta.from_; $('day').max = T.meta.to; $('now').setAttribute('aria-pressed', S.now); $('now').textContent = S.now ? 'Leave now' : 'Now'; $('day').hidden = $('time').hidden = S.now; $('later').hidden = !S.now;
   $('save').setAttribute('aria-pressed', saved.some(t => tripKey(t) === tripKey(trip())));
-  const all = [...saved, ...TRIPS.filter(t => !saved.some(x => tripKey(x) === tripKey(t)))].filter(t => T.places[t[0]] && T.places[t[1]]);
-  strip(); $('trips').innerHTML = all.map(([a, b, x, y, p, q], i) => `<button data-trip="${i}"${tripKey([a, b, x, y, p, q]) === tripKey(trip()) ? ' aria-current="true"' : ''}>${esc(x || plain(a))} → ${esc(y || plain(b))}</button>`).join(''); form.all = all;
+  // Home and work, both ways, once both are set
+  const daily = HOME && WORK && spotKey(HOME[0], HOME[2]) !== spotKey(WORK[0], WORK[2]) ? [[HOME, WORK, 'Home → Work'], [WORK, HOME, 'Work → Home']].map(([a, b, n]) => Object.assign([a[0], b[0], a[1], b[1], a[2], b[2]], { n })) : [];
+  const all = [...daily, ...saved.filter(t => !daily.some(x => tripKey(x) === tripKey(t))), ...TRIPS.filter(t => ![...daily, ...saved].some(x => tripKey(x) === tripKey(t)))].filter(t => T.places[t[0]] && T.places[t[1]]);
+  strip(); $('trips').innerHTML = all.map((t, i) => [...Array.from({ length: 6 }, (_, k) => t[k]), i, t.n]).map(([a, b, x = '', y = '', p, q, i, n]) => `<button data-trip="${i}"${tripKey([a, b, x, y, p, q]) === tripKey(trip()) ? ' aria-current="true"' : ''}>${n || `${esc(x || plain(a))} → ${esc(y || plain(b))}`}</button>`).join(''); form.all = all;
   const k = tripKey(trip()), on = $('trips').querySelector('[aria-current]'); if (on && form.on !== k) { form.on = k; $('trips').scrollLeft = on.offsetLeft - $('trips').offsetLeft - 16; }
 }
 function notes(day) {
@@ -245,7 +247,7 @@ function detail(j) {
 }
 let picking;
 function pick(which) {
-  picking = which; sheet({ from: 'Where from?', to: 'Where to?', stn: 'Station, address or bus', home: 'Where is home?', lost: 'Which station are you in?' }[which], '', true); $('q').value = ''; find(''); $('q').focus();
+  picking = which; sheet({ from: 'Where from?', to: 'Where to?', stn: 'Station, address or bus', home: 'Where is home?', work: 'Where is work?', lost: 'Which station are you in?' }[which], '', true); $('q').value = ''; find(''); $('q').focus();
 }
 function find(q) {
   const n = s => s.toLowerCase().replace(/street/g, 'st').replace(/avenue|ave\b/g, 'av').replace(/(\d)(st|nd|rd|th)\b/g, '$1').replace(/[^a-z0-9]+/g, ' ').trim(), k = n(q);
@@ -275,16 +277,17 @@ function find(q) {
   $('sb').innerHTML = html;
 }
 function chooseAt(at) {
-  if (picking === 'home') { const c = at.me && A ? crossing(at.y, at.x) : []; return setHome([A ? A.near(at, at.area)[0].id : S.from, '', { label: at.me ? c.join(' and ') || at.street || at.area : at.label, area: at.area, y: at.y, x: at.x }]); }
+  if (picking === 'home' || picking === 'work') { const c = at.me && A ? crossing(at.y, at.x) : []; return (picking === 'work' ? setWork : setHome)([A ? A.near(at, at.area)[0].id : S.from, '', { label: at.me ? c.join(' and ') || at.street || at.area : at.label, area: at.area, y: at.y, x: at.x }]); }
   if (picking === 'stn') { S.stnAt = at; if (A) S.stn = A.near(at, at.area)[0].id; } else put(picking, A ? A.near(at, at.area)[0].id : S[picking], '', at); if (!at.me) recentAt = [at, ...recentAt.filter(x => spotKey('', x) !== spotKey('', at))].slice(0, 5); keep('recent-at', recentAt);
   $('sheet').close(); count = 8; early = false; door.open = ''; remember(); picking === 'stn' ? board() : trains();
 }
 function choose(id, as) {
-  if (picking === 'home') return setHome([id, as || '', null]); if (picking === 'lost') return lostAt(id);
+  if (picking === 'home') return setHome([id, as || '', null]); if (picking === 'work') return setWork([id, as || '', null]); if (picking === 'lost') return lostAt(id);
   if (picking === 'stn') { S.stn = id; S.stnAt = null; } else put(picking, id, as || ''); recent = [id, ...recent.filter(x => x !== id)].slice(0, 6); keep('recent', recent);
   $('sheet').close(); count = 8; early = false; remember(); picking === 'stn' ? board() : trains();
 }
-function setHome(h) { HOME = h; keep('home', h); way_.k = ''; if (!$('v-more').hidden) { $('sheet').close(); return more(); } if (lostNow.at || !way_.from) lost(); else lostAt(way_.from); }
+function setWork(h) { WORK = h; keep('work', h); $('sheet').close(); more(); form(); }
+function setHome(h) { HOME = h; keep('home', h); way_.k = ''; form(); if (!$('v-more').hidden) { $('sheet').close(); return more(); } if (lostNow.at || !way_.from) lost(); else lostAt(way_.from); }
 const remember = () => { sel = null; other = null; plain_ = false; ends = null; keep('trip', [S.from, S.to, S.stn, S.fromAs, S.toAs, S.fromAt, S.toAt, S.stnAt, S.seg]); };
 
 // Map: a scrolling picture that is redrawn at the zoom you pick, so it stays sharp
@@ -385,9 +388,9 @@ function more() {
   $('places').innerHTML = places.map((x, i) => `<button data-pl="${i}"><svg viewBox="-17 -17 34 34" aria-hidden="true"><g>${x.v}</g></svg><span><b>${esc(x.n)}</b><small>${stop(x.s)}</small></span></button>`).join('');
   $('fares').innerHTML = [['PATH, one ride', money(p)], ...(d < '2027-01-03' ? [['PATH, from 3 January 2027', '$3.50']] : []), ['PATH, 65 and over or disability', 'half fare'], ['Subway, one ride', '$3.00'], ['Subway, most you pay in 7 days with the same card', '$35.00'], ['Subway, reduced fare', '$1.50'], ['LIRR or Metro-North inside the city', '$5.25, or $7.25 peak'], ['LIRR and Metro-North farther out', 'shown with each trip'], ['City bus, one ride', '$3.00'], ['City express bus', '$7.25'], ['NYC Ferry, one ride', '$5.00'], ['Citi Bike without a membership', '$4.99 to unlock, e-bikes $0.41 a minute'], ['NJ Transit trains, buses and light rail', 'see njtransit.com'], ['Harrison to a subway station', `${money(p + 3)}, PATH plus subway`]].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
   $('help').innerHTML = [['PATH live alerts', 'https://www.panynj.gov/path/en/alerts.html', 'panynj.gov'], ['Subway service status', 'https://www.mta.info/', 'mta.info'], ['PATH phone', '', '(800) 234-7284'], ['MTA phone', '', '511, or 718-330-1234'], ['Emergency', '', '911'], ['New York City services', '', '311']].map(([a, u, b]) => u ? `<a href="${u}" target="_blank" rel="noopener"><b>${a}</b><span>${b}</span></a>` : `<div><b>${a}</b><span>${b}</span></div>`).join('');
-  $('about').textContent = `${canLive ? 'Live times come from the MTA and PATH live feeds and are marked Live. Other times are printed timetables.' : 'Times are printed timetables, not live positions.'} Subway: MTA timetable for 1 November 2026 to 15 May 2027. LIRR: to 28 February 2027. Metro-North: to 22 May 2027. NJ Transit: to 1 May 2027. NYC Ferry: its timetable of 26 December 2026. City buses: MTA timetable to 2 January 2027, used here for later dates too. NJ Transit buses: the ones that stop near Harrison or a PATH station in New Jersey. Citi Bike: its station list of December 2026. Railroad fares: MTA tables of January and July 2026. PATH: its timetable for 22 December 2026 to 26 March 2027, used here for later dates too. Step-free stations and elevators: MTA and NJ Transit lists. Subway entrances: MTA list on data.ny.gov. Other entrances, one-direction stairs and the small street map: © OpenStreetMap contributors, December 2026, under the Open Database License. Walking times are estimates. Addresses: Overture Maps Foundation, December 2026, from New York City open data and the US National Address Database. They are stored in the app, so what you type, and your location, stay on your phone unless you tap a Google Maps link.${SERVER ? ' A rider report sends only the station and your choice. It has no name and is deleted within a day.' : ''} N-Indicator is not connected to the MTA, PATH, NJ Transit or m-Indicator.`;
-  if (ABOUT[Lang.now]) $('about').textContent = ABOUT[Lang.now] + (SERVER ? { es: ' Un aviso de pasajero envía solo la estación y su elección. No lleva nombre y se borra en un día.', hi: ' यात्री की सूचना में सिर्फ़ स्टेशन और आपकी पसंद भेजी जाती है। उसमें नाम नहीं होता और वह एक दिन में मिटा दी जाती है।' }[Lang.now] : ''); $('homeb').textContent = HOME ? HOME[2]?.label || HOME[1] || plain(HOME[0]) : 'Set my home'; $('voice').value = voice ? '1' : ''; $('lang').value = Lang.now; $('theme').value = load('theme', ''); $('lnote').hidden = Lang.now === 'en';
-  taxi(); install();
+  $('about').textContent = `${canLive ? 'Live times come from the MTA and PATH live feeds and are marked Live. Other times are printed timetables.' : 'Times are printed timetables, not live positions.'} Subway: MTA timetable for 1 November 2026 to 15 May 2027. LIRR: to 28 February 2027. Metro-North: to 22 May 2027. NJ Transit: to 1 May 2027. NYC Ferry: its timetable of 26 December 2026. City buses: MTA timetable to 2 January 2027, used here for later dates too. NJ Transit buses: the ones that stop near Harrison or a PATH station in New Jersey. Citi Bike: its station list of December 2026. Railroad fares: MTA tables of January and July 2026. PATH: its timetable for 22 December 2026 to 26 March 2027, used here for later dates too. Step-free stations and elevators: MTA and NJ Transit lists. Subway entrances: MTA list on data.ny.gov. Other entrances, one-direction stairs and the small street map: © OpenStreetMap contributors, December 2026, under the Open Database License. Walking times are estimates. Addresses: Overture Maps Foundation, December 2026, from New York City open data and the US National Address Database. They are stored in the app, so what you type, and your location, stay on your phone unless you tap a Google Maps link.${SERVER ? ' A rider report sends only the station and your choice. It has no name and is deleted within a day.' : ''}${ACCOUNTS ? ' If you sign in, your name, email, saved trips, home, work and settings are also kept in your account, with any address in them, until you delete it.' : ''} N-Indicator is not connected to the MTA, PATH, NJ Transit or m-Indicator.`;
+  if (ABOUT[Lang.now]) $('about').textContent = ABOUT[Lang.now] + (SERVER ? { es: ' Un aviso de pasajero envía solo la estación y su elección. No lleva nombre y se borra en un día.', hi: ' यात्री की सूचना में सिर्फ़ स्टेशन और आपकी पसंद भेजी जाती है। उसमें नाम नहीं होता और वह एक दिन में मिटा दी जाती है।' }[Lang.now] : '') + (ACCOUNTS ? { es: ' Si inicia sesión, su nombre, su correo, sus viajes guardados, su casa, su trabajo y sus ajustes también se guardan en su cuenta, con las direcciones que tengan, hasta que la elimine.', hi: ' साइन इन करने पर आपका नाम, ईमेल, सेव की गई यात्राएँ, घर, काम की जगह और सेटिंग, उनमें दिए पतों के साथ, आपके खाते में भी रहती हैं, जब तक आप खाता न मिटाएँ।' }[Lang.now] : ''); for (const [b, h, t] of [['homeb', HOME, 'Set my home'], ['workb', WORK, 'Set my work']]) $(b).textContent = h ? h[2]?.label || h[1] || plain(h[0]) : t; $('voice').value = voice ? '1' : ''; $('lang').value = Lang.now; $('theme').value = load('theme', ''); $('lnote').hidden = Lang.now === 'en';
+  taxi(); install(); account();
 }
 const ABOUT = {
   es: 'Los horarios son oficiales: metro hasta el 15 de mayo de 2027, LIRR hasta el 28 de febrero, Metro-North hasta el 22 de mayo, NJ Transit hasta el 1 de mayo, PATH hasta el 26 de marzo y autobuses de la MTA hasta el 2 de enero de 2027. Para fechas posteriores se repite el último horario. Los tiempos a pie son aproximados. Direcciones: Overture Maps Foundation, diciembre de 2026. Entradas y calles: © colaboradores de OpenStreetMap, licencia ODbL. Todo se guarda en la app: lo que escribe y su ubicación no salen del teléfono, salvo si abre un enlace de Google Maps. N-Indicator no está vinculada a la MTA, PATH, NJ Transit ni m-Indicator.',
@@ -610,7 +613,7 @@ function tapAlert(k) {
 // The Android app reports back here once the rider has answered its permission question
 // The phone's Back button: close the open panel, if there is one
 window.closePanel = () => { if (!$('sheet').open) return false; $('sheet').close(); return true; };
-window.fromPhone = (what, ok) => { if (what === 'voice') return noTongue(); if (what !== 'notify') return; const k = alerts.want; alerts.want = null; alerts.off = !ok; if (ok && k) add(build(k, alerts.j)); if ($('sheet').open && alerts.j) alerts(alerts.j); };
+window.fromPhone = (what, ok) => { if (what === 'signin') return T && fromBrowser(); if (what === 'voice') return noTongue(); if (what !== 'notify') return; const k = alerts.want; alerts.want = null; alerts.off = !ok; if (ok && k) add(build(k, alerts.j)); if ($('sheet').open && alerts.j) alerts(alerts.j); };
 // While the app is open, alerts move with the live times
 function retime() {
   let hit = false;
@@ -631,7 +634,7 @@ function strip() {
 $('bells').onclick = e => { const id = e.target.dataset.off; if (id) drop_(bells.filter(b => b.id === +id)); };
 // Finding the way: the arrow to the right entrance, "Will I make it?", "I'm lost", the trip while it happens, and the voice.
 // The position and the compass are read only while one of these screens is open or a trip is running. Nothing leaves the phone.
-let HOME = load('home', null), voice = load('voice', false), fix = null, face = null, SIGNS = null, ride = null;
+let HOME = load('home', null), WORK = load('work', null), voice = load('voice', false), fix = null, face = null, SIGNS = null, ride = null;
 const loadSigns = () => SIGNS || fetch('signs.json').then(r => r.json()).then(d => SIGNS = d).catch(() => {});
 let STREETS = null; const loadStreets = () => loadStreets.on ||= fetch('streets.json').then(r => r.json()).then(d => { STREETS = Guide.open(d); }).catch(() => { loadStreets.on = null; });
 const G = { on: '', said: new Set() }, now_ = day => { const c = clock(); return c.s + (Date.parse(c.day) - Date.parse(day)) / 1000; };
@@ -881,8 +884,8 @@ const SAYS = { crowd: 'Riders say it is crowded', closed: 'Riders say an entranc
 const redrawReps = () => { if (G.on === 'guide') { if (T && $('gv')) doorSay(); } else if (T && !$('v-stations').hidden && !$('sheet').open) board(); };
 async function findServer() {
   if (!canLive || navigator.onLine === false) return;
-  try { const r = await fetch((APP ? SITE : '') + 'server.json', { cache: 'no-store' }); if (r.ok) { const u = okServer((await r.json()).url); if (u !== SERVER) { SERVER = u; keep('server', u); if (live && !APP) { live.at.path = live.at.news = 0; setTimeout(poll, 300); } more(); redrawReps(); } } } catch { /* no internet: keep the last address */ }
-  loadReps();
+  try { const r = await fetch((APP ? SITE : '') + 'server.json', { cache: 'no-store' }); if (r.ok) { const j = await r.json(), u = okServer(j.url), a = !!u && j.accounts === true; if (a !== ACCOUNTS) { ACCOUNTS = a; keep('accounts', a); more(); } if (u !== SERVER) { SERVER = u; keep('server', u); if (live && !APP) { live.at.path = live.at.news = 0; setTimeout(poll, 300); } more(); redrawReps(); } } } catch { /* no internet: keep the last address */ }
+  loadReps(); sync(true);
 }
 async function loadReps() {
   if (!SERVER || document.hidden || navigator.onLine === false) return;
@@ -920,6 +923,81 @@ async function report(kind, c, spot, over) {
 }
 document.addEventListener('click', e => { const d = e.target.closest?.('[data-rep]')?.dataset.rep; if (d) report(...d.split('|')); });
 document.addEventListener('toggle', e => { const c = e.target.dataset?.tell; if (c) tellBox.open = e.target.open ? c : tellBox.open === c ? '' : tellBox.open; }, true);
+// Accounts: optional, off until server.json says "accounts": true. The server is in /server/accounts.js, joining is in account.js.
+// me_: the account on this phone. met_: what the phone and the account both had when they last met, and whose account it was.
+let ACCOUNTS = !!SERVER && load('accounts', false), me_ = load('acct', null), met_ = load('acct-met', null);
+const back_ = /^#signin=([\w-]{2,64})$/.exec(location.hash)?.[1] || ''; if (back_) history.replaceState(null, '', '#more'); let toAcc = location.hash === '#account'; if (toAcc) history.replaceState(null, '', '#more');
+const G_LOGO = '<svg class="gl" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.920 16.460 0 20.120 0 24c0 3.880.920 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
+const url64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const tellMe = t => { account.note = t; account(); };
+function account() {
+  $('acc').hidden = $('j-acc').hidden = !ACCOUNTS; if (!ACCOUNTS) return;
+  const note = account.note ? `<p class="msg" role="status">${account.note}</p>` : '', legal = `<p class="lk"><a class="ext" href="${SITE}privacy.html" target="_blank" rel="noopener">Privacy</a></p>`;
+  const html = me_ ? `${note}<div class="card who"><p><small>Signed in as</small><b data-raw>${esc(me_.name || me_.email || 'Google')}</b>${me_.name && me_.email ? `<small data-raw>${esc(me_.email)}</small>` : ''}</p><p class="${sync.bad ? 'dim' : 'ok'}">${sync.bad ? 'Not saved yet. It will try again when you have internet.' : 'Your trips, home, work and settings are saved in your account.'}</p><div class="two"><button data-ac="out">Sign out</button><button data-ac="del">Delete account</button></div></div>${legal}`
+    : `${note}<p>Optional. The app works without an account. Sign in to keep your saved trips, home, work and settings when you change phones.</p><button class="google" data-ac="in"${account.busy ? ' disabled' : ''}>${G_LOGO}<span>${account.busy ? 'Signing in…' : 'Continue with Google'}</span></button>${legal}`;
+  if (account.html !== html) $('acc-b').innerHTML = account.html = html; if (toAcc && T) { toAcc = false; setTimeout(() => $('h-acc').scrollIntoView({ block: 'start' }), 60); }
+}
+const call = (method, path, body) => fetch(SERVER + path, { method, cache: 'no-store', headers: { ...(me_ ? { Authorization: 'Bearer ' + me_.token } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(12000) });
+async function signIn() {
+  if (navigator.onLine === false) return tellMe('Sign in needs internet.');
+  // The key stays on this phone. Only its fingerprint goes along, so the answer is of use to this phone alone.
+  const key = url64(crypto.getRandomValues(new Uint8Array(32))), lock = url64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)));
+  keep('signin', { key, t: Date.now() }); account.note = ''; location.href = `${SERVER}/in?app=${APP ? 'android' : 'web'}&lock=${lock}`;
+}
+async function signedIn(code) {
+  if (!ACCOUNTS || !code) return; const k = load('signin', null), show_ = () => { if (location.hash !== '#more') location.hash = 'more'; setTimeout(() => $('h-acc').scrollIntoView({ block: 'start' }), 60); };
+  show_(); if (code === 'no') return tellMe('You are not signed in. Nothing was changed.');
+  if (!k || Date.now() - k.t > 18e5) return tellMe('Sign in did not finish. Open N-Indicator where you started and try again there.');
+  account.busy = true; tellMe('');
+  try {
+    const r = await call('POST', '/session', { code, key: k.key }); if (!r.ok) throw Error(r.status); const j = await r.json();
+    keep('signin', null); me_ = { token: j.token, id: j.id, name: j.name, email: j.email, rev: j.rev }; keep('acct', me_); account.busy = false; joinIn(j); await sync(); show_();
+    if (Lang.now !== load('lang', 'en')) location.reload();
+  } catch { account.busy = false; tellMe('Sign in did not finish. Try again.'); }
+}
+// A trip from "My location" holds where the person was, so it stays on the phone
+const placed = t => !t[4]?.me && !t[5]?.me;
+const packed = () => ({ saved: saved.filter(placed).slice(0, 100), home: HOME, work: WORK, lang: load('lang', 'en'), theme: load('theme', ''), voice: !!voice, step: !!stepOn, walk0 });
+function joinIn(j) {
+  const mine = packed(), other = !!met_ && met_.id !== me_.id, d = Account.join(met_?.data || null, mine, j.data, tripKey, other); met_ = { id: me_.id, data: j.data || {} }; keep('acct-met', met_); me_.rev = j.rev; keep('acct', me_);
+  if (Account.same(d, mine)) return;
+  keep.told = null; const good = t => Array.isArray(t) && T.places[t[0]] && T.places[t[1]];
+  saved = [...saved.filter(t => !placed(t)), ...d.saved.filter(good)]; [HOME, WORK] = [d.home, d.work].map(h => h && T.places[h[0]] ? h : null); voice = !!d.voice; stepOn = !!d.step; walk0 = +d.walk0 || 10;
+  if (ACC) Timetable.step = stepOn ? ACC.ok : null; (T.root || T).near_ = null; way_.k = '';
+  if (d.theme) document.documentElement.dataset.theme = d.theme; else delete document.documentElement.dataset.theme; window.Phone?.look?.(d.theme || ''); 
+  for (const [k, v] of Object.entries({ saved, home: HOME, work: WORK, voice, step: stepOn, walk0, theme: d.theme || '', lang: d.lang || 'en' })) keep(k, v);
+  keep.told = edited; tint(); if (!$('sheet').open && !G.on) { form(); show(); }
+}
+// Reads the account when asked to (pull), and saves what is new on this phone. One at a time.
+async function sync(pull) {
+  if (!me_ || !T || !ACCOUNTS || navigator.onLine === false) return; if (pull && Date.now() - sync.t < 60000) pull = false;
+  if (sync.on) { sync.more = true; return sync.on; }
+  return sync.on = (async () => {
+    try {
+      for (let i = 0; i < 5 && me_; i++) {
+        const mine = packed(); if (!pull && Account.same(mine, met_?.data)) break;
+        const r = await (pull ? call('GET', '/data') : call('PUT', '/data', { rev: me_.rev, data: mine })); if (!me_) break;
+        if (r.status === 401) { me_ = null; keep('acct', null); sync.bad = false; tellMe('You were signed out. Your trips are still on this phone.'); break; }
+        if (!r.ok && r.status !== 409) throw Error(r.status); const j = await r.json();
+        if (pull || r.status === 409) { joinIn(j); sync.t = Date.now(); pull = false; } else { me_.rev = j.rev; keep('acct', me_); met_ = { id: me_.id, data: mine }; keep('acct-met', met_); }
+      }
+      sync.bad = false;
+    } catch { sync.bad = true; } finally { sync.on = null; account(); if (sync.more) { sync.more = false; edited(); } }
+  })();
+}
+sync.t = 0;
+const edited = () => { if (!me_) return; clearTimeout(edited.t); edited.t = setTimeout(sync, 1500); };
+keep.told = edited;
+async function signOut() { await sync(); try { await call('POST', '/out'); } catch { /* no internet: the phone forgets its key anyway */ } me_ = null; keep('acct', null); sync.bad = false; tellMe('You are signed out. Your trips are still on this phone.'); }
+function askDelete(t = '') { sheet('Delete your account?', `${t ? `<p class="msg" role="status">${t}</p>` : ''}<p>This deletes your account and everything saved in it, for good. What is on this phone stays here.</p><div class="more"><button data-ac="keep">Keep my account</button><button class="bad" data-ac="gone">Delete for good</button></div>`); }
+async function deleteMe() {
+  if (deleteMe.on || !me_) return; deleteMe.on = true; clearTimeout(edited.t);
+  try { await sync.on; const r = await call('DELETE', '/account'); if (!r.ok && r.status !== 401) throw Error(r.status); me_ = met_ = null; keep('acct', null); keep('acct-met', null); sync.bad = false; $('sheet').close(); tellMe(r.ok ? 'Your account is deleted.' : 'Please sign in again.'); }
+  catch { askDelete('This did not work. Check your internet and try again.'); } finally { deleteMe.on = false; }
+}
+document.addEventListener('click', e => { const k = e.target.closest?.('[data-ac]')?.dataset.ac; if (k) ({ in: signIn, out: signOut, del: () => askDelete(), keep: () => $('sheet').close(), gone: deleteMe })[k](); });
+// The Android app gets the code from the browser and holds it until the page asks
+const fromBrowser = () => signedIn(window.Phone?.signin?.() || '');
 setInterval(loadReps, 120000); setInterval(findServer, 1800000);
 const views = ['trains', 'stations', 'map', 'more'];
 function show() {
@@ -977,7 +1055,7 @@ $('places').onclick = e => { const b = e.target.closest('[data-pl]'); if (b) { c
 document.querySelector('.tools').onclick = e => { const b = e.target.closest('button'); if (!b || !W) return; const m = $('map');
   if (b.dataset.go && b.dataset.go !== 'all') { const to = b.dataset.go === 'far' ? mode === 'far' ? 'city' : 'far' : 'city'; wantFar = to === 'far'; other = null; if (mode !== to) { plain_ = true; useMap(to).then(() => { m.querySelector('#hl')?.remove(); $('rbar').hidden = true; if (b.dataset.go === 'mid') size(W, 1330, 1380, 0, 0, true); }); return; } }
   if (b.dataset.z) size(W * b.dataset.z, ...at(m.clientWidth / 2, m.clientHeight / 2)); else if (b.dataset.go === 'all') size(0, VB[0] + VB[2] / 2, VB[1] + VB[3] / 2); else size(Math.max(m.clientWidth * 2.6, 1500), ...(b.dataset.go === 'har' ? [420, 1870] : [1330, 1380]), 0, 0, true); };
-$('lost').onclick = () => T && lost(); $('homeb').onclick = () => T && pick('home'); $('voice').onchange = e => { setVoice(!!e.target.value); if (voice) speak('Voice is on.'); };
+$('lost').onclick = () => T && lost(); $('homeb').onclick = () => T && pick('home'); $('workb').onclick = () => T && pick('work'); $('voice').onchange = e => { setVoice(!!e.target.value); if (voice) speak('Voice is on.'); };
 $('lang').onchange = e => { keep('lang', e.target.value); location.reload(); };
 $('theme').onchange = e => { const v = e.target.value; keep('theme', v); if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme; window.Phone?.look?.(v); tint(); };
 // The phone's top bar takes the color of the header
@@ -985,9 +1063,9 @@ const night = matchMedia('(prefers-color-scheme: dark)'), tint = () => { const t
 tint(); night.addEventListener('change', tint);
 $('jump').onclick = e => { const t = e.target.closest('[data-to]'); if (t) $(t.dataset.to).scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 for (const id of ['mi', 'slow', 'tw', 'ta']) $(id).oninput = taxi;
-setInterval(poll, 10000); addEventListener('online', poll); addEventListener('offline', () => { polled = 0; poll(); });
+setInterval(poll, 10000); addEventListener('online', poll); addEventListener('online', () => sync(true)); addEventListener('offline', () => { polled = 0; poll(); });
 setInterval(() => { if (!T || $('sheet').open || document.hidden || early) return; if (!$('v-trains').hidden && S.now) trains(); if (!$('v-stations').hidden) board(); }, 20000);
-document.addEventListener('visibilitychange', () => { poll(); if (Date.now() - REPS.t > 60000) loadReps(); if (!document.hidden) freshMe(); if (!document.hidden && T && !$('sheet').open) { if (!$('v-trains').hidden && S.now && !early) trains(); if (!$('v-stations').hidden) board(); } });
+document.addEventListener('visibilitychange', () => { poll(); if (Date.now() - REPS.t > 60000) loadReps(); if (!document.hidden) { freshMe(); sync(true); } if (!document.hidden && T && !$('sheet').open) { if (!$('v-trains').hidden && S.now && !early) trains(); if (!$('v-stations').hidden) board(); } });
 
 window.claude?.hot?.snapshot(() => ({ S, count, early, t: [$('mi').value, $('slow').value, $('tw').value, $('ta').value] }));
 async function start(d) {
@@ -999,8 +1077,8 @@ async function start(d) {
     const [a, b, c, x, y, p, q, sa, sg] = load('trip', []); S.stnAt = sa || null; S.seg = sg || 'rail'; if (T.places[a] && T.places[b]) { S.fromAs = x || ''; S.toAs = y || ''; S.fromAt = p || null; S.toAt = q || null; } if (T.places[a]) S.from = a; if (T.places[b]) S.to = b; if (T.places[c]) S.stn = c;
     saved = saved.filter(t => T.places[t[0]] && T.places[t[1]]);
     if (d?.S) { Object.assign(S, d.S); count = d.count; early = d.early; ['mi', 'slow', 'tw', 'ta'].forEach((k, i) => $(k).value = d.t[i]); }
-    if (HOME && !T.places[HOME[0]]) HOME = null; { const r = load('ride', null); if (T.places[r?.to] && r.legs?.every(l => T.stops[l.from] && T.stops[l.to]) && now_(r.day) < Math.max(...r.legs.map(l => l.arr || 0)) + 5400) { ride = r; watchMe(true); } } setTimeout(loadSigns, 600);
-    show(); if (ride) loadExits().then(tick); poll(); freshMe(); setTimeout(loadBus, 1500); setTimeout(findServer, 900); setTimeout(loadExits, 300);
+    if (HOME && !T.places[HOME[0]]) HOME = null; if (WORK && !T.places[WORK[0]]) WORK = null; { const r = load('ride', null); if (T.places[r?.to] && r.legs?.every(l => T.stops[l.from] && T.stops[l.to]) && now_(r.day) < Math.max(...r.legs.map(l => l.arr || 0)) + 5400) { ride = r; watchMe(true); } } setTimeout(loadSigns, 600);
+    show(); if (ride) loadExits().then(tick); poll(); freshMe(); if (APP) fromBrowser(); else signedIn(back_); setTimeout(loadBus, 1500); setTimeout(findServer, 900); setTimeout(loadExits, 300);
   } catch (e) { console.error(e); $('list').innerHTML = '<p class="msg">The timetable did not load. Check your connection and open the app again.</p>'; }
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start();

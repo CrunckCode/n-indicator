@@ -25,14 +25,14 @@ Timetables and live times are published by the MTA, the Port Authority (PATH), N
 | --- | --- |
 | `docs/` | The website, which is also the iPhone app. GitHub Pages serves this folder. |
 | `android/` | The Android app around the same pages: source, build script and tests. |
-| `server/` | A small optional server for rider reports and PATH times, for Cloudflare Workers. |
+| `server/` | A small optional server for rider reports, PATH times and accounts, for Cloudflare Workers. |
 | `install/` | The Android install file. |
 | `tools/` | Scripts that make the timetable, map and logo files, and the tests. |
 | `design/`, `logo/` | Pictures of the app, the rail map and the logo. |
 
 ## Tech stack
 
-Plain web code, with no framework and no bundler. A small optional server handles rider reports.
+Plain web code, with no framework and no bundler. A small optional server handles rider reports and accounts.
 
 | Part | Technology |
 | --- | --- |
@@ -46,6 +46,7 @@ Plain web code, with no framework and no bundler. A small optional server handle
 | Data scripts | [Python](https://www.python.org/) with [PyArrow](https://arrow.apache.org/docs/python/) (addresses) and [Pillow](https://python-pillow.org/) (logo); [Node.js](https://nodejs.org/) |
 | Tests | [Playwright](https://playwright.dev/) for the screens; [JUnit](https://junit.org/junit4/) and [Robolectric](https://robolectric.org/) for Android |
 | Hosting | [GitHub Pages](https://pages.github.com/); [Cloudflare Workers](https://workers.cloudflare.com/) for the optional server |
+| Accounts | [Sign in with Google](https://developers.google.com/identity/openid-connect/openid-connect) and a [Cloudflare D1](https://developers.cloudflare.com/d1/) database |
 | Font | [Inter Tight](https://fonts.google.com/specimen/Inter+Tight) |
 | Data format | [GTFS](https://gtfs.org/) timetables, shrunk to JSON |
 

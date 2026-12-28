@@ -169,3 +169,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .rider button,.lifts.bad button{border:1px solid var(--line);background:var(--card);color:var(--blue);border-radius:10px;min-height:44px;padding:6px 12px;font:inherit;font-weight:600}.rider button{flex:none;max-width:45%}#ge .lifts button{margin-top:8px}
 .rep .ch{padding:4px 0 10px}.rep details summary{padding:8px 0}.rep .msg{margin:0 0 8px}
 @media(max-width:350px){.two button{padding-inline:6px;font-size:15px;white-space:normal;line-height:1.2}}
+/* Account. The Google button keeps Google's own colors, in both looks */
+.google{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:50px;border-radius:12px;border:1px solid #747775;background:#fff;color:#1F1F1F;font-weight:600;font-size:16px;margin:6px 0 2px}.google svg.gl{width:20px;height:20px;stroke:none;fill:none;flex:none}.google:disabled{opacity:.6}
+.who{padding:12px 14px!important}.who small{display:block;color:var(--dim);font-size:14px}#v-more .who b{color:var(--ink);font-size:17px;overflow-wrap:anywhere}.who .two{margin:10px 0 0}#sb .more .bad{background:var(--red);color:#fff;color:light-dark(#fff,#0B121E)}

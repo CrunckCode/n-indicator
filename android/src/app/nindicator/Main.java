@@ -43,6 +43,7 @@ public class Main extends Activity {
   private TextToSpeech voice;
   private boolean ready, wanted;
   private String[] waiting;
+  private String code = "";
 
   @Override protected void onCreate(Bundle state) {
     super.onCreate(state);
@@ -85,7 +86,22 @@ public class Main extends Activity {
     });
     web.addJavascriptInterface(new Phone(), "Phone");
     setContentView(web);
+    if (state == null) signin(getIntent());
     if (state == null || web.restoreState(state) == null) web.loadUrl("https://" + HOST + "/index.html");
+  }
+
+  /** The browser comes back here after "Continue with Google", with a code that is of use only to this phone. */
+  private void signin(Intent i) {
+    Uri u = i == null ? null : i.getData();
+    if (u == null || !"nindicator".equals(u.getScheme()) || !"signin".equals(u.getHost()) || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+    String c = u.getQueryParameter("code");
+    synchronized (this) { code = c != null && c.matches("no|[A-Za-z0-9_-]{43}") ? c : ""; }
+  }
+
+  @Override protected void onNewIntent(Intent i) {
+    super.onNewIntent(i);
+    signin(i);
+    web.evaluateJavascript("window.fromPhone && fromPhone('signin')", null);
   }
 
   /** Colors the phone's own bars to match the page: "light", "dark", or "" for the same as the phone. */
@@ -178,6 +194,8 @@ public class Main extends Activity {
   final class Phone {
     @JavascriptInterface public void alarm(int id, String at, String title, String text) { Bell.set(Main.this, id, Long.parseLong(at), title, text); }
     @JavascriptInterface public void cancel(int id) { Bell.cancel(Main.this, id); }
+    /** Gives the sign in code once, then forgets it. */
+    @JavascriptInterface public String signin() { synchronized (Main.this) { String c = code; code = ""; return c; } }
     @JavascriptInterface public void look(final String want) {
       runOnUiThread(new Runnable() { @Override public void run() { Main.this.look(want == null ? "" : want); } });
     }

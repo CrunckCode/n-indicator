@@ -3,7 +3,7 @@ import { Miniflare, Response } from 'miniflare';
 let bad = 0, feed = 200, asked = 0;
 const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n, x); };
 const make = MINUTE_MS => new Miniflare({
-  modules: true, scriptPath: 'worker.js', compatibilityDate: '2026-08-01', bindings: MINUTE_MS ? { MINUTE_MS } : {},
+  modules: true, modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }], scriptPath: 'worker.js', compatibilityDate: '2026-08-01', bindings: MINUTE_MS ? { MINUTE_MS } : {},
   durableObjects: { REPORTS: { className: 'Reports', useSQLite: true } },
   outboundService: r => { asked++; return new Response(r.url.includes('ridepath') ? '{"results":[]}' : '{"data":[]}', { status: feed }); },
 });

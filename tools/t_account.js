@@ -1,0 +1,23 @@
+// Joining two phones' saved things. node t_account.js
+const A = require('../docs/account.js'), key = t => t[0] + '>' + t[1]; let bad = 0;
+const ok = (n, a, b) => { const v = JSON.stringify(a) === JSON.stringify(b); if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n, v ? '' : JSON.stringify(a) + ' wanted ' + JSON.stringify(b)); };
+const a = ['A', 'B'], b = ['B', 'C'], c = ['C', 'D'], d = ['D', 'E'], P = (saved, home = null, more = {}) => ({ saved, home, work: null, lang: 'en', theme: '', voice: false, step: false, walk0: 10, ...more }), j = (...x) => A.join(x[0], x[1], x[2], key, x[3]);
+ok('first sign in, new account: the phone is saved', j(null, P([a, b], ['H']), null), P([a, b], ['H']));
+ok('first sign in on a second phone: both lists', j(null, P([a, c]), P([b, a], ['H'], { lang: 'hi' })).saved, [c, b, a]);
+ok('and the account gives home and language', (x => [x.home, x.lang])(j(null, P([]), P([], ['H'], { lang: 'hi' }))), [['H'], 'hi']);
+ok('home on the phone fills an empty account', j(null, P([], ['H']), P([])).home, ['H']);
+ok('added here and added there', j(P([a]), P([c, a]), P([b, a])).saved, [c, b, a]);
+ok('removed here stays removed', j(P([a, b]), P([a]), P([a, b])).saved, [a]);
+ok('removed there stays removed', j(P([a, b]), P([a, b]), P([a])).saved, [a]);
+ok('home changed there', j(P([], ['H']), P([], ['H']), P([], ['K'])).home, ['K']);
+ok('home changed here wins', j(P([], ['H']), P([], ['L']), P([], ['K'])).home, ['L']);
+ok('home cleared there', j(P([], ['H']), P([], ['H']), P([], null)).home, null);
+ok('settings: here and there', (x => [x.voice, x.theme])(j(P([]), P([], null, { voice: true }), P([], null, { theme: 'dark' }))), [true, 'dark']);
+ok('false from the account is kept', j(P([], null, { voice: true }), P([], null, { voice: true }), P([])).voice, false);
+ok('account deleted, then made again: nothing is lost', j(P([a, b], ['H']), P([a, b], ['H']), null), P([a, b], ['H']));
+ok('another person: the first person’s trips are not mixed in', j(P([a, b], ['H']), P([a, b], ['H']), P([c], ['K']), true), P([c], ['K']));
+ok('another person, new account', (x => [x.saved, x.home])(j(P([a], ['H']), P([d, a], ['H']), null, true)), [[d], null]);
+ok('another person has the same trip', j(P([a]), P([]), P([a, c]), true).saved, [a, c]);
+ok('never more than 100', j(null, P(Array.from({ length: 90 }, (_, i) => ['x', i])), P(Array.from({ length: 90 }, (_, i) => ['y', i]))).saved.length, 100);
+ok('work like home', j(P([], null, { work: ['W'] }), P([], null, { work: ['W'] }), P([], null, { work: ['V'] })).work, ['V']);
+console.log('bad', bad); process.exitCode = bad ? 1 : 0;

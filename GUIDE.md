@@ -12,7 +12,7 @@ This guide has two parts: how to use the app, and how it was built.
 
 **Android**
 
-1. Copy `install/N-Indicator-version-10.1.apk` to the phone, or download it there.
+1. Copy `install/N-Indicator-version-11.apk` to the phone, or download it there.
 2. Tap the file. If the phone asks, allow installing from that app.
 3. On a Samsung phone, Auto Blocker may stop it. Turn it off in Settings, Security and privacy, Auto Blocker, install the app, then turn it on again.
 4. Open N-Indicator.
@@ -62,7 +62,17 @@ Keep the app open for the arrow, the voice and the trip. The arrow is least accu
 
 - **Stations:** the next trains at any station. It also has nearby buses and Citi Bike, elevators and street exits.
 - **Map:** the city map and a suburbs map. Tap a station to see its trains.
-- **Fares & more:** ticket prices, a taxi estimate, famous places, language (English, Spanish, Hindi), light or dark look, help numbers and the About section.
+- **Fares & more:** ticket prices, a taxi estimate, famous places, language (English, Spanish, Hindi), light or dark look, home and work, help numbers and the About section.
+- **Home and work:** set both under Fares & more. Two buttons, Home to Work and Work to Home, then come first on the Trains screen.
+
+## An account, if you want one
+
+You never need one to find a train. If you tap Continue with Google under Fares & more, Account, your saved trips, home, work and settings are kept safe and come back when you sign in on another phone.
+
+- **Sign out** leaves your trips on the phone.
+- **Delete account** deletes your account and everything in it, for good. You can also do it on the web: https://crunckcode.github.io/n-indicator/delete-account.html
+
+The Account section appears once Deepak has turned accounts on.
 
 ## What the times mean
 
@@ -91,7 +101,7 @@ Keep the app open for the arrow, the voice and the trip. The arrow is least accu
 
 ## Privacy
 
-Your location and the addresses you type stay on the phone. The exceptions are the Google Maps and Street photo links, which send the place to Google, messages you choose to share, and rider reports. A report sends the station and your choice, not your name or location, and is deleted within a day.
+Your location and the addresses you type stay on the phone. If you make an account, your name, email, saved trips, home, work and settings are also kept on our server until you delete it, but not where you have been. The other exceptions are the Google Maps and Street photo links, which send the place to Google, messages you choose to share, and rider reports. A report sends the station and your choice, not your name or location, and is deleted within a day. The full text is at https://crunckcode.github.io/n-indicator/privacy.html
 
 ---
 
@@ -105,7 +115,7 @@ Deepak decided what the app should do, tried each version and asked for changes.
 
 ## Step by step
 
-Versions 1 to 9.2 were made on 26 December 2026, and version 10 on 28 December. Each version was finished and tested before the next one began.
+Versions 1 to 9.2 were made on 26 December 2026, and versions 10 and 11 on 28 December. Each version was finished and tested before the next one began.
 
 | Version | What Deepak asked for | What was added |
 | --- | --- | --- |
@@ -123,6 +133,7 @@ Versions 1 to 9.2 were made on 26 December 2026, and version 10 on 28 December. 
 | 9.2 | An iPhone version | The website that installs on the Home Screen |
 | 10 | "Near the station we still cannot find the exact point" | Entrance finder, I'm lost, will I make it, new route when plans change, voice |
 | 10.1 | Rider reports | Reports through a small server, which can also give iPhones live PATH times |
+| 11 | Accounts and saved data | Sign in with Google, trips and settings that follow you to a new phone, home and work, account deletion, a privacy page |
 
 ## Where the information comes from
 

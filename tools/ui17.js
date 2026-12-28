@@ -3,7 +3,7 @@ const { chromium } = require('playwright'), { Miniflare, Response } = require('m
 (async () => {
   let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n, x); }, left = new Set();
   const now = new Date(), path = { results: [{ consideredStation: 'HAR', destinations: [{ label: 'ToNY', messages: [{ target: 'WTC', secondsToArrival: '400', arrivalTimeMessage: '7 min', lineColor: 'D93A30', headSign: 'World Trade Center', lastUpdated: now.toISOString() }] }] }] };
-  const mf = new Miniflare({ modules: true, script: fs.readFileSync('../server/worker.js', 'utf8'), compatibilityDate: '2026-08-01', port: PORT, durableObjects: { REPORTS: { className: 'Reports', useSQLite: true } }, outboundService: r => new Response(JSON.stringify(r.url.includes('ridepath') ? path : { data: [] })) }); await mf.ready;
+  const mf = new Miniflare({ modules: true, modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }], scriptPath: require('path').resolve('../server/worker.js'), modulesRoot: require('path').resolve('../server'), compatibilityDate: '2026-08-01', port: PORT, durableObjects: { REPORTS: { className: 'Reports', useSQLite: true } }, outboundService: r => new Response(JSON.stringify(r.url.includes('ridepath') ? path : { data: [] })) }); await mf.ready;
   const other = (ip, b) => mf.dispatchFetch('http://x/report', { method: 'POST', headers: { Origin: 'http://localhost:8124', 'CF-Connecting-IP': ip }, body: JSON.stringify(b) }).then(r => r.status);
   const b = await chromium.launch({ channel: 'chrome', args: ['--no-sandbox'] });
   const mk = async ({ at = [40.7399, -74.1560], app, url = `http://localhost:${PORT}`, keep = {} } = {}) => {

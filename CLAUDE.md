@@ -12,11 +12,11 @@ One set of pages runs in three places:
 
 | Where | How | Version |
 | --- | --- | --- |
-| Website | GitHub Pages serves `docs/`: https://crunckcode.github.io/n-indicator/ | 10.1 |
-| iPhone | The same website, added to the Home Screen from Safari | 10.1 |
-| Android | The pages packed inside an app (`install/N-Indicator-version-10.1.apk`) | 10.1 |
+| Website | GitHub Pages serves `docs/`: https://crunckcode.github.io/n-indicator/ | 11.0 |
+| iPhone | The same website, added to the Home Screen from Safari | 11.0 |
+| Android | The pages packed inside an app (`install/N-Indicator-version-11.apk`) | 11.0 |
 
-It is plain HTML, CSS and JavaScript. There is no framework and no bundler. The only server is the small optional one in `server/` (part 14); without it the app works as before. Keep it that way unless Deepak asks for a change.
+It is plain HTML, CSS and JavaScript. There is no framework and no bundler. The only server is the small optional one in `server/` (parts 14 and 15); without it the app works as before. Keep it that way unless Deepak asks for a change.
 
 ## 2. What Deepak decided, and why
 
@@ -32,11 +32,13 @@ Do not undo these without asking.
 - **Look:** professional. Navy `#0F2C59` header, blue `#1552A8` for things to tap, coral `#FF5A3C` only for the destination dot and the logo, green for live and step-free, red only for delays and problems. Official line colors are never changed. The next train comes first on the screen.
 - **Logo:** a white N whose right stem is a coral map pin, on a navy tile with soft corners.
 - **Credit:** "Developed by Deepak Chaudhary" stays in the About section of every version.
+- **Accounts** (28 December 2026): optional, Google sign in only. Keep only the name and email, saved trips, home and work, language and settings. Never keep where people have been. Deleting an account deletes everything of that person.
+- **Keep every version.** Never delete an old file in `install/`.
 - **Never show a guess as live.** A time is marked Live only when a live feed gave it.
 
 ## 3. Rules
 
-1. Never commit the Android signing key (`n-indicator.keystore`, `password.txt`) or any API key. `.gitignore` covers them. Never print their contents.
+1. Never commit the Android signing key (`n-indicator.keystore`, `password.txt`) or any API key or Google's client secret. `.gitignore` covers the first two. Never print their contents.
 2. Commit with the GitHub no-reply email. Never put a personal email in the repository.
 3. After changing any file in `docs/`, raise the number in `NAME` in `docs/sw.js`, for example `n-indicator-14` to `n-indicator-15`. Otherwise phones keep the old copy. Raise the version in `docs/index.html` too.
 4. Every text people see needs a row in `docs/i18n.js`: English | Spanish | Hindi.
@@ -51,7 +53,7 @@ android/    the Android app around the same pages
   src/        Main.java (pages, live feeds), Bell.java (alerts), Next.java (widget)
   build.sh    makes the install file from docs/
   test/       tests that run without a phone (run.sh)
-server/     the small Cloudflare server for rider reports and PATH times
+server/     the small Cloudflare server for rider reports, PATH times and accounts
 install/    the finished Android install file
 tools/      scripts that make the data, map and logo, and the tests
 raw/        downloaded timetable files. Not in the repository. Made by tools/getdata.js
@@ -68,6 +70,8 @@ logo/       the logo in several forms
 | `router.js` | `Timetable`: finds trips between stations, fares, walking changes, step-free routes |
 | `live.js` | `Live`: reads the live feeds and lays them over the timetable |
 | `guide.js` | `Guide`: distance, direction, arrow, corner names, "will I make it" and spoken text. No screen code |
+| `account.js` | `Account`: joins the saved things of two phones. No screen code; that is in `app.js`, after rider reports |
+| `privacy.html`, `delete-account.html` | Public pages. Google Play asks for both once there are accounts. Change them when what we keep changes |
 | `addr.js` | `Addresses`: finds a street address and the stations near it, with no internet |
 | `bus.js` | `Buses`: bus boards and direct bus trips |
 | `i18n.js` | `Lang`: turns the English text into Spanish or Hindi as it reaches the screen |
@@ -129,6 +133,7 @@ Run everything from `tools/`. Start `node serve.js` in one terminal and the test
 | `node ui13.js` | Step-free routes and elevators | yes |
 | `node ui15.js 390 hi` | Entrance finder, I'm lost, will I make it, voice (widths 320 to 440; en, es, hi) | yes |
 | `node ui17.js es 360` | Rider reports, with the real server code. Needs `npm install --no-save miniflare@4` | yes |
+| `node ui18.js es 360` | Accounts: two phones, website and Android, with the real server code and a pretend Google. Needs miniflare, as above | yes |
 | `node ui16.js es` | New route when plans change | yes |
 | `node back.js` | Panels, Back button, dark mode | yes |
 | `node uil.js` | Live times | yes |
@@ -139,6 +144,7 @@ Run everything from `tools/`. Start `node serve.js` in one terminal and the test
 | `node ui10.js 2 0` | Every second suburban station and dock | yes |
 | `node check.js` | Labels on the map overlapping. Must be 0 | no |
 | `node t_trips.js 0`, `node t_step.js`, `node t_short.js 100` | Trips make sense | no |
+| `node t_account.js` | Joining the saved things of two phones | no |
 | `node t_doors.js` | The entrance picked for every platform and direction | no |
 | `node bus_smoke.js` | Bus trips make sense | no |
 
@@ -173,7 +179,7 @@ cd /mnt/d/N-Indicator/android
 ANDROID_JAR=~/android/android-all-14-robolectric-10818077.jar bash build.sh <folder with the signing key>
 ```
 
-- Raise `versionCode` (now 13) and `versionName` in `AndroidManifest.xml` first. Android refuses an update with a lower number.
+- Raise `versionCode` (now 14) and `versionName` in `AndroidManifest.xml` first. Android refuses an update with a lower number.
 - **The signing key is not here.** Deepak has it in the project files on claude.ai (`n-indicator/signing`). Keep it outside this repository. Without the same key, a new version cannot install over the old one.
 - Put the result in `install/` with its version in the name, and keep the last tested one.
 - Test the Android code with `JAVA_HOME=<java 8> bash test/run.sh`. It needs Maven and Java 8 (`openjdk-8-jdk`).
@@ -273,7 +279,8 @@ node exitgen.js ../raw/exits/exits.json ../raw/exits/stations.json ../raw/osm-en
 2. Refresh the MTA bus times in the first days of January 2027.
 3. Optional: live NJ Transit times. Only Deepak can register for the free developer account.
 4. Optional: live buses. Only Deepak can request the free MTA key.
-5. Turn on the server for rider reports and live PATH times on iPhone (part 14). It is built and tested, but not online until Deepak does this.
+5. Turn on accounts (part 15). They are built and tested against a pretend Google, but not yet with the real one. The server for reports and PATH times is online since 28 December 2026.
+6. Later: the Play Store. Known needs: a developer account, an `.aab` file, a newer `targetSdk`, 12 testers for 14 days if the account is new and personal, the data safety form, and a decision about the name, which is close to m-Indicator.
 
 ## 14. The server: rider reports and PATH times
 
@@ -301,3 +308,38 @@ node exitgen.js ../raw/exits/exits.json ../raw/exits/stations.json ../raw/osm-en
 **Test it:** in `server/`, `npm install --no-save miniflare@4`, then `node test.mjs`. To try it by hand you need two phones on two networks, for example one on Wi-Fi and one on mobile data.
 
 **Free plan:** 100,000 requests a day (checked December 2026). Over that, reports stop until midnight UTC and the rest of the app goes on working.
+
+## 15. Accounts
+
+A person can tap **Continue with Google** under Fares & more, Account. Then their saved trips, home, work and settings are kept in a database, and come back on any phone where they sign in. Without an account everything works as before.
+
+**How it is built**
+
+- `server/accounts.js` does the sign in and the saving. `server/migrations/` makes the database (Cloudflare D1): `users`, one row for each person, `sessions`, one for each signed in phone, and `codes`, which live five minutes.
+- The browser goes to `/in` on our server, then Google, then `/back`, then back to the app with a code that works once. The app trades it for its own key at `/session`. The app also holds a secret from the start, so a stolen code is useless. Google refuses to sign in inside an app's own page, so Android opens the phone's browser, and the link `nindicator://signin` brings the person back (`Main.java`, manifest).
+- `docs/account.js` joins what the phone and the account have. A change made without internet is kept. Two phones cannot overwrite each other: each save says which version it started from (`rev`).
+- Trips from "My location" are never sent, because they hold where the person was. Rider reports never carry the account key.
+- A phone stays signed in for 180 days after its last use.
+
+**Turn it on** (Deepak must say yes first)
+
+1. Push version 11 with `"accounts"` not yet in `docs/server.json`. The app then shows no account section, and the privacy page is online for step 2.
+2. Deepak, at https://console.cloud.google.com/auth/overview : make a project named N-Indicator, tap Get started, app name `N-Indicator`, audience **External**. People can see the user support email on Google's sign in page, so Deepak picks one that may be public. Then Clients, Create client, type **Web application**, authorized redirect URI exactly `https://n-indicator.crunckcode.workers.dev/back`. Google shows the client secret only once.
+3. Put the client ID in `GOOGLE_ID` in `server/wrangler.jsonc`. It is public.
+4. In `server/`: `npx wrangler@4 deploy`. This makes the database and writes `database_id` in `wrangler.jsonc`; commit that. If it does not, run `npx wrangler@4 d1 create n-indicator-accounts` and add the id by hand.
+5. `npx wrangler@4 d1 migrations apply n-indicator-accounts --remote`
+6. `npx wrangler@4 secret put GOOGLE_SECRET`. **Deepak pastes the secret into the terminal.** It never goes in a file, in a chat or on GitHub.
+7. Check: `/reports` still answers, and `/in?app=web&lock=` followed by 43 letters a goes to a Google page.
+8. Set `docs/server.json` to `{ "url": "https://n-indicator.crunckcode.workers.dev", "accounts": true }`, commit and push.
+9. Try it for real: sign in on the website and in the Android app with the same Google account, save a trip on one, open the other, then delete the account.
+
+The consent screen may stay in "Testing". Google's 100 tester limit does not apply while the app asks only for name, email and profile (checked December 2026). Showing a logo there needs Google's brand check, and that needs a domain Deepak owns.
+
+**Look after it**
+
+- **See how many people:** `npx wrangler@4 d1 execute n-indicator-accounts --remote --command "SELECT COUNT(*) FROM users"`. Do not print names, emails or saved data without a reason.
+- **Go back in time after a mistake:** Cloudflare keeps 7 days on the free plan. `npx wrangler@4 d1 time-travel restore n-indicator-accounts --timestamp=<time>`. This replaces the whole database, so ask Deepak first. Accounts deleted since then come back, so delete them again.
+- **Change the database:** add a new file `migrations/0002_….sql`. Never edit one that has run.
+- **If the Google secret leaks:** make a new one in the Google console, run step 6 again, then delete the old one.
+- **Turn it off:** take `"accounts": true` out of `docs/server.json` and push. The data stays until the database is deleted; ask Deepak before that.
+- **Test:** in `server/`, `node test-accounts.mjs`; in `tools/`, `node t_account.js` and `node ui18.js`.
