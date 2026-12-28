@@ -2,17 +2,25 @@
 
 New York train times on your phone: subway, PATH, NJ Transit, LIRR, Metro-North, buses, NYC Ferry and Citi Bike. Pick two stations or type an address to get the next trains, the changes, the fare and the route on a map. It works without internet once it is saved on the phone.
 
-It can check your usual trip and warn you before you leave, show planned weekend work, and join a bus and a train in one trip. Every feature is described here: https://crunckcode.github.io/n-indicator/features.html
-
-Near a station, it points to the right entrance for your train with an arrow, says if you will make it, and finds a new way when plans change. It can speak the directions in English, Spanish, Hindi and Chinese.
-
-For visitors it explains how to pay, uptown and downtown, and local and express trains, and it reads each trip aloud. It works underground with no signal, finds a calmer way at night, finds a fair place for two people to meet, and shows how late each line usually is.
-
-It also says when to leave for a flight from JFK, Newark or LaGuardia, finds station toilets, works out the cheapest way to pay for a week, and makes a link so family can follow one trip. The trip is locked on the phone, so the server cannot read it, and no position is sent.
-
 Open it: https://crunckcode.github.io/n-indicator/
 
 Developed by Deepak Chaudhary.
+
+## Features
+
+Full descriptions: https://crunckcode.github.io/n-indicator/features.html
+
+| Group | What you get |
+| --- | --- |
+| Every day | Next trains and fares, one app for every operator, live times and delays, fastest and shortest routes, bus plus train trips, address search, rail map, works without internet |
+| Finding your way | Arrow to the right station entrance, "will I make it", "I'm lost", follow your trip, new route when plans change, voice directions |
+| Before you go | Usual trip check, planned work, trip alerts, fares and taxi comparison |
+| Airport and travel | When to leave for JFK, Newark or LaGuardia, "I'm on my way" link for family, station toilets, cheapest way to pay for a week |
+| Visitors and night | Lessons for newcomers, trips read aloud, underground mode, night route, meet in the middle, how late each line usually is |
+| For everyone | Step-free routes and elevator outages, larger text, screen reader support, English, Spanish, Hindi and Chinese, light and dark, rider reports |
+| Your things | Home, work and saved trips, optional Google account, share a trip, Android home screen widget, send feedback |
+
+Some differences: the widget and alerts with the app closed are Android only, and NJ Transit and buses have printed times only.
 
 ## Put it on an iPhone
 
@@ -38,7 +46,7 @@ Timetables and live times are published by the MTA, the Port Authority (PATH), N
 
 ## Tech stack
 
-Plain web code, with no framework and no bundler. A small optional server handles rider reports and accounts.
+Plain web code, with no framework and no bundler. A small optional server handles rider reports, PATH times, accounts, feedback and shared trips.
 
 | Part | Technology |
 | --- | --- |
@@ -51,6 +59,11 @@ Plain web code, with no framework and no bundler. A small optional server handle
 | Android build | Shell script with [Android build tools](https://developer.android.com/tools) (aapt, dalvik-exchange, zipalign, apksigner) |
 | Data scripts | [Python](https://www.python.org/) with [PyArrow](https://arrow.apache.org/docs/python/) (addresses) and [Pillow](https://python-pillow.org/) (logo); [Node.js](https://nodejs.org/) |
 | Tests | [Playwright](https://playwright.dev/) for the screens; [JUnit](https://junit.org/junit4/) and [Robolectric](https://robolectric.org/) for Android |
+| Server storage | [Durable Objects](https://developers.cloudflare.com/durable-objects/) for rider reports and shared trips |
+| Shared trips | AES-GCM encryption on the phone with the [Web Crypto API](https://developer.mozilla.org/docs/Web/API/Web_Crypto_API) |
+| Phone features | [Geolocation](https://developer.mozilla.org/docs/Web/API/Geolocation_API), [device orientation](https://developer.mozilla.org/docs/Web/API/Device_orientation_events) (compass), [speech synthesis](https://developer.mozilla.org/docs/Web/API/SpeechSynthesis), [screen wake lock](https://developer.mozilla.org/docs/Web/API/Screen_Wake_Lock_API) |
+| Scheduled job | [GitHub Actions](https://docs.github.com/actions) counts train delays every 15 minutes |
+| Server and accessibility tests | [Miniflare](https://miniflare.dev/), [axe-core](https://github.com/dequelabs/axe-core) |
 | Hosting | [GitHub Pages](https://pages.github.com/); [Cloudflare Workers](https://workers.cloudflare.com/) for the optional server |
 | Accounts | [Sign in with Google](https://developers.google.com/identity/openid-connect/openid-connect) and a [Cloudflare D1](https://developers.cloudflare.com/d1/) database |
 | Font | [Inter Tight](https://fonts.google.com/specimen/Inter+Tight) |
