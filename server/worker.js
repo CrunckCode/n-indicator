@@ -1,0 +1,129 @@
+// N-Indicator's small server, for Cloudflare Workers (free plan). It does two things:
+//   1. Rider reports: GET /reports gives what riders agree on now, POST /report adds one tap.
+//   2. PATH live times: GET /path and GET /news pass on PATH's public feeds, because PATH does not let web pages read them.
+// Reports are fixed choices. There is no text, no name, no account and no location in them.
+import { DurableObject } from 'cloudflare:workers';
+
+const PEOPLE = 2; // how many different networks must say the same before anyone else sees it
+const LIVES = { crowd: 30, closed: 720, lift: 720 }; // minutes a report counts
+const PER_HOUR = 12; // reports from one network in an hour
+const MOST = 5000; // reports kept at one time
+const PAGES = ['https://crunckcode.github.io', 'https://appassets.androidplatform.net', 'http://localhost:8124'];
+const FEEDS = {
+  '/path': ['https://www.panynj.gov/bin/portauthority/ridepath.json', 15],
+  '/news': ['https://www.panynj.gov/bin/portauthority/everbridge/incidents?status=All&department=Path', 60],
+};
+const PLACE = /^[A-Za-z0-9_.-]{1,16}$/, SPOT = /^\d\d\.\d{5},-\d\d\.\d{5}$/;
+
+/** The part of an address that belongs to one home, phone or network. */
+export const network = ip => {
+  if (!ip.includes(':')) return ip;
+  const [a, b] = ip.split('::'), l = a ? a.split(':') : [], r = b ? b.split(':') : [];
+  while (l.length + r.length < 8) l.push('0');
+  return [...l, ...r].slice(0, 4).map(x => parseInt(x, 16).toString(16)).join(':');
+};
+
+/** A report must be one of the known choices. Gives null for anything else. */
+export const check = b => {
+  if (!b || typeof b !== 'object' || !Object.hasOwn(LIVES, b.kind) || typeof b.place !== 'string' || !PLACE.test(b.place) || typeof b.over !== 'boolean') return null;
+  if (b.kind === 'closed' ? typeof b.spot !== 'string' || !SPOT.test(b.spot) : b.spot !== undefined) return null;
+  return { place: b.place, kind: b.kind, spot: b.spot || '', over: b.over ? 1 : 0 };
+};
+
+/** Keeps the reports. There is one of these for the whole app. */
+export class Reports extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.minute = +env.MINUTE_MS || 60000; // shorter only in the tests
+    this.sql.exec('CREATE TABLE IF NOT EXISTS r (place TEXT, kind TEXT, spot TEXT, who TEXT, over INTEGER, at INTEGER, till INTEGER, PRIMARY KEY (place, kind, spot, who)) WITHOUT ROWID');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS sent (who TEXT, at INTEGER)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS k (id INTEGER PRIMARY KEY, secret TEXT, at INTEGER)');
+  }
+
+  // The network address is never stored. It is mixed with a random secret that is thrown away every day.
+  async who(ip, now) {
+    let k = this.sql.exec('SELECT secret, at FROM k WHERE id = 1').toArray()[0];
+    if (!k || now - k.at > 1440 * this.minute) {
+      k = { secret: crypto.randomUUID() + crypto.randomUUID(), at: now };
+      this.sql.exec('INSERT OR REPLACE INTO k VALUES (1, ?, ?)', k.secret, k.at);
+    }
+    const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(k.secret + network(ip)));
+    return [...new Uint8Array(h)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+
+  clean(now) {
+    this.sql.exec('DELETE FROM r WHERE till <= ?', now);
+    this.sql.exec('DELETE FROM sent WHERE at <= ?', now - 60 * this.minute);
+    this.sql.exec('DELETE FROM k WHERE at <= ?', now - 1440 * this.minute);
+  }
+
+  async add(v, ip) {
+    const now = Date.now(), who = await this.who(ip, now);
+    this.clean(now);
+    if (this.sql.exec('SELECT COUNT(*) n FROM sent WHERE who = ?', who).one().n >= PER_HOUR) return 'many';
+    if (this.sql.exec('SELECT COUNT(*) n FROM r').one().n >= MOST) return 'full';
+    this.sql.exec('INSERT INTO sent VALUES (?, ?)', who, now);
+    this.sql.exec('INSERT OR REPLACE INTO r VALUES (?, ?, ?, ?, ?, ?, ?)', v.place, v.kind, v.spot, who, v.over, now, now + LIVES[v.kind] * this.minute);
+    if (await this.ctx.storage.getAlarm() == null) await this.ctx.storage.setAlarm(now + 60 * this.minute);
+    return 'ok';
+  }
+
+  /** What at least PEOPLE networks agree on, unless as many say it is over. Newest first. */
+  list() {
+    const now = Date.now();
+    return this.sql.exec('SELECT place, kind, spot, SUM(1 - over) n, SUM(over) o, MAX(CASE WHEN over = 0 THEN at END) at FROM r WHERE till > ? GROUP BY place, kind, spot HAVING n >= ? AND n > o ORDER BY at DESC LIMIT 500', now, PEOPLE)
+      .toArray().map(x => ({ place: x.place, kind: x.kind, ...(x.spot ? { spot: x.spot } : {}), people: x.n, ago: Math.floor((now - x.at) / this.minute) }));
+  }
+
+  // Old reports are deleted even when nobody opens the app
+  async alarm() {
+    const now = Date.now();
+    this.clean(now);
+    if (this.sql.exec('SELECT (SELECT COUNT(*) FROM r) + (SELECT COUNT(*) FROM k) n').one().n) await this.ctx.storage.setAlarm(now + 60 * this.minute);
+  }
+}
+
+// A short memory, so many phones asking at once cost one question
+const kept = new Map();
+const keep = async (key, seconds, make) => {
+  const k = kept.get(key), now = Date.now();
+  if (k && now < k.till) return k.value;
+  const value = await make();
+  kept.set(key, { value, till: now + seconds * 1000 });
+  return value;
+};
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url), from = req.headers.get('Origin') || '', known = PAGES.includes(from);
+    const head = { 'X-Content-Type-Options': 'nosniff', Vary: 'Origin', ...(known ? { 'Access-Control-Allow-Origin': from } : {}) };
+    const say = (status, body, more) => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...head, ...more } });
+    try {
+      const store = () => env.REPORTS.get(env.REPORTS.idFromName('all'));
+      if (req.method === 'OPTIONS') return new Response(null, { status: known ? 204 : 403, headers: { ...head, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' } });
+      if (req.method === 'GET' && FEEDS[url.pathname]) {
+        const [at, seconds] = FEEDS[url.pathname];
+        return say(200, await keep(url.pathname, seconds, async () => {
+          const r = await fetch(at, { headers: { 'User-Agent': 'Mozilla/5.0 NIndicatorApp/1.0', Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+          if (!r.ok) throw Error('feed ' + r.status);
+          const t = await r.text(); JSON.parse(t); return t;
+        }));
+      }
+      if (req.method === 'GET' && url.pathname === '/reports') return say(200, { list: await keep('reports', env.MINUTE_MS ? 0 : 15, () => store().list()) });
+      if (req.method === 'POST' && url.pathname === '/report') {
+        if (!known) return say(403, { error: 'page' });
+        const text = await req.text();
+        let v = null; try { v = text.length < 300 ? check(JSON.parse(text)) : null; } catch { /* not a report */ }
+        if (!v) return say(400, { error: 'report' });
+        const r = await store().add(v, req.headers.get('CF-Connecting-IP') || '0.0.0.0');
+        if (r !== 'ok') return say(429, { error: r });
+        kept.delete('reports');
+        return say(200, { ok: true });
+      }
+      return say(404, { error: 'unknown' });
+    } catch (e) {
+      return say(502, { error: 'try later' });
+    }
+  },
+};

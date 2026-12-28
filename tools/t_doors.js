@@ -1,0 +1,10 @@
+// Every train at every station in both directions must lead to a real entrance, and never to stairs marked for the other side
+const fs=require('fs'),R=require('../docs/router.js'),G=require('../docs/guide.js'),read=f=>JSON.parse(fs.readFileSync('../docs/'+f));const T=new R(read('timetable.json')),E=read('exits.json'),ST=G.open(read('streets.json')),sg=read('signs.json');
+const at=(r,d,id)=>r==='M'&&/^M1[1-8]$/.test(id)?1-d:d,seen=new Set(),none=new Set();let n=0,bad=0,far=0,one=0;
+for(const L of T.lines)L.s.forEach((s,i)=>{if(i===L.s.length-1)return;const d=at(L.r,L.d,s),k=s+d;if(seen.has(k))return;seen.add(k);const S=T.stops[s],own=E[s]||[],all=T.places[S.c].stops.flatMap(x=>(E[x]||[]).filter(e=>x===s||!(e[4]<2)).map(([y,x_,q,m,z])=>({y,x:x_,k:q,n:m,d:x===s?z??null:null})));
+ const l=G.sort(all,S,{dir:d});if(!l.length){none.add(S.s+' '+S.n);return}n++;const e=l[0];if(own.some(o=>o[4]===0||o[4]===1))one++;if((e.d===0||e.d===1)&&e.d!==d){bad++;console.log('wrong side',s,S.n,d,JSON.stringify(own.map(o=>[o[2],o[4]])))}if(e.m>500){far++;console.log('far',s,S.n,Math.round(e.m))}});
+const c={};for(const x of none)(c[x.split(' ')[0]]||=[]).push(x.slice(x.indexOf(' ')+1));console.log({platforms:n,wrongSide:bad,far,withOneWayStairs:one});for(const k in c)console.log('no entrances in the data:',k,c[k].length,k==='sub'||k==='path'?c[k].join(', '):'');
+let v=0;const V=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b)){v++;console.log('verdict',a,b)}},q=(now,t,m,i)=>{const r=G.verdict(now,t,m,i);return [r.k,r.dep]};
+V(q(0,[600,1200],300,90),['walk',600]);V(q(0,[300,900],240,90),['hurry',300]);V(q(0,[120,900],400,90),['next',900]);V(q(0,[],10,90),['none',undefined]);V(q(500,[400,900],0,90),['walk',900]);V(q(0,[100],2000,90),['none',undefined]);
+const near=(a,b)=>Math.abs(G.turn(a,b))<1;for(const [e,w] of [[{webkitCompassHeading:12.6},0],[{absolute:true,alpha:0,beta:0,gamma:0},347.4],[{absolute:true,alpha:270,beta:80,gamma:0},77.4],[{absolute:true,alpha:0,beta:90,gamma:0},347.4]])if(!near(G.heading(e),w)){v++;console.log('compass',e,w)}
+if(G.heading({alpha:5})!==null)v++;console.log('bad',bad+v);

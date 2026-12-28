@@ -13,6 +13,7 @@ const FILE = {
   'acc/nyct_ene_equipments.json': 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fnyct_ene_equipments.json',
   'bike/info.json': 'https://gbfs.lyft.com/gbfs/2.3/bkn/en/station_information.json',
   'exits/exits.json': 'https://data.ny.gov/resource/i9wp-a4ja.json?$limit=5000',
+  'exits/stations.json': 'https://data.ny.gov/resource/39hk-dx4f.json?$limit=2000',
   'land/land.json': 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_land.geojson',
 };
 const want = process.argv.slice(2), on = k => !want.length || want.includes(k) || want.includes(k.split('/')[0]);

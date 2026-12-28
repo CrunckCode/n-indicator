@@ -1,0 +1,11 @@
+{
+  // N-Indicator's small server. Turn it on with: npx wrangler@4 deploy
+  "name": "n-indicator",
+  "main": "worker.js",
+  "compatibility_date": "2026-08-01",
+  "workers_dev": true,
+  // Off, so requests are not logged
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name": "REPORTS", "class_name": "Reports" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Reports"] }]
+}

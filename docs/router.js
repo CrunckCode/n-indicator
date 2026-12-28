@@ -70,7 +70,7 @@ class Timetable {
     const ends = [];
     for (let k = 1; k <= maxTrains; k++) {
       const prev = rounds[k - 1], R = {}, queue = new Map();
-      for (const s of marked) for (const [li, j] of this.at[s] || []) if ((!only || only.has(this.sys(this.lines[li].r))) && !(queue.get(li) <= j)) queue.set(li, j);
+      for (const s of marked) for (const [li, j] of this.at[s] || []) if ((!only || only.has(this.sys(this.lines[li].r))) && !Timetable.shun?.has(this.lines[li].r) && !(queue.get(li) <= j)) queue.set(li, j);
       marked = new Set();
       const got = [];
       for (const [li, j0] of queue) {
@@ -276,6 +276,8 @@ class Timetable {
 }
 // Every system on land. A boat is used when a trip starts or ends at a dock, or when the rider asks for every way.
 Timetable.step = null;
+// Lines to stay away from, when the rider says one has a problem
+Timetable.shun = null;
 Timetable.LAND = new Set(['sub', 'path', 'lirr', 'mnr', 'njt', 'lrt']);
 Timetable.FARES = {
   lirr: { zones: [1, 3, 4, 7, 9, 10, 12, 14],

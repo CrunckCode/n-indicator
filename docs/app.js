@@ -131,7 +131,7 @@ function ways(day, t, j) {
 }
 const tags = o => (o.fast ? '<span class="tg f">Fastest</span>' : '') + (o.short ? '<span class="tg">Shortest</span>' : '');
 const ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const ICON = { steps: ic('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'), map: ic('m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15M15 6v15'), bell: ic('M6 9a6 6 0 0 1 12 0c0 6 2.500 7 2.500 7h-17S6 15 6 9M10 20a2.200 2.200 0 0 0 4 0'), share: ic('M12 15V3M8 7l4-4 4 4M5 12v8h14v-8') };
+const ICON = { walk: ic('M12 2 20 21l-8-4-8 4Z'), steps: ic('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'), map: ic('m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15M15 6v15'), bell: ic('M6 9a6 6 0 0 1 12 0c0 6 2.500 7 2.500 7h-17S6 15 6 9M10 20a2.200 2.200 0 0 0 4 0'), share: ic('M12 15V3M8 7l4-4 4 4M5 12v8h14v-8') };
 // The trip at a glance: one bar for each train, as long as the ride, with dots for the walks between them
 function strip_(j) {
   const w = (s, c, x = '') => `<i class="${c}" style="flex-grow:${Math.max(2, Math.round(s / 60))}${x}">`, foot = s => s > 0 ? w(s, 'f') + '</i>' : '';
@@ -153,7 +153,7 @@ function trains() {
   if (!sel || sel.key !== S.from + S.to) sel = { key: S.from + S.to, list: early ? [j] : opts, i: 0, auto: true };
   else if (sel.auto && !early) { sel.list = opts; sel.i = 0; }
   trains.opts = opts;
-  const hero = early ? '' : `<button class="hero" data-j="0"><div class="top">${S.now && left < 5940 ? `<span class="big">${mins(left)}<small>min</small></span>` : `<span class="big">${tms(j.dep)}</span>`}<div><b>${tm(j.dep)} from ${stop(L[0].from)}</b>${mark(L[0])}</div></div>${strip_(j)}<span>${ends ? `${lead() ? `Leave by ${tm(j.dep - lead())} · ` : ''}At the door ${tm(j.arr + tail())} · ${cost(f)}`.replace('At the door', tail() ? 'At the door' : 'Arrives') : `Arrives ${tm(j.arr)} · ${dur(j.arr - j.dep)} · ${cost(f)}`}</span>${opts.length ? `<div class="tgs">${tags(j)}<span>${mi(j)}</span></div>` : ''}</button><div class="acts"><button data-j="0">${ICON.steps}<span>Steps</span></button><button data-act="map">${ICON.map}<span>Map</span></button><button data-act="alerts">${ICON.bell}<span>Alerts</span></button><button data-act="share">${ICON.share}<span>Share</span></button></div>`;
+  const hero = early ? '' : `<button class="hero" data-j="0"><div class="top">${S.now && left < 5940 ? `<span class="big">${mins(left)}<small>min</small></span>` : `<span class="big">${tms(j.dep)}</span>`}<div><b>${tm(j.dep)} from ${stop(L[0].from)}</b>${mark(L[0])}</div></div>${strip_(j)}<span>${ends ? `${lead() ? `Leave by ${tm(j.dep - lead())} · ` : ''}At the door ${tm(j.arr + tail())} · ${cost(f)}`.replace('At the door', tail() ? 'At the door' : 'Arrives') : `Arrives ${tm(j.arr)} · ${dur(j.arr - j.dep)} · ${cost(f)}`}</span>${opts.length ? `<div class="tgs">${tags(j)}<span>${mi(j)}</span></div>` : ''}</button><div class="acts"><button data-j="0">${ICON.steps}<span>Steps</span></button><button data-act="map">${ICON.map}<span>Map</span></button><button data-act="alerts">${ICON.bell}<span>Alerts</span></button><button data-act="share">${ICON.share}<span>Share</span></button></div>${S.now ? `<div class="gos"><button data-act="guide">${ICON.walk}<span><b>Guide me to the train</b><small>The right entrance, and if you will make it</small></span></button></div>` : ''}`;
   const others = !early && opts.length > 1 ? `<h2>Other ways to go</h2><div class="card">${opts.slice(1).map((o, i) => way(o, i + 1, w.day)).join('')}</div>` : '', rows = shown.map((x, i) => i || early ? row(x, i, w.s) : '').join('');
   bar();
   $('list').innerHTML = door() + (stepOn ? liftNote(j) : '') + hero + others + (rows && !early ? '<h2>Later</h2>' : '') + (rows ? `<div class="card">${rows}</div>` : '') + `<div class="more">${early ? '<button data-act="now">Back to the next trains</button>' : '<button data-act="later">Later trains</button><button data-act="day">Whole day</button>'}</div>` + '<div id="alt"></div>'; alt(w, j);
@@ -164,7 +164,7 @@ function board() {
   for (const d of list) (g[d.r + '|' + d.to] ||= []).push(d);
   const rows = Object.values(g).sort((a, b) => a[0].r.localeCompare(b[0].r) || a[0].dep - b[0].dep);
   const by = S.stnAt && A ? `<h2>Stations near ${S.stnAt.me ? 'you' : esc(S.stnAt.label)}</h2>` + A.near(S.stnAt, S.stnAt.area).map(o => `<button class="near" data-ns="${o.id}"${o.id === S.stn ? ' aria-current="true"' : ''}><b>${sname(o)}</b><span>${min(o.walk)} walk</span><small>${badges(T.places[o.id].routes)}</small></button>`).join('') : ''; if (S.stnAt && !A) addresses().then(a => a && board());
-  $('board').innerHTML = by + access(S.stn) + `<h2>Next ${boat ? 'ferries' : 'trains'}${S.stnAt ? ` at ${esc(T.places[S.stn].name)}` : ''}, ${tm(c.s)}</h2>` + notes(c.day) + (rows.length ? '<div class="card">' + rows.map(x => `<button class="tr bd" data-b="${list.indexOf(x[0])}">${badge(x[0].r)}<span class="m"><b>${stop(x[0].to)}</b>${mark(x[0])}${x[0].trip.track?.[x[0].from] ? `<span class="tk">Track ${esc(x[0].trip.track[x[0].from])}</span>` : ''}</span><span class="t">${mins(x[0].dep - c.s)}<small>min</small></span><span class="d">${x.length > 1 ? 'Then ' + x.slice(1, 4).map((d, n, a) => n < a.length - 1 ? parts(d.dep)[0] : tm(d.dep)).join(', ') : `No other in the next ${span}`}</span><span class="r">${tm(x[0].dep)}</span></button>`).join('') + '</div>' : `<p class="msg">No ${boat ? 'ferries' : 'trains'} in the next ${span}.</p>`) + '<div class="more"><button data-act="fromhere">Plan a trip from here</button></div>';
+  $('board').innerHTML = by + access(S.stn) + said_([S.stn]) + tellBox(S.stn) + `<h2>Next ${boat ? 'ferries' : 'trains'}${S.stnAt ? ` at ${esc(T.places[S.stn].name)}` : ''}, ${tm(c.s)}</h2>` + notes(c.day) + (rows.length ? '<div class="card">' + rows.map(x => `<button class="tr bd" data-b="${list.indexOf(x[0])}">${badge(x[0].r)}<span class="m"><b>${stop(x[0].to)}</b>${mark(x[0])}${x[0].trip.track?.[x[0].from] ? `<span class="tk">Track ${esc(x[0].trip.track[x[0].from])}</span>` : ''}</span><span class="t">${mins(x[0].dep - c.s)}<small>min</small></span><span class="d">${x.length > 1 ? 'Then ' + x.slice(1, 4).map((d, n, a) => n < a.length - 1 ? parts(d.dep)[0] : tm(d.dep)).join(', ') : `No other in the next ${span}`}</span><span class="r">${tm(x[0].dep)}</span></button>`).join('') + '</div>' : `<p class="msg">No ${boat ? 'ferries' : 'trains'} in the next ${span}.</p>`) + '<div class="more"><button data-act="fromhere">Plan a trip from here</button></div>';
   board.list = list; bar();
 }
 // Step-free trips. acc.json says which platforms have an elevator, a ramp or a level way in, and lists the MTA's elevators.
@@ -197,13 +197,15 @@ function access(id) {
 }
 // The street exit closest to where the rider is going, or the entrance closest to where they start. With Step-free on, only elevators and ramps count.
 let EXITS = null; const loadExits = () => fetch('exits.json').then(r => r.json()).then(d => { EXITS = d; }).catch(() => {});
-function gate(id, to, inward) {
-  if (!EXITS || !to) return null; let b = null; const s0 = T.stops[id];
-  for (const s of T.places[s0.c].stops) for (const [y, x, k, n] of EXITS[s] || []) {
-    if (!n || k.includes(inward ? 'x' : 'n') || (stepOn && !'er'.includes(k[0]))) continue; const e = { y, x, n, k: k[0], m: metres(s0, { y, x }) + metres({ y, x }, to) }; if (!b || e.m < b.m) b = e;
-  }
-  return b;
+// Entrances of a station, best first between the platform and a point. dir leaves out stairs that lead only to trains the other way.
+// Doors of a joined station count too, but the long way round inside is worth a few minutes.
+function doors(id, dir, to, out) {
+  if (!EXITS) return []; const s0 = T.stops[id], all = T.places[s0.c].stops.flatMap(s => (EXITS[s] || []).filter(e => s === id || !(e[4] < 2)).map(([y, x, k, n, d]) => ({ y, x, k, n, s, d: s === id ? d ?? null : null }))), seen = new Set();
+  return Guide.sort(all, to, { dir, step: stepOn, out }).map(e => ({ ...e, all: e.m + metres(s0, e) * .5 + (e.s === id ? 0 : 150) })).sort((a, b) => a.all - b.all).filter(e => { const k = e.y + ',' + e.x; return !seen.has(k) && seen.add(k); });
 }
+// The M shares its Williamsburg stations with the J, where the platforms are named for the J: they run the other way round for the M
+const dirAt = (r, d, id) => r === 'M' && /^M1[1-8]$/.test(id) ? 1 - d : d, dirIn = l => l?.trip ? dirAt(l.r, l.L.d, l.from) : null, dirOut = l => l?.trip ? dirAt(l.r, l.L.d, l.to) : null;
+const gate = (id, to, inward, dir = null) => { const e = to && doors(id, dir, to, !inward)[0]; return e ? { ...e, k: e.k[0] } : null; };
 const gateSays = (g, inward) => g ? `<br>${inward ? 'Go in' : 'Leave'} by the ${{ s: 'stairs', e: 'elevator', c: 'escalator', r: 'ramp', o: inward ? 'entrance' : 'exit' }[g.k]} at <b>${esc(g.n)}</b>.` : '';
 const placeAt = (end, n) => { const p = S[end + 'As'] && !S[end + 'At'] && places.find(x => x.n === S[end + 'As']); return p?.g ? { y: p.g[0], x: p.g[1] } : null; };
 function setStep(on) { stepOn = on; keep('step', on); if (ACC) Timetable.step = on ? ACC.ok : null; if (T) (T.root || T).near_ = null; sel = null; other = null; ends = null; count = 8; trains(); }
@@ -216,7 +218,7 @@ function legHTML(l, whole) {
 function open_(list, i) { other = null; sel = { key: S.from + S.to, list, i }; plain_ = false; detail(list[i]); }
 function steps(j) {
   let n = 0; const out = [], a = j.legs[0].from, z = j.legs.at(-1).to;
-  if (S.fromAt && ends?.pick) out.push({ n: ++n, at: a, door: 'from', t: `Walk to ${stop(a)}`, d: `From ${said('from')}, about ${Math.round(lead() / 60)} minutes (${miles(ends.pick.from.m)}), heading ${heading(S.fromAt, stn(ends.pick.from))}.${gateSays(gate(a, S.fromAt, true), true)}<br>Leave by ${tm(j.dep - lead())}.<br>${guide(S.fromAt, gate(a, S.fromAt, true) || stn(ends.pick.from))}` });
+  if (S.fromAt && ends?.pick) out.push({ n: ++n, at: a, door: 'from', t: `Walk to ${stop(a)}`, d: `From ${said('from')}, about ${Math.round(lead() / 60)} minutes (${miles(ends.pick.from.m)}), heading ${heading(S.fromAt, stn(ends.pick.from))}.${gateSays(gate(a, S.fromAt, true, dirIn(j.legs[0])), true)}<br>Leave by ${tm(j.dep - lead())}.<br>${guide(S.fromAt, gate(a, S.fromAt, true, dirIn(j.legs[0])) || stn(ends.pick.from))}` });
   j.legs.forEach((l, k) => {
     if (l.trip) {
       const r = T.routes[l.r], end = T.stops[l.L.s.at(-1)].n, c = l.j - l.i;
@@ -226,7 +228,7 @@ function steps(j) {
     else if (l.outside) out.push({ n: ++n, at: l.from, t: `Walk to ${stop(l.to)}${SYS[T.stops[l.to].s] ? ` (${SYS[T.stops[l.to].s]})` : ''}`, d: l.outside === 3 ? `About ${l.walk / 60} minutes, inside the same building. Go out through the gates and follow the signs.` : `About ${l.walk / 60} minutes, outside. It is a separate station.` });
     else out.push({ n: ++n, at: l.from, t: `Change trains at ${stop(l.from)}`, d: l.walk && T.stops[l.from].n !== T.stops[l.to].n ? `Follow the signs inside to ${stop(l.to)}, about ${Math.max(1, Math.round(l.walk / 60))} minutes.` : `Allow about ${Math.max(1, Math.round(l.walk / 60))} minutes.` });
   });
-  if (S.toAt && ends?.pick) out.push({ n: ++n, at: z, door: 'to', t: `Walk to ${said('to')}`, d: `About ${Math.round(tail() / 60)} minutes (${miles(ends.pick.to.m)}), heading ${heading(stn(ends.pick.to), S.toAt)} from the station.${gateSays(gate(z, S.toAt))}<br>${guide(gate(z, S.toAt) || stn(ends.pick.to), S.toAt)}` });
+  if (S.toAt && ends?.pick) out.push({ n: ++n, at: z, door: 'to', t: `Walk to ${said('to')}`, d: `About ${Math.round(tail() / 60)} minutes (${miles(ends.pick.to.m)}), heading ${heading(stn(ends.pick.to), S.toAt)} from the station.${gateSays(gate(z, S.toAt, false, dirOut(j.legs.at(-1))))}<br>${guide(gate(z, S.toAt, false, dirOut(j.legs.at(-1))) || stn(ends.pick.to), S.toAt)}` });
   return out;
 }
 // What each part costs
@@ -237,13 +239,13 @@ function bill(f, j) {
 function detail(j) {
   detail.j = j;
   const day = when().day, f = T.fare(j, day), st = steps(j), w = walking(j) + lead() + tail(), t0 = j.dep - lead(), t1 = j.arr + tail();
-  sheet(`${S.fromAs || plain(S.from)} → ${S.toAs || plain(S.to)}`, `<p class="msg"><b>${tm(t0)} to ${tm(t1)}</b>, ${dur(t1 - t0)}. Distance ${mi(j)}. Fare: ${bill(f, j)}.${w ? ` Includes ${Math.round(w / 60)} minutes of walking.` : ''}</p>${stepOn ? liftNote(j) : ''}<button class="act map" data-map="1">Show this route on the map</button><div class="two"><button data-alerts="1">Alerts</button><button data-share="1">Share this trip</button></div>` +
+  sheet(`${S.fromAs || plain(S.from)} → ${S.toAs || plain(S.to)}`, `<p class="msg"><b>${tm(t0)} to ${tm(t1)}</b>, ${dur(t1 - t0)}. Distance ${mi(j)}. Fare: ${bill(f, j)}.${w ? ` Includes ${Math.round(w / 60)} minutes of walking.` : ''}</p>${stepOn ? liftNote(j) : ''}${S.now ? said_([...new Set(j.legs.filter(l => l.trip).flatMap(l => [T.stops[l.from].c, T.stops[l.to].c]))], true) : ''}<button class="act map" data-map="1">Show this route on the map</button><div class="two"><button data-alerts="1">Alerts</button><button data-share="1">Share this trip</button></div>${S.now ? '<div class="two"><button data-guide="1">Guide me to the train</button><button data-start="1">Start this trip</button></div>' : ''}` +
     st.map(s => `<div class="step"><i>${s.n}</i><div><h3>${s.t}</h3><p>${s.d}</p>${s.leg ? `<details><summary>All stops</summary>${legHTML(s.leg)}</details>` : ''}</div></div>`).join('') +
-    `<div class="step"><i class="end">✓</i><div><h3>Arrive ${tm(t1)}</h3><p>${S.toAt ? `${esc(S.toAs)}, ${esc(S.toAt.area)}` : S.toAs ? `${esc(S.toAs)} is by ${stop(j.legs.at(-1).to)}.${gateSays(gate(j.legs.at(-1).to, placeAt('to')))}` : stop(j.legs.at(-1).to)}</p></div></div>`);
+    `<div class="step"><i class="end">✓</i><div><h3>Arrive ${tm(t1)}</h3><p>${S.toAt ? `${esc(S.toAs)}, ${esc(S.toAt.area)}` : S.toAs ? `${esc(S.toAs)} is by ${stop(j.legs.at(-1).to)}.${gateSays(gate(j.legs.at(-1).to, placeAt('to'), false, dirOut(j.legs.at(-1))))}` : stop(j.legs.at(-1).to)}</p></div></div>`);
 }
 let picking;
 function pick(which) {
-  picking = which; sheet({ from: 'Where from?', to: 'Where to?', stn: 'Station, address or bus' }[which], '', true); $('q').value = ''; find(''); $('q').focus();
+  picking = which; sheet({ from: 'Where from?', to: 'Where to?', stn: 'Station, address or bus', home: 'Where is home?', lost: 'Which station are you in?' }[which], '', true); $('q').value = ''; find(''); $('q').focus();
 }
 function find(q) {
   const n = s => s.toLowerCase().replace(/street/g, 'st').replace(/avenue|ave\b/g, 'av').replace(/(\d)(st|nd|rd|th)\b/g, '$1').replace(/[^a-z0-9]+/g, ' ').trim(), k = n(q);
@@ -252,12 +254,12 @@ function find(q) {
   if (!k) { addresses(); find.at = recentAt; } if (picking === 'stn') loadBus();
   const home = recentAt.length ? '<h3 class="grp">Addresses you used</h3>' + recentAt.map((x, i) => `<button class="res" data-at="${i}"><b>${esc(x.label)}</b><small>${esc(x.area)}</small></button>`).join('') + '<h3 class="grp">Stations</h3>' : '';
   const me = '<button class="res me" data-me="1"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="5"/></svg><span><b>Use my location</b><small id="mesay">' + (picking === 'stn' ? 'Stations, buses and bikes near you' : 'Find the best station near you') + '</small></span></button>';
-  if (!k) html = me + `<p class="tip">${picking === 'stn' ? 'Type a station, an address, or a bus such as M15 or 40.' : 'Type a station, a famous place, or an address such as 11 Wall Street.'}</p>` + home + [...new Set([...recent, 'PHAR', 'PWTC', 'P33S', 'PJSQ', '127', '631', 'A28'].map(x => T.stops[x]?.c).filter(Boolean))].slice(0, 12).map(id => line(id)).join('');
+  if (!k) html = (picking === 'lost' ? '' : me) + `<p class="tip">${picking === 'stn' ? 'Type a station, an address, or a bus such as M15 or 40.' : picking === 'lost' ? 'Type the name on the station wall.' : 'Type a station, a famous place, or an address such as 11 Wall Street.'}</p>` + (picking === 'lost' ? '' : home) + [...new Set([...recent, 'PHAR', 'PWTC', 'P33S', 'PJSQ', '127', '631', 'A28'].map(x => T.stops[x]?.c).filter(Boolean))].slice(0, 12).map(id => line(id)).join('');
   else {
     const hit = Object.values(T.places).map(p => { const ns = p.names.map(n), s = Math.min(...ns.map((x, i) => x === k ? 0 : x.startsWith(k) ? 1 + i * .1 : (' ' + x).includes(' ' + k) ? 2 : k.split(' ').every(w => (' ' + x).includes(' ' + w)) ? 3 : 9)); return [s < 9 && p.sys === 'path' ? s - .5 : s < 9 && p.sys !== 'sub' ? s + .05 : s, p]; }).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name, 'en', { numeric: true })).slice(0, 40);
-    const pl = (picking === 'stn' ? [] : places).filter(p => n(p.n).includes(k)).map(p => line(T.stops[p.s].c, p.n)), st = hit.map(x => line(x[1].id)), exact = hit.filter(x => x[0] <= .05).length;
+    const pl = (['stn', 'lost'].includes(picking) ? [] : places).filter(p => n(p.n).includes(k)).map(p => line(T.stops[p.s].c, p.n)), st = hit.map(x => line(x[1].id)), exact = hit.filter(x => x[0] <= .05).length;
     const list = [...st.slice(0, exact), ...pl, ...st.slice(exact)]; let ad = [];
-    {
+    if (picking !== 'lost') {
       if (!A) addresses().then(a => a && $('sheet').open && $('q').value === q && find(q)); else ad = A.search(q);
       find.at = ad.map(h => ({ label: h.label.trim(), area: h.area, y: +h.at.y.toFixed(5), x: +h.at.x.toFixed(5) }));
       ad = ad.map((h, i) => {
@@ -273,13 +275,16 @@ function find(q) {
   $('sb').innerHTML = html;
 }
 function chooseAt(at) {
+  if (picking === 'home') { const c = at.me && A ? crossing(at.y, at.x) : []; return setHome([A ? A.near(at, at.area)[0].id : S.from, '', { label: at.me ? c.join(' and ') || at.street || at.area : at.label, area: at.area, y: at.y, x: at.x }]); }
   if (picking === 'stn') { S.stnAt = at; if (A) S.stn = A.near(at, at.area)[0].id; } else put(picking, A ? A.near(at, at.area)[0].id : S[picking], '', at); if (!at.me) recentAt = [at, ...recentAt.filter(x => spotKey('', x) !== spotKey('', at))].slice(0, 5); keep('recent-at', recentAt);
   $('sheet').close(); count = 8; early = false; door.open = ''; remember(); picking === 'stn' ? board() : trains();
 }
 function choose(id, as) {
+  if (picking === 'home') return setHome([id, as || '', null]); if (picking === 'lost') return lostAt(id);
   if (picking === 'stn') { S.stn = id; S.stnAt = null; } else put(picking, id, as || ''); recent = [id, ...recent.filter(x => x !== id)].slice(0, 6); keep('recent', recent);
   $('sheet').close(); count = 8; early = false; remember(); picking === 'stn' ? board() : trains();
 }
+function setHome(h) { HOME = h; keep('home', h); way_.k = ''; if (!$('v-more').hidden) { $('sheet').close(); return more(); } if (lostNow.at || !way_.from) lost(); else lostAt(way_.from); }
 const remember = () => { sel = null; other = null; plain_ = false; ends = null; keep('trip', [S.from, S.to, S.stn, S.fromAs, S.toAs, S.fromAt, S.toAt, S.stnAt, S.seg]); };
 
 // Map: a scrolling picture that is redrawn at the zoom you pick, so it stays sharp
@@ -380,13 +385,13 @@ function more() {
   $('places').innerHTML = places.map((x, i) => `<button data-pl="${i}"><svg viewBox="-17 -17 34 34" aria-hidden="true"><g>${x.v}</g></svg><span><b>${esc(x.n)}</b><small>${stop(x.s)}</small></span></button>`).join('');
   $('fares').innerHTML = [['PATH, one ride', money(p)], ...(d < '2027-01-03' ? [['PATH, from 3 January 2027', '$3.50']] : []), ['PATH, 65 and over or disability', 'half fare'], ['Subway, one ride', '$3.00'], ['Subway, most you pay in 7 days with the same card', '$35.00'], ['Subway, reduced fare', '$1.50'], ['LIRR or Metro-North inside the city', '$5.25, or $7.25 peak'], ['LIRR and Metro-North farther out', 'shown with each trip'], ['City bus, one ride', '$3.00'], ['City express bus', '$7.25'], ['NYC Ferry, one ride', '$5.00'], ['Citi Bike without a membership', '$4.99 to unlock, e-bikes $0.41 a minute'], ['NJ Transit trains, buses and light rail', 'see njtransit.com'], ['Harrison to a subway station', `${money(p + 3)}, PATH plus subway`]].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
   $('help').innerHTML = [['PATH live alerts', 'https://www.panynj.gov/path/en/alerts.html', 'panynj.gov'], ['Subway service status', 'https://www.mta.info/', 'mta.info'], ['PATH phone', '', '(800) 234-7284'], ['MTA phone', '', '511, or 718-330-1234'], ['Emergency', '', '911'], ['New York City services', '', '311']].map(([a, u, b]) => u ? `<a href="${u}" target="_blank" rel="noopener"><b>${a}</b><span>${b}</span></a>` : `<div><b>${a}</b><span>${b}</span></div>`).join('');
-  $('about').textContent = `${canLive ? 'Live times come from the MTA and PATH live feeds and are marked Live. Other times are printed timetables.' : 'Times are printed timetables, not live positions.'} Subway: MTA timetable for 1 November 2026 to 15 May 2027. LIRR: to 28 February 2027. Metro-North: to 22 May 2027. NJ Transit: to 1 May 2027. NYC Ferry: its timetable of 26 December 2026. City buses: MTA timetable to 2 January 2027, used here for later dates too. NJ Transit buses: the ones that stop near Harrison or a PATH station in New Jersey. Citi Bike: its station list of December 2026. Railroad fares: MTA tables of January and July 2026. PATH: its timetable for 22 December 2026 to 26 March 2027, used here for later dates too. Step-free stations and elevators: MTA and NJ Transit lists. Subway exits: MTA list on data.ny.gov. Walking times are estimates. Addresses: Overture Maps Foundation, December 2026, from New York City open data and the US National Address Database. They are stored in the app, so what you type, and your location, stay on your phone unless you tap a Google Maps link. N-Indicator is not connected to the MTA, PATH, NJ Transit or m-Indicator.`;
-  if (ABOUT[Lang.now]) $('about').textContent = ABOUT[Lang.now]; $('lang').value = Lang.now; $('theme').value = load('theme', ''); $('lnote').hidden = Lang.now === 'en';
+  $('about').textContent = `${canLive ? 'Live times come from the MTA and PATH live feeds and are marked Live. Other times are printed timetables.' : 'Times are printed timetables, not live positions.'} Subway: MTA timetable for 1 November 2026 to 15 May 2027. LIRR: to 28 February 2027. Metro-North: to 22 May 2027. NJ Transit: to 1 May 2027. NYC Ferry: its timetable of 26 December 2026. City buses: MTA timetable to 2 January 2027, used here for later dates too. NJ Transit buses: the ones that stop near Harrison or a PATH station in New Jersey. Citi Bike: its station list of December 2026. Railroad fares: MTA tables of January and July 2026. PATH: its timetable for 22 December 2026 to 26 March 2027, used here for later dates too. Step-free stations and elevators: MTA and NJ Transit lists. Subway entrances: MTA list on data.ny.gov. Other entrances, one-direction stairs and the small street map: © OpenStreetMap contributors, December 2026, under the Open Database License. Walking times are estimates. Addresses: Overture Maps Foundation, December 2026, from New York City open data and the US National Address Database. They are stored in the app, so what you type, and your location, stay on your phone unless you tap a Google Maps link.${SERVER ? ' A rider report sends only the station and your choice. It has no name and is deleted within a day.' : ''} N-Indicator is not connected to the MTA, PATH, NJ Transit or m-Indicator.`;
+  if (ABOUT[Lang.now]) $('about').textContent = ABOUT[Lang.now] + (SERVER ? { es: ' Un aviso de pasajero envía solo la estación y su elección. No lleva nombre y se borra en un día.', hi: ' यात्री की सूचना में सिर्फ़ स्टेशन और आपकी पसंद भेजी जाती है। उसमें नाम नहीं होता और वह एक दिन में मिटा दी जाती है।' }[Lang.now] : ''); $('homeb').textContent = HOME ? HOME[2]?.label || HOME[1] || plain(HOME[0]) : 'Set my home'; $('voice').value = voice ? '1' : ''; $('lang').value = Lang.now; $('theme').value = load('theme', ''); $('lnote').hidden = Lang.now === 'en';
   taxi(); install();
 }
 const ABOUT = {
-  es: 'Los horarios son oficiales: metro hasta el 15 de mayo de 2027, LIRR hasta el 28 de febrero, Metro-North hasta el 22 de mayo, NJ Transit hasta el 1 de mayo, PATH hasta el 26 de marzo y autobuses de la MTA hasta el 2 de enero de 2027. Para fechas posteriores se repite el último horario. Los tiempos a pie son aproximados. Direcciones: Overture Maps Foundation, diciembre de 2026. Todo se guarda en la app: lo que escribe y su ubicación no salen del teléfono, salvo si abre un enlace de Google Maps. N-Indicator no está vinculada a la MTA, PATH, NJ Transit ni m-Indicator.',
-  hi: 'समय-सारणी आधिकारिक है: सबवे 15 मई 2027 तक, LIRR 28 फ़रवरी तक, Metro-North 22 मई तक, NJ Transit 1 मई तक, PATH 26 मार्च तक और MTA बसें 2 जनवरी 2027 तक। उसके बाद की तारीख़ों पर आख़िरी समय-सारणी दोहराई जाती है। पैदल का समय अनुमान है। पते: Overture Maps Foundation, दिसंबर 2026। सब कुछ ऐप में ही रहता है: आप जो लिखते हैं और आपकी लोकेशन फ़ोन से बाहर नहीं जाती, जब तक आप Google Maps का लिंक न खोलें। N-Indicator का MTA, PATH, NJ Transit या m-Indicator से कोई संबंध नहीं है।',
+  es: 'Los horarios son oficiales: metro hasta el 15 de mayo de 2027, LIRR hasta el 28 de febrero, Metro-North hasta el 22 de mayo, NJ Transit hasta el 1 de mayo, PATH hasta el 26 de marzo y autobuses de la MTA hasta el 2 de enero de 2027. Para fechas posteriores se repite el último horario. Los tiempos a pie son aproximados. Direcciones: Overture Maps Foundation, diciembre de 2026. Entradas y calles: © colaboradores de OpenStreetMap, licencia ODbL. Todo se guarda en la app: lo que escribe y su ubicación no salen del teléfono, salvo si abre un enlace de Google Maps. N-Indicator no está vinculada a la MTA, PATH, NJ Transit ni m-Indicator.',
+  hi: 'समय-सारणी आधिकारिक है: सबवे 15 मई 2027 तक, LIRR 28 फ़रवरी तक, Metro-North 22 मई तक, NJ Transit 1 मई तक, PATH 26 मार्च तक और MTA बसें 2 जनवरी 2027 तक। उसके बाद की तारीख़ों पर आख़िरी समय-सारणी दोहराई जाती है। पैदल का समय अनुमान है। पते: Overture Maps Foundation, दिसंबर 2026। प्रवेश द्वार और गलियाँ: © OpenStreetMap योगदानकर्ता, ODbL लाइसेंस। सब कुछ ऐप में ही रहता है: आप जो लिखते हैं और आपकी लोकेशन फ़ोन से बाहर नहीं जाती, जब तक आप Google Maps का लिंक न खोलें। N-Indicator का MTA, PATH, NJ Transit या m-Indicator से कोई संबंध नहीं है।',
 };
 function taxi() {
   const mi = Math.max(0, +$('mi').value || 0), sl = Math.max(0, +$('slow').value || 0), t = 3 + .7 * Math.ceil(mi * 5 - 1e-9) + .7 * Math.ceil(sl) + 1.5 + +$('tw').value + +$('ta').value;
@@ -396,21 +401,21 @@ let prompt;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; install(); });
 const inApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone || /NIndicatorApp/.test(navigator.userAgent), top_ = window.top === window, IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
 const IPHONE = `<ol class="how"><li>Tap the menu at the left end of the address bar, then Share. On iOS 26 the menu is three dots on the right. If you see a Share button instead, tap that.</li><li>Tap View More or scroll down, then tap Add to Home Screen.</li><li>Leave Open as Web App on and tap Add.</li><li>Open N-Indicator from the Home Screen once while you have internet. After that it opens without internet too.</li></ol>`;
-const DIFF = '<p class="fine"><span>On iPhone there is no widget, alerts cannot ring while the app is closed, and PATH and NYC Ferry show timetable times instead of live times.</span></p>';
+const DIFF = () => `<p class="fine"><span>On iPhone there is no widget, alerts cannot ring while the app is closed, and ${SERVER ? 'NYC Ferry shows' : 'PATH and NYC Ferry show'} timetable times instead of live times.</span></p>`;
 let kept = false;
 function install() {
   if (APP || !top_ || location.hostname.includes('claude')) return;
   const here = kept ? '<p class="ok">Saved on this phone. It opens without internet.</p>' : '';
   $('hs').innerHTML = IOS && !inApp && !load('hs', 0) ? '<div class="msg hs"><b>Put N-Indicator on your Home Screen</b><button class="lnk" data-hs="how">Show me how</button><button class="lnk" data-hs="no">Not now</button></div>' : '';
-  if (inApp) { $('install').innerHTML = IOS || here ? `<h2>On this phone</h2>${here}${IOS ? DIFF : ''}` : ''; return; }
+  if (inApp) { $('install').innerHTML = IOS || here ? `<h2>On this phone</h2>${here}${IOS ? DIFF() : ''}` : ''; return; }
   const ios = IOS;
-  $('install').innerHTML = `<h2>Install on this phone</h2>${here}${prompt ? '<button class="act" id="inst" style="width:100%">Install N-Indicator</button>' : ios ? IPHONE + DIFF : '<p>Open the browser menu and choose Install app or Add to Home screen.</p>'}`;
+  $('install').innerHTML = `<h2>Install on this phone</h2>${here}${prompt ? '<button class="act" id="inst" style="width:100%">Install N-Indicator</button>' : ios ? IPHONE + DIFF() : '<p>Open the browser menu and choose Install app or Add to Home screen.</p>'}`;
   const b = $('inst'); if (b) b.onclick = () => { prompt.prompt(); prompt = null; install(); };
 }
-$('hs').onclick = e => { const k = e.target.dataset.hs; if (k === 'how') sheet('Put it on your Home Screen', IPHONE + DIFF); if (k === 'no') { keep('hs', 1); install(); } };
+$('hs').onclick = e => { const k = e.target.dataset.hs; if (k === 'how') sheet('Put it on your Home Screen', IPHONE + DIFF()); if (k === 'no') { keep('hs', 1); install(); } };
 // Live times. The Android app fetches the feeds itself; a website reads them directly; inside claude.ai pages the outside world is closed off.
 const APP = /NIndicatorApp/.test(navigator.userAgent), canLive = APP || (top_ && !location.hostname.includes('claude')), M = 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/';
-const FEED = APP ? { mta: f => 'live/mta' + f, path: () => 'live/path', alerts: () => 'live/alerts', lirr: () => 'live/lirr', mnr: () => 'live/mnr', ferry: () => 'live/ferry', lirralerts: () => 'live/lirralerts', mnralerts: () => 'live/mnralerts', news: () => 'live/news', lifts: () => 'live/lifts' } : { mta: f => M + 'nyct%2Fgtfs' + f, path: () => 'https://www.panynj.gov/bin/portauthority/ridepath.json', alerts: () => M + 'camsys%2Fsubway-alerts.json', lirr: () => M + 'lirr%2Fgtfs-lirr', mnr: () => M + 'mnr%2Fgtfs-mnr', ferry: () => 'https://nycferry.connexionz.net/rtt/public/utility/gtfsrealtime.aspx/tripupdate', lirralerts: () => M + 'camsys%2Flirr-alerts.json', mnralerts: () => M + 'camsys%2Fmnr-alerts.json', news: () => 'https://www.panynj.gov/bin/portauthority/everbridge/incidents?status=All&department=Path', lifts: () => M + 'nyct%2Fnyct_ene.json' };
+const FEED = APP ? { mta: f => 'live/mta' + f, path: () => 'live/path', alerts: () => 'live/alerts', lirr: () => 'live/lirr', mnr: () => 'live/mnr', ferry: () => 'live/ferry', lirralerts: () => 'live/lirralerts', mnralerts: () => 'live/mnralerts', news: () => 'live/news', lifts: () => 'live/lifts' } : { mta: f => M + 'nyct%2Fgtfs' + f, path: () => SERVER ? SERVER + '/path' : 'https://www.panynj.gov/bin/portauthority/ridepath.json', alerts: () => M + 'camsys%2Fsubway-alerts.json', lirr: () => M + 'lirr%2Fgtfs-lirr', mnr: () => M + 'mnr%2Fgtfs-mnr', ferry: () => 'https://nycferry.connexionz.net/rtt/public/utility/gtfsrealtime.aspx/tripupdate', lirralerts: () => M + 'camsys%2Flirr-alerts.json', mnralerts: () => M + 'camsys%2Fmnr-alerts.json', news: () => SERVER ? SERVER + '/news' : 'https://www.panynj.gov/bin/portauthority/everbridge/incidents?status=All&department=Path', lifts: () => M + 'nyct%2Fnyct_ene.json' };
 let base, polling, polled = 0;
 const onScreen = () => new Set(!$('v-stations').hidden ? T.places[S.stn].routes : [...shown, ...(trains.opts || [])].flatMap(j => j.legs.filter(l => l.trip).map(l => l.r)));
 async function poll() {
@@ -428,7 +433,7 @@ function status(routes) {
   const at = tm(clock().s); if (navigator.onLine === false) return ['off', 'No internet. These are printed timetable times.'];
   if (!need.length) return ['off', 'NJ Transit and light rail times are printed timetable times.'];
   // PATH and NYC Ferry do not let web pages read their live times
-  if (!APP && !good.length && bad.every(f => f === 'path' || f === 'ferry')) return ['off', `${bad.length > 1 ? 'PATH and NYC Ferry live' : bad[0] === 'path' ? 'PATH live' : 'NYC Ferry live'} times show only in the Android app. These are official timetable times.`];
+  if (!APP && !good.length && bad.every(f => f === 'path' && !SERVER || f === 'ferry')) return ['off', `${bad.length > 1 ? 'PATH and NYC Ferry live' : bad[0] === 'path' ? 'PATH live' : 'NYC Ferry live'} times show only in the Android app. These are official timetable times.`];
   if (!good.length) return ['off', 'Live times are not available right now. These are printed timetable times.'];
   const lack = [...bad, ...all.filter(f => f === 'njt')]; if (lack.length) return ['part', `Live at ${at}, except ${[...new Set(lack.map(f => ({ path: 'PATH', lirr: 'LIRR', mnr: 'Metro-North', njt: 'NJ Transit', ferry: 'NYC Ferry' })[f] || 'some subway lines'))].join(' and ')}: timetable times.`];
   return ['on', `Live at ${at}. Unmarked trains are timetable times.`];
@@ -605,7 +610,7 @@ function tapAlert(k) {
 // The Android app reports back here once the rider has answered its permission question
 // The phone's Back button: close the open panel, if there is one
 window.closePanel = () => { if (!$('sheet').open) return false; $('sheet').close(); return true; };
-window.fromPhone = (what, ok) => { if (what !== 'notify') return; const k = alerts.want; alerts.want = null; alerts.off = !ok; if (ok && k) add(build(k, alerts.j)); if ($('sheet').open && alerts.j) alerts(alerts.j); };
+window.fromPhone = (what, ok) => { if (what === 'voice') return noTongue(); if (what !== 'notify') return; const k = alerts.want; alerts.want = null; alerts.off = !ok; if (ok && k) add(build(k, alerts.j)); if ($('sheet').open && alerts.j) alerts(alerts.j); };
 // While the app is open, alerts move with the live times
 function retime() {
   let hit = false;
@@ -624,6 +629,298 @@ function strip() {
   $('bells').innerHTML = [...bells].sort((a, b) => a.at - b.at).map(b => `<p class="bell"><span><b>${clockAt(b)}</b> ${esc(b.kind === 'leave' ? `Leave for ${b.a}` : b.kind === 'stop' ? `Get off at ${b.b}` : `Last good train to ${b.b}`)}</span><button data-off="${b.id}" aria-label="Cancel this alert">Cancel</button></p>`).join('');
 }
 $('bells').onclick = e => { const id = e.target.dataset.off; if (id) drop_(bells.filter(b => b.id === +id)); };
+// Finding the way: the arrow to the right entrance, "Will I make it?", "I'm lost", the trip while it happens, and the voice.
+// The position and the compass are read only while one of these screens is open or a trip is running. Nothing leaves the phone.
+let HOME = load('home', null), voice = load('voice', false), fix = null, face = null, SIGNS = null, ride = null;
+const loadSigns = () => SIGNS || fetch('signs.json').then(r => r.json()).then(d => SIGNS = d).catch(() => {});
+let STREETS = null; const loadStreets = () => loadStreets.on ||= fetch('streets.json').then(r => r.json()).then(d => { STREETS = Guide.open(d); }).catch(() => { loadStreets.on = null; });
+const G = { on: '', said: new Set() }, now_ = day => { const c = clock(); return c.s + (Date.parse(c.day) - Date.parse(day)) / 1000; };
+function watchMe(on) {
+  if (!on) { if (watchMe.id != null) navigator.geolocation.clearWatch(watchMe.id); watchMe.id = null; return; }
+  if (watchMe.id != null) return; if (!navigator.geolocation?.watchPosition) { watchMe.err = 1; return setTimeout(tick); }
+  watchMe.err = 0; watchMe.id = navigator.geolocation.watchPosition(seen_, e => { watchMe.err = e.code; tick(); }, { enableHighAccuracy: true, maximumAge: 4000, timeout: 20000 });
+}
+const seen_ = p => { const c = p.coords; watchMe.err = 0; watchMe.asking = 0; fix = { y: c.latitude, x: c.longitude, acc: c.accuracy || 0, course: c.speed > .8 && c.heading >= 0 ? c.heading : null, t: Date.now() }; tick(); };
+// Some phones stop reporting while the rider stands still, so ask again. Underground this simply gets no answer.
+const again = () => { if (watchMe.id == null || watchMe.asking || (fix && Date.now() - fix.t < 25000)) return; watchMe.asking = 1; navigator.geolocation.getCurrentPosition(seen_, () => { watchMe.asking = 0; }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }); };
+const fresh = (s = 60) => fix && Date.now() - fix.t < s * 1000 ? fix : null;
+const swing = () => screen.orientation?.angle ?? window.orientation ?? 0, turned = e => faces(Guide.heading(e, swing())), faces = h => { if (h == null) return; face = { h, t: Date.now() }; if (!faces.f) faces.f = requestAnimationFrame(() => { faces.f = 0; point(); }); };
+// The Android app reads the phone's compass itself and passes on what it shows
+window.phoneFaces = h => { if (G.on) faces(((h + swing() - Guide.TILT) % 360 + 360) % 360); };
+const TURN = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+// An iPhone asks before it shares its compass, and only right after a tap
+function compass(on) {
+  if (window.Phone?.compass) { Phone.compass(on); if (!on) face = null; return; }
+  removeEventListener(TURN, turned); if (!on) { face = null; return; }
+  const D = window.DeviceOrientationEvent; if (!D) return; if (D.requestPermission) D.requestPermission().catch(() => {}).then(() => { if (G.on) addEventListener(TURN, turned); }); else addEventListener(TURN, turned);
+}
+// Which way the rider faces: the compass, or the way they are walking
+const facing = () => face && Date.now() - face.t < 5000 ? face.h : fresh(12)?.course ?? null;
+let lamp = null; const awake = on => { if (window.Phone?.awake) return Phone.awake(on); if (on) navigator.wakeLock?.request('screen').then(l => { lamp?.release(); lamp = l; }).catch(() => {}); else { lamp?.release(); lamp = null; } };
+const leaveGo = () => { G.on = ''; compass(false); awake(false); if (!ride) { watchMe(false); fix = null; } };
+$('sheet').addEventListener('close', () => { rideNow.ask = null; if (G.on && !$('sheet').open) leaveGo(); });
+// A web page may only start talking right after a tap
+const prime = () => { if (voice && !window.Phone && window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance('')); };
+
+// Voice. The Android app speaks through the phone's own voice; a web page uses the browser's.
+const TONGUE = { en: 'en-US', es: 'es-US', hi: 'hi-IN' };
+function speak(t, must) {
+  if (!voice && !must) return; const s = Guide.spoken(t.split('|').map(x => Lang.tr(x.trim())).join(' '), Lang.now), l = TONGUE[Lang.now]; speak.last = s;
+  if (window.Phone?.say) return Phone.say(s, l); if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s), v = speechSynthesis.getVoices(); u.lang = l; const own = v.find(x => x.lang.replace('_', '-') === l) || v.find(x => x.lang.startsWith(Lang.now)); if (own) u.voice = own; if (v.length && !own) return noTongue(); speechSynthesis.speak(u);
+}
+// The phone has no voice for this language: say where to get one
+const noTongue = () => { for (const b of document.querySelectorAll('.gb')) if (!b.nextElementSibling?.matches('.nov')) b.insertAdjacentHTML('afterend', '<p class="msg nov">This phone has no voice for this language yet. Add it in the phone settings, under Text-to-speech.</p>'); };
+const once = (k, t) => { if (!G.said.has(k)) { G.said.add(k); speak(t); } };
+const canSpeak = () => !!(window.Phone?.say || window.speechSynthesis);
+const voiceBtn = () => canSpeak() ? `<button data-g="voice" aria-pressed="${voice}">${voice ? 'Voice is on' : 'Turn on voice'}</button>` : '';
+function setVoice(on) { voice = on; keep('voice', on); if (!on) { window.Phone?.hush?.(); window.speechSynthesis?.cancel(); } for (const b of document.querySelectorAll('[data-g=voice]')) { b.setAttribute('aria-pressed', on); b.textContent = on ? 'Voice is on' : 'Turn on voice'; } if ($('voice')) $('voice').value = on ? '1' : ''; }
+
+const KIND = { s: 'Stairs', e: 'Elevator', c: 'Escalator', r: 'Ramp', o: 'Entrance' };
+const signOf = (id, d) => { const l = SIGNS?.[id]?.[d]; return l && l !== 'Last Stop' ? l : ''; };
+// What to look for on the sign, and what to do inside
+function inside(g) {
+  const l = g.leg, sys = T.sys(l.r), end = stop(l.end), b = badge(l.r), a = signOf(l.from, l.d), z = signOf(l.from, 1 - l.d), li = (h, d) => `<li><b>${h}</b>${d ? `<span>${d}</span>` : ''}</li>`, out = [];
+  if (sys === 'path') {
+    const both = (EXITS?.[l.from] || []).some(e => e[4] === 0) && (EXITS[l.from] || []).some(e => e[4] === 1), to = l.d ? 'New Jersey' : 'New York';
+    out.push(li(`Look for the PATH sign for ${to}`, both ? 'This station has separate entrances for each direction, and you cannot cross over inside. The arrow goes to the right one.' : ''), li('Tap your card or phone at the gate'), li(`Take the train marked ${end}`));
+  } else if (sys === 'sub') {
+    out.push(li(`Look for ${b} ${a ? `on the sign, with the word ${esc(a)}` : 'on the sign'}`, g.e?.d < 2 && g.e?.d != null ? 'This entrance serves only your direction.' : g.e?.d === 2 ? 'This entrance leads to both directions.' : 0 ? 'This entrance serves only your direction.' : a && z ? `If the sign says only ${esc(z)}, that side is for the other direction. Cross the street.` : ''), li('Tap your card or phone at the gate'), li(`Follow the signs to ${b}${a ? ` ${esc(a)}` : ''}`), li(`Take the train marked ${end}`));
+  } else if (sys === 'fry') out.push(li('Go to the dock'), li(`Take the boat marked ${end}`));
+  else out.push(li('Find your train on the departure board', l.track ? `Track ${esc(l.track)}.` : 'The board shows the track.'), li('Buy your ticket before you board'), li(`Take the train marked ${end}`));
+  return `<ol class="in">${out.join('')}</ol>`;
+}
+const legOf = l => ({ r: l.r, d: dirIn(l), z: dirOut(l), from: l.from, to: l.to, end: l.L.s.at(-1), dep: l.dep, arr: l.arr, s: l.L.s.slice(l.i), at: l.L.s.slice(l.i).map((_, k) => l.trip.b + l.trip.rel[l.i + k]), live: l.trip.id || '', plan: planOf(l.trip, l.from, l.dep), track: l.trip.track?.[l.from] || '' });
+const photo = e => `https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=${e.y.toFixed(5)},${e.x.toFixed(5)}`;
+// The guide to one train. Called right after a tap, so an iPhone lets it ask for the compass.
+function guideTo(j, trainless) {
+  const l = j.legs.find(x => x.trip); if (!l) return; compass(true); prime(); awake(true); watchMe(true); loadSigns(); if (!EXITS) loadExits().then(tick); loadStreets().then(tick);
+  Object.assign(G, { on: 'guide', j, leg: legOf(l), e: null, pin: null, list: [], said: new Set(), best: Infinity, drawn: '', rot: null, side: '' });
+  sheet(`To ${T.stops[l.from].n}${SYS[T.stops[l.from].s] ? ' ' + SYS[T.stops[l.from].s] : ''}`, `<div id="gv" class="gv" aria-live="polite"><b>Finding you…</b><span>Stand still for a moment, outside if you can.</span></div><div class="aim"><div class="dial" id="dial"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path id="arrow" d="M0-34 22 26 0 14-22 26Z"/></svg></div><div><b id="gd">…</b><span id="gw"></span></div></div><div id="ge"></div><div id="gm"></div><div class="two gb">${voiceBtn()}<button data-g="ride">I am on the train</button></div><div id="gi"></div><div id="gr"></div>`); tick();
+}
+// Trains the rider could still catch at that station
+const catchable = g => { const day = clock().day, t = clock().s, P = T.stops[g.leg.from].c; if (g.tk !== Math.floor(t / 15) + S.to) { g.tk = Math.floor(t / 15) + S.to; g.next = T.journeys(day, P, S.to, t, 10).map(j => j.legs.find(l => l.trip)).filter(l => l && T.stops[l.from].c === P); }
+  // Stay with the platform the arrow leads to, unless nothing comes there for a long time
+  const same = g.next.filter(l => l.from === g.leg.from && dirIn(l) === g.leg.d); return same[0] && same[0].dep - t < 1500 ? same : g.next; };
+function guideNow() {
+  const v = $('gv'); if (!v) return; const me = fresh(90), g = G, set = (k, h, t) => { const x = `${h}|${t}`; if (v.dataset.x === x) return; v.dataset.x = x; v.className = 'gv ' + k; v.firstElementChild.innerHTML = h; v.lastElementChild.innerHTML = t; };
+  if (!me) { g.list = doors(g.leg.from, g.leg.d, T.stops[g.leg.from]); g.e = g.pin || g.list[0] || null; if (watchMe.err) set('off', 'I cannot see where you are', watchMe.err === 1 ? noPlace() : 'Go outside or near a window. Underground there is no signal for this.'); $('dial').hidden = true; $('gd').textContent = ''; $('gw').textContent = ''; return doorSay(); }
+  $('dial').hidden = false; const list = g.list = doors(g.leg.from, g.leg.d, me), s0 = T.stops[g.leg.from];
+  if (g.pin) g.e = { ...g.pin, m: metres(me, g.pin) }; else { const old = g.e && list.find(e => e.y === g.e.y && e.x === g.e.x); g.e = old && list[0].all > old.all - 12 ? old : list[0] || null; }
+  const e = g.e || { y: s0.y, x: s0.x, m: metres(me, s0), mid: true }, near = e.m < Math.min(40, Math.max(18, me.acc * .7)), next = catchable(g), c = clock().s;
+  g.at = e; g.near = near; g.back = Guide.bearing(me, e); $('gd').textContent = near ? 'You are here' : Guide.far(e.m);
+  // The walk against the clock
+  const r = Guide.verdict(c, next.map(l => l.dep), near ? 0 : e.m, Guide.inside(T.places[s0.c].stops.length, s0.s)), m = s => Math.max(0, Math.floor(s / 60)), n = nameR(g.leg.r);
+  if (e.m > 5000) set('off', `You are ${Guide.far(e.m)} away`, 'That is too far to walk. Set From to your location, and the app will find a closer station.');
+  else if (r.k === 'walk') set('good', 'You will make it', `The ${tm(r.dep)} leaves in ${m(r.left)} min. ${r.spare < 60 ? 'Walk now, with no stops.' : `Walk normally: you have ${m(r.spare)} min to spare.`}`);
+  else if (r.k === 'hurry') set('warn', 'Hurry', `The ${tm(r.dep)} leaves in ${m(r.left)} min.${r.then ? ` If you miss it, the next one is at ${tm(r.then)}.` : ''}`);
+  else if (r.k === 'next') set('next', `Take the ${tm(r.dep)}`, `You would miss the ${tm(r.miss)}. No need to rush: it leaves in ${m(r.left)} min.`);
+  else set('off', 'No train to catch now', 'See the later trains on the first screen.');
+  if (['walk', 'hurry', 'next'].includes(r.k) && e.m <= 5000) { if (g.verdict && g.verdict !== r.k + r.dep) speak(v.firstElementChild.textContent + '. | ' + v.lastElementChild.textContent); g.verdict = r.k + r.dep; const l = next.find(x => x.dep === r.dep); if (l) { const k = legOf(l); if (k.r !== g.leg.r || k.from !== g.leg.from || k.d !== g.leg.d) { const move = k.from !== g.leg.from || k.d !== g.leg.d; g.leg = k; g.in = ''; if (move) { g.e = g.pin = null; return guideNow(); } } g.leg = k; } }
+  doorSay(); point(); chart(me, e); talk(me, e, near);
+}
+const noPlace = () => APP ? 'Location is off for N-Indicator. Allow it in the phone settings.' : IOS ? 'Location is off. In the iPhone settings, open Privacy & Security, Location Services, Safari Websites and choose While Using the App.' : location.hostname.includes('claude') || !top_ ? 'This page may not read your location. It works in the Android app and on the website.' : 'Location is off for this page. Allow it in the browser.';
+// The entrance in words, the steps inside, and the other entrances
+function doorSay() {
+  const g = G, e = g.e, k = [e && e.y + ',' + e.x, g.list.length, g.leg.r, g.leg.end, g.leg.track, !!SIGNS, g.list.slice(0, 5).map(x => x.y).join(), REPS.t, tellBox.t].join('|'); if (g.in === k && $('gi').firstChild) return; g.in = k;
+  $('ge').innerHTML = e ? `<p class="ent"><small>${KIND[e.k[0]]}</small><b>${esc(e.n)}</b></p><p class="lk"><a class="ext" href="${photo(e)}" target="_blank" rel="noopener">Street photo</a><a class="ext" href="https://www.google.com/maps/dir/?api=1&amp;destination=${e.y.toFixed(5)},${e.x.toFixed(5)}&amp;travelmode=walking" target="_blank" rel="noopener">Google Maps</a></p>` : `<p class="msg">${EXITS ? 'The app does not have the doors of this station, so the arrow goes to the middle of it. Follow the signs from there.' : 'Loading the entrances…'}</p>`;
+  const c = T.stops[g.leg.from].c, shut = e && REPS.find(r => r.place === c && r.kind === 'closed' && r.spot === doorKey(e)); $('gr').innerHTML = said_([c]) + tellBox(c, e);
+  if (shut) { $('ge').insertAdjacentHTML('afterbegin', `<div class="lifts bad"><p><b>Riders say this entrance is closed.</b></p>${openDoor() ? '<button data-g="other">Go to another entrance</button>' : ''}</div>`); once('shut' + shut.spot, 'Riders say this entrance is closed.'); }
+  const names = new Set(e ? [e.n] : []), more = g.list.filter(x => !(e && x.y === e.y && x.x === e.x) && !names.has(x.n) && names.add(x.n)).slice(0, 6);
+  $('gi').innerHTML = `<h3 class="grp">At the station</h3>${inside(g)}` + (more.length ? `<details><summary>Other entrances</summary>${more.map(x => `<button class="near" data-door="${x.y},${x.x}"><b>${esc(x.n)}</b><span>${KIND[x.k[0]]}</span></button>`).join('')}</details>` : ''); g.more = [...more, e].filter(Boolean);
+}
+// Turn the arrow. Without a compass it is drawn for a map with north up, and says so.
+function point() {
+  if (!['guide', 'lost'].includes(G.on) || !$('arrow') || G.back == null) return; const h = facing(), to = h == null ? G.back : Guide.turn(h, G.back); G.rot = G.rot == null ? to : G.rot + Guide.turn(G.rot, to);
+  $('arrow').style.transform = `rotate(${G.rot.toFixed(1)}deg)`; $('dial').classList.toggle('flat', h == null); $('dial').classList.toggle('here', !!G.near); const t = G.near ? 'Look for the sign and go in.' : h == null ? `Go ${Guide.compass(G.back)}. Up on this arrow is north.` : `It is ${Guide.side(Guide.turn(h, G.back))}.`; if ($('gw').dataset.x !== t) { $('gw').dataset.x = t; $('gw').textContent = t; }
+  const c = $('cone'); if (c) { c.style.display = h == null ? 'none' : ''; if (h != null) c.setAttribute('transform', `${c.dataset.at} rotate(${h.toFixed(0)})`); }
+}
+// The streets around. They are kept in the app, so this works with no signal
+function chart(me, e) {
+  if (!STREETS) return; const far = metres(me, e), k = [Math.round(me.y * 9000), Math.round(me.x * 7000), e.y, e.x, G.list.length].join(); if (G.drawn === k) return; G.drawn = k; if (far > 2500) { $('gm').innerHTML = ''; return; }
+  const W = Math.max(280, $('sb').clientWidth - 32), H = 230, r = Math.max(110, far * .62), mid = { y: (me.y + e.y) / 2, x: (me.x + e.x) / 2 }, sc = (H / 2 - 26) / r, px = p => [W / 2 + (p.x - mid.x) * 84370 * sc, H / 2 - (p.y - mid.y) * 110950 * sc], wide = W / 2 / sc + 60;
+  const st = Guide.streets(STREETS, mid, wide).map(s => ({ n: s.n, p: s.p.map(q => px({ y: q[0], x: q[1] })) })), f = n => n.toFixed(1), tags = [], done = new Set();
+  const lines = st.map(s => `<path d="M${s.p.map(q => q.map(f).join(' ')).join('L')}"/>`).join('');
+  // A name is written once, along its street, where there is room for it
+  for (const s of st) { if (done.has(s.n)) continue; const n = s.n.replace(/\bStreet\b/, 'St').replace(/\bAvenue\b/, 'Ave').replace(/\bBoulevard\b/, 'Blvd').replace(/\bPlace\b/, 'Pl').replace(/\bWest\b(?= )/, 'W').replace(/\bEast\b(?= )/, 'E').replace(/\bRoad\b/, 'Rd'), w = n.length * 6.2; let best = null;
+    for (let i = 1; i < s.p.length; i++) { let [a, b] = [s.p[i - 1], s.p[i]]; if (a[0] > b[0]) [a, b] = [b, a]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < w * .7) continue; for (let q = .1; q < .95; q += .1) { const x = a[0] + (b[0] - a[0]) * q, y = a[1] + (b[1] - a[1]) * q, an = Math.atan2(b[1] - a[1], b[0] - a[0]), hx = Math.abs(Math.cos(an)) * w / 2 + 7, hy = Math.abs(Math.sin(an)) * w / 2 + 7; if (x - hx < 2 || x + hx > W - 2 || y - hy < 2 || y + hy > H - 2) continue; const pts = [-.5, -.25, 0, .25, .5].map(z => [x + Math.cos(an) * w * z, y + Math.sin(an) * w * z]); if (tags.some(t => t.pts.some(p => pts.some(z => Math.hypot(p[0] - z[0], p[1] - z[1]) < 17))) || [me, e].some(o => { const c = px(o); return pts.some(z => Math.hypot(c[0] - z[0], c[1] - z[1]) < 24); })) continue; const score = Math.hypot(x - W / 2, y - H / 2); if (!best || score < best.score) best = { score, x, y, an, pts, n }; } }
+    if (best) { done.add(s.n); tags.push(best); } if (tags.length > 13) break; }
+  const [mx, my] = px(me), [ex, ey] = px(e), R = Math.min(60, me.acc * sc);
+  $('gm').innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the streets between you and the entrance"><g class="ln">${lines}</g><g class="nm">${tags.map(t => `<text x="${f(t.x)}" y="${f(t.y)}" transform="rotate(${f(t.an * 180 / Math.PI)} ${f(t.x)} ${f(t.y)})">${esc(t.n)}</text>`).join('')}</g><path class="wy" d="M${f(mx)} ${f(my)}L${f(ex)} ${f(ey)}"/>${G.list.filter(x => x.y !== e.y || x.x !== e.x).map(x => { const [a, b] = px(x); return `<circle class="od" cx="${f(a)}" cy="${f(b)}" r="4.500"/>`; }).join('')}<circle class="ac" cx="${f(mx)}" cy="${f(my)}" r="${f(R)}"/><path id="cone" class="cn" data-at="translate(${f(mx)} ${f(my)})" d="M0 0-15-34A37 37 0 0 1 15-34Z"/><circle class="me_" cx="${f(mx)}" cy="${f(my)}" r="8"/><circle class="to_" cx="${f(ex)}" cy="${f(ey)}" r="10"/><path class="n_" d="M${W - 18} 30V12m-5 6 5-6 5 6"/></svg><p class="key"><i class="k1"></i>You<i class="k2"></i>Your entrance<i class="k3"></i>Other entrances</p>`; point();
+}
+// Spoken directions: at the start, as the distance drops, and when the rider walks the wrong way
+function talk(me, e, near) {
+  const g = G, h = facing(), where = h == null ? `Go ${Guide.compass(g.back)}.` : `It is ${Guide.side(Guide.turn(h, g.back))}.`, at = g.e ? `The entrance is at ${g.e.n}.` : '';
+  if (near) { if (!g.said.has('here')) { g.said.add('here'); const sys = T.sys(g.leg.r), a = signOf(g.leg.from, g.leg.d); speak(`You are at the entrance. | ${sys === 'path' ? `Look for the PATH sign for ${g.leg.d ? 'New Jersey' : 'New York'}.` : sys === 'sub' && a ? `Look for the sign ${a}.` : 'Look for the sign and go in.'} | Take the train marked ${T.stops[g.leg.end].n}.`); } g.best = e.m; return; }
+  const band = e.m < 45 ? 1 : e.m < 95 ? 2 : e.m < 190 ? 3 : e.m < 400 ? 4 : 5, k = 'b' + band + (g.e ? g.e.y : '');
+  if (!g.said.has(k)) { for (let b = band; b < 6; b++) g.said.add('b' + b + (g.e ? g.e.y : '')); g.best = e.m; return speak(`${Guide.far(e.m)}. | ${where} | ${at}`); }
+  if (e.m < g.best) g.best = e.m; else if (e.m > g.best + Math.max(60, me.acc)) { g.best = e.m; speak(`You are going away from the entrance. | ${where}`); }
+}
+
+// I'm lost: where am I, the closest way into a station, and the way home
+const crossing = (y, x) => STREETS ? Guide.corner(STREETS, { y, x }) : [];
+function lost() { compass(true); prime(); awake(true); watchMe(true); loadSigns(); Object.assign(G, { on: 'lost', said: new Set(), key: '', rot: null, back: null, list: [], e: null, drawn: '', near: false }); sheet("I'm lost", '<div id="lo"><p class="load">Finding you…</p></div>'); Promise.all([addresses(), loadStreets(), EXITS || loadExits()]).then(tick); tick(); }
+const danger = '<p class="fine"><span>In danger? Call</span> <a class="ext" href="tel:911">911</a>.</p>';
+const under = '<button class="act wide" data-g="under">I am inside a station</button>';
+function lostNow() {
+  const el = $('lo'), me = fresh(120); if (!el) return;
+  if (!me || !A || !(STREETS || !loadStreets.on)) { if (watchMe.err && G.key !== 'e' + watchMe.err) { G.key = 'e' + watchMe.err; el.innerHTML = `<p class="msg"><b>I cannot see where you are.</b> ${watchMe.err === 1 ? noPlace() : 'Go outside or near a window. Underground there is no signal for this.'}</p><p>Inside a station? Read the name on the wall and pick it here.</p>${under}${danger}`; } return; }
+  const w = A.where(me.y, me.x); if (w.station > 30000) { if (G.key !== 'far') { G.key = 'far'; el.innerHTML = `<p class="msg">You are about ${Math.round(w.station / 1609)} miles from the nearest station here.</p>${danger}`; } return; }
+  const near = A.near(me, w.area, 4).slice(0, 4), first = near[0], d0 = doors(first.stop, null, me)[0], t = d0 || { ...T.stops[first.stop], m: first.m }; G.back = Guide.bearing(me, t); G.near = t.m < 25; G.e = d0 || null; G.list = doors(first.stop, null, me);
+  const k = [Math.round(me.y * 4000), Math.round(me.x * 3000), Math.floor(clock().s / 60), HOME && JSON.stringify(HOME), first.id].join(); if (G.key !== k) { G.key = k;
+    const c = crossing(me.y, me.x), place = c.length > 1 ? `${c[0]} and ${c[1]}` : c[0] || w.street || w.area; lostNow.place = place + (place === w.area ? '' : ', ' + w.area); lostNow.at = { me: true, t: Date.now(), label: 'My location', street: w.street, area: w.area, y: +me.y.toFixed(5), x: +me.x.toFixed(5) }; lostNow.near = near;
+    el.innerHTML = `<div class="gv good"><b>You are near ${esc(place)}</b><span>${esc(w.area)}${me.acc > 60 ? `. This may be off by ${Guide.far(me.acc)}.` : ''}</span></div>${way_()}<h3 class="grp">The nearest station</h3><div class="aim"><div class="dial" id="dial"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path id="arrow" d="M0-34 22 26 0 14-22 26Z"/></svg></div><div><b id="gd"></b><span id="gw"></span></div></div><p class="ent"><small>${sname(first)} ${badges(T.places[first.id].routes)}</small><b>${d0 ? esc(d0.n) : 'The middle of the station'}</b></p><div id="gm"></div><div class="two gb"><button data-g="tell">Tell someone where I am</button>${voiceBtn()}</div><h3 class="grp">Other stations near you</h3>${near.slice(1).map(o => `<button class="near" data-lp="${o.id}"><b>${sname(o)}</b><span>${min(o.walk)} walk</span><small>${badges(T.places[o.id].routes)}</small></button>`).join('')}${under}${danger}`; G.drawn = ''; G.rot = null;
+    once('lost', `You are near ${place}.`); once('st' + first.id, `The nearest station is ${T.stops[first.stop].n}, ${min(first.walk)} walk.`); }
+  $('gd').textContent = G.near ? 'You are here' : Guide.far(t.m); point(); chart(me, t);
+}
+// The way home from where the rider is
+function way_(from) {
+  if (!HOME) return '<button class="act map" data-g="home">Set my home, for the way back</button>'; const c = clock(), at = lostNow.at, [id, as, ha] = HOME, name = ha ? ha.label : as || plain(id);
+  if (!from && metres(at, ha || middle(id)) < 500) return `<p class="msg"><b>You are close to home.</b> ${esc(name)}: ${Guide.far(metres(at, ha || middle(id)))}. ${guide(at, ha || middle(id))}</p>`;
+  const b = ha ? A.near(ha, ha.area, 4) : [{ id, stop: T.places[id].stops[0], walk: 0, m: 0 }], a = from ? [{ id: from, stop: T.places[from].stops[0], walk: 0, m: 0 }] : A.near(at, at.area, 4); { const k = [Math.floor(c.s / 60), from || [at.y.toFixed(3), at.x.toFixed(3)], name].join(); if (way_.k !== k) { way_.k = k; way_.p = A.best(c.day, a, b, c.s)[0]; } } way_.from = from; const p = way_.p; if (!p) return `<p class="msg">No way home found right now: ${esc(name)}.</p>`;
+  const j = T.plan(c.day, p.from.id, p.to.id, c.s + p.from.walk), l = j?.legs.find(x => x.trip); return `<button class="act map tall" data-g="gohome"><b>Take me home</b><small>${esc(name)}: about ${min(p.time)}${l ? `. ${nameR(l.r)} from ${stop(l.from)} at ${tm(l.dep)}` : ''}</small></button>`;
+}
+function goHome() {
+  const [id, as, ha] = HOME; if (way_.from) put('from', way_.from); else put('from', way_.p.from.id, '', { ...lostNow.at, t: Date.now() }); put('to', ha ? way_.p.to.id : id, ha ? '' : as, ha); S.now = true; count = 8; early = false; remember(); if (location.hash !== '#trains') location.hash = 'trains'; trains(); if (trains.opts?.[0]) guideTo(trains.opts[0]); else $('sheet').close();
+}
+// Inside a station with no signal: the name on the wall is enough
+function lostAt(id) { const c = clock(), l = T.board(c.day, id, c.s, 3600), seen = new Map(); for (const d of l) { const k = d.r + d.to; if (!seen.has(k)) seen.set(k, d); } G.on = ''; lostNow.at = null; addresses().then(() => { sheet(T.places[id].name, `<p>${badges(T.places[id].routes)}</p>${HOME ? way_(id) : '<button class="act map" data-g="home">Set my home, for the way back</button>'}<h3 class="grp">Next trains here</h3>${[...seen.values()].slice(0, 8).map(d => `<div class="near"><b>${badge(d.r)} ${stop(d.to)}</b><span>${mins(d.dep - c.s)} min</span></div>`).join('') || '<p class="msg">No trains in the next hour.</p>'}${danger}`); }); }
+async function tell() { const at = lostNow.at, t = `${Lang.tr('I am near')} ${lostNow.place}. https://www.google.com/maps?q=${at.y},${at.x}`; if (window.Phone) return Phone.share(t); if (navigator.share) try { return await navigator.share({ text: t }); } catch (e) { if (e.name === 'AbortError') return; } let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch {} sheet('Tell someone where I am', `<p class="msg">${ok ? 'Copied. Paste it into a message.' : 'Select the text and copy it into a message.'}</p><p class="words" data-raw>${esc(t)}</p>`); }
+
+// The trip while it happens. Legs are kept as plain data, so it survives the app being closed.
+// "I am on the train": the one that is just leaving, or the one the guide was pointing at
+function aboard() {
+  const c = clock(), P = T.stops[G.leg.from].c, l = T.journeys(c.day, P, S.to, Math.max(0, c.s - 90), 5).map(j => [j, Math.abs(j.dep - c.s)]).filter(x => x[1] <= 90).sort((a, b) => a[1] - b[1])[0];
+  return l ? l[0] : T.plan(c.day, P, S.to, G.leg.dep) || G.j;
+}
+const pack = j => j.legs.map(l => l.trip ? legOf(l) : { walk: l.walk, outside: l.outside, from: l.from, to: l.to });
+const storeRide = () => { keep('ride', ride); onway(); };
+function startRide(j) {
+  ride = { day: clock().day, to: S.to, name: S.toAs || plain(S.to), at: S.toAt, tail: tail(), legs: pack(j), no: [], t: Date.now() }; G.said = new Set(); storeRide(); watchMe(true); rideSheet();
+}
+function endRide() { ride = null; keep('ride', null); if (G.on !== 'guide') watchMe(false); onway(); }
+const trainsOf = () => ride.legs.filter(l => l.r);
+// Follow each train in the live feed: new times, and the platform if it is known
+function follow() {
+  const net = T.net(ride.day);
+  for (const l of trainsOf()) T.lines.forEach((L, i) => {
+    if (L.r !== l.r) return; const z = L.s.indexOf(l.to); if (z < 0) return; const a = L.s.indexOf(l.from);
+    for (const t of net[i]) { if (!(l.live ? t.id === l.live : a >= 0 && l.plan != null && planOf(t, l.from, t.b + t.rel[a]) === l.plan)) continue; if (t.id) l.live = t.id; if (a >= 0 && a < z) l.dep = t.b + t.rel[a]; l.arr = t.b + t.rel[z]; l.s.forEach((s, k) => { const n = L.s.indexOf(s); if (n >= 0) l.at[k] = t.b + t.rel[n]; }); if (t.track?.[l.from]) l.track = t.track[l.from]; return; }
+  });
+}
+// Where the rider should be now: waiting, riding, walking or there
+function phase(now) {
+  const L = ride.legs; for (let k = 0; k < L.length; k++) { const l = L[k]; if (l.r) { if (now < l.dep) return { at: 'wait', k, l }; if (now < l.arr) return { at: 'ride', k, l }; } }
+  const end = Math.max(...trainsOf().map(l => l.arr)) + L.slice(L.findLastIndex(l => l.r) + 1).reduce((n, l) => n + l.walk, 0) + (ride.tail || 0); return { at: now < end + 60 && end > Math.max(...trainsOf().map(l => l.arr)) ? 'walk' : 'done', k: L.length, l: trainsOf().at(-1) };
+}
+const same_ = r => new Set(Object.keys(T.routes).filter(x => T.routes[x].b === T.routes[r].b && T.sys(x) === T.sys(r)));
+const fromHere = (place, t, shun) => { if (place === ride.to) return null; Timetable.shun = shun || null; try { return T.plan(ride.day, place, ride.to, t); } finally { Timetable.shun = null; } };
+const due = () => Math.max(...trainsOf().map(l => l.arr)) + ride.legs.slice(ride.legs.findLastIndex(l => l.r) + 1).reduce((n, l) => n + l.walk, 0);
+// Does the plan still work? Gives the first thing that is wrong, with a new way from there
+function trouble(now, p) {
+  const L = ride.legs, say = (k, h, t, place, at, shun) => ride.no.includes(k) ? null : { k, h, t, j: fromHere(place, at, shun), place, at };
+  for (let k = Math.max(p.k, 0); k < L.length; k++) { const l = L[k]; if (!l.r) continue; let need = 0, m = k + 1; while (m < L.length && !L[m].r) need += L[m++].walk; const n = L[m]; if (!n || n.dep < now) continue; if (m === k + 1) need = T.changeTime(l.to); if (l.arr + Math.min(need, 60) > n.dep) return say('c' + k + n.dep, 'You will miss your change', `Your train reaches ${T.stops[l.to].n} at ${tm(l.arr)}, and the ${nameR(n.r)} leaves at ${tm(n.dep)}.`, T.stops[l.to].c, l.arr); }
+  const me = fresh(45); if (me && me.acc < 120) {
+    if (p.at === 'ride' && now - p.l.dep > 150 && now - p.l.dep < 1500) { const a = T.stops[p.l.from], b = T.stops[p.l.s[1]] || a; if (metres(me, a) < 220 && metres(me, b) > metres(me, a) * 2) return say('m' + p.k, `Are you still at ${a.n}?`, 'It looks like you missed the train.', a.c, now + 30); }
+    const last = p.at === 'ride' && p.l.arr - now < 60 ? p.l : [...trainsOf()].reverse().find(l => l.arr <= now && now - l.arr < 900); if (last) { const i = last.s.indexOf(last.to), past = last.s.slice(i + 1, i + 7).map(s => T.stops[s]), n = past.sort((a, b) => metres(me, a) - metres(me, b))[0], z = T.stops[last.to]; if (n && metres(me, n) < 450 && metres(me, z) > metres(me, n) + 350) return say('p' + last.to, `You went past ${z.n}`, `You are near ${n.n}. Get off there.`, n.c, now + 60); }
+  }
+  if (p.at === 'wait') { const from = T.stops[p.l.from].c, j = fromHere(from, now + 30); if (j && due() - j.arr >= 240 && j.legs.find(l => l.trip)) return say('f' + p.k + Math.round(j.arr / 300), 'There is a faster way now', `Your train is late or slow. This one gets there ${Math.round((due() - j.arr) / 60)} min sooner.`, from, now + 30); }
+  return null;
+}
+const short = j => j.legs.filter(l => l.trip).map(l => `${badge(l.r)} ${tm(l.dep)} from ${stop(l.from)}`).join(', then ');
+function rideSheet() { Object.assign(G, { on: 'ride', key: '' }); awake(true); sheet('Your trip now', '<div id="ri"></div>'); rideNow(true); }
+const tr_ = (k, l, now) => `<li><b>${badge(l.r)} ${stop(l.end)}</b><span>${stop(l.from)} ${tm(l.dep)} → ${stop(l.to)} ${tm(l.arr)}</span></li>`;
+function rideNow(force) {
+  if (!ride) return; const now = now_(ride.day); if (now > due() + 5400) { endRide(); if (G.on === 'ride') $('sheet').close(); return; } follow(); const p = phase(now), l = p.l, bad = trouble(now, p), m = s => Math.max(0, Math.round(s / 60)); let h, t;
+  if (p.at === 'wait') { const first = !ride.legs.slice(0, p.k).some(x => x.r); h = `${badge(l.r)} to ${stop(l.end)}`; t = `Leaves ${stop(l.from)} at ${tm(l.dep)}, in ${m(l.dep - now)} min.${l.track ? ` Track ${esc(l.track)}.` : ''}`; if (first) once('w' + p.k, `Take the ${nameR(l.r)} from ${T.stops[l.from].n} at ${tm(l.dep)}. | It is marked ${T.stops[l.end].n}.`); else once('w' + p.k, `Change here. | Take the ${nameR(l.r)} from ${T.stops[l.from].n} at ${tm(l.dep)}. | It is marked ${T.stops[l.end].n}.`); }
+  else if (p.at === 'ride') { const z = l.s.indexOf(l.to), n = l.at.findIndex(x => x > now), left = z - n + 1; h = left <= 1 ? `Get off at the next stop: ${stop(l.to)}` : `Get off at ${stop(l.to)}`; t = `At ${tm(l.arr)}, in ${m(l.arr - now)} min.${left > 1 ? ` ${left} more stops. Next: ${stop(l.s[n])}.` : ''}`; once('r' + p.k, `Get off at ${T.stops[l.to].n} at ${tm(l.arr)}.`); if (l.arr - now < 100 || left <= 1) once('o' + p.k, `Get ready. | Get off at the next stop: ${T.stops[l.to].n}.`); }
+  else { const g = gate(l.to, ride.at || placeAt('to'), false, l.z); h = p.at === 'done' ? `You are at ${esc(ride.name)}` : `Walk to ${esc(ride.name)}`; t = g ? `Leave the station by ${esc(g.n)}.` : 'Follow the exit signs.'; once('d', p.at === 'done' && !ride.at ? `You have arrived at ${ride.name}.` : `Now walk to ${ride.name}.${g ? ` | Leave the station by ${g.n}.` : ''}`); }
+  onway(h, t, bad); if (bad) once('x' + bad.k, `${bad.h}${bad.h.endsWith('?') ? '' : '.'} | ${bad.t}`); if (G.on !== 'ride' || !$('ri')) return; const k = JSON.stringify([h, t, bad?.k, bad?.j?.dep, voice, rideNow.ask]); if (!force && G.key === k) return; G.key = k; rideNow.bad = bad;
+  const seen = trainsOf().filter(x => x.arr > now), upto = trainsOf().some(x => x.dep <= now);
+  $('ri').innerHTML = `<div class="gv ${p.at === 'done' ? 'good' : 'next'}"><b>${h}</b><span>${t}</span></div>` + (bad ? `<div class="gv warn"><b>${esc(bad.h)}</b><span>${esc(bad.t)}</span></div>${bad.j ? `<div class="new"><p><b>New way:</b> ${short(bad.j)}. Arrives ${tm(bad.j.arr)}.</p><div class="two"><button data-g="use">Use the new way</button><button data-g="keep">Keep my trip</button></div></div>` : '<p class="msg">There is no other way right now.</p>'}` : '') + (ask() || '') +
+    (seen.length ? `<h3 class="grp">Still to come</h3><ol class="in">${seen.map((x, i) => tr_(i, x, now)).join('')}</ol><p class="msg">Arrives ${tm(due() + (ride.tail || 0))}, ${esc(ride.name)}.</p>` : '') + `<div class="two gb">${p.at === 'wait' && !upto ? '<button data-g="walkto">Show me the entrance</button>' : ''}${voiceBtn()}</div>` + (p.at === 'done' ? '' : `<h3 class="grp">Plans changed?</h3><div class="ch"><button data-g="missed">I missed the train</button>${upto ? '<button data-g="past">I missed my stop</button>' : ''}<button data-g="line">Problem on this line</button></div>`) + `<div class="more"><button data-g="end">End this trip</button></div>`;
+}
+// A new way after a tap on one of the "Plans changed?" buttons
+function ask() {
+  const q = rideNow.ask; if (!q) return ''; if (q.stops) return q.stops.length ? `<div class="new"><p><b>Which stop are you at, or coming to?</b></p>${q.stops.map(([s, t]) => `<button class="near" data-past="${s}"><b>${stop(s)}</b><span>${tm(t)}</span></button>`).join('')}</div>` : `<p class="msg">${stop(q.l.to)} is the last stop of this train.</p>`;
+  return q.j ? `<div class="new"><p><b>${q.h}</b></p><p>${short(q.j)}. Arrives ${tm(q.j.arr)}.</p><div class="two"><button data-g="useit">Use the new way</button><button data-g="drop">Cancel</button></div></div>` : `<p class="msg">${q.none || 'There is no other way right now.'}</p>`;
+}
+function changed(what) {
+  const now = now_(ride.day), p = phase(now), was = [...trainsOf()].reverse().find(l => l.dep <= now);
+  if (what === 'missed') { const l = p.at === 'ride' && now - p.l.dep < 1800 ? p.l : p.at === 'wait' ? p.l : was, t = p.at === 'wait' ? p.l.dep + 1 : now + 30, j = fromHere(T.stops[l.from].c, Math.max(t, now + 30)); rideNow.ask = { j, h: `From ${stop(l.from)}` }; }
+  else if (what === 'past') { const l = was; if (!l) return; const z = l.s.indexOf(l.to); rideNow.ask = { l, stops: l.s.slice(z + 1, z + 9).map((s, i) => [s, Math.max(now, l.at[z + 1 + i])]) }; }
+  else { const l = p.at === 'ride' || p.at === 'wait' ? p.l : was, n = p.at === 'ride' ? l.at.findIndex((t, i) => i && t > now + 15) : 0, s = l.s[n], t = p.at === 'ride' ? l.at[n] : now + 30, j = fromHere(T.stops[s].c, t, same_(l.r)); rideNow.ask = { j, h: `${p.at === 'ride' ? 'Get off at' : 'From'} ${stop(s)}, without the ${esc(nameR(l.r))}`, none: `There is no other way from ${stop(s)} without the ${esc(nameR(l.r))}. Staying on is best.` }; }
+  rideNow(true); $('ri').querySelector('.new,.msg')?.scrollIntoView({ block: 'center' }); if (rideNow.ask?.j) speak(`${rideNow.ask.h.replace(/<[^>]*>/g, '')}. | Arrives ${tm(rideNow.ask.j.arr)}.`);
+}
+function newWay(j) { ride.legs = pack(j); ride.no = []; ride.day = ride.day; rideNow.ask = null; G.said = new Set(); storeRide(); rideNow(true); $('sb').scrollTop = 0; }
+// The strip on the first screen while a trip runs
+function onway(h, t, bad) { $('onway').innerHTML = ride ? `<button class="onway${bad ? ' warn' : ''}"><span><b>${bad ? esc(bad.h) : h || 'Your trip now'}</b><small>${bad ? esc(bad.t) : t || esc(ride.name)}</small></span><em>Open</em></button>` : ''; }
+$('onway').onclick = () => { if (ride) { watchMe(true); rideSheet(); } };
+function tick() { if (!T || document.hidden) return; again(); if (G.on === 'guide') guideNow(); else if (G.on === 'lost') lostNow(); if (ride) rideNow(); }
+setInterval(tick, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (G.on) awake(true); tick(); } });
+// Every button of these screens
+function goTap(e) {
+  const d = e.target.closest('[data-g],[data-door],[data-past],[data-lp]')?.dataset; if (!d) return false; const k = d.g;
+  if (d.door) { const [y, x] = d.door.split(',').map(Number); G.pin = G.more.find(q => q.y === y && q.x === x); G.best = Infinity; $('sb').scrollTop = 0; tick(); }
+  else if (d.past) { const l = rideNow.ask.l, s = d.past, t = rideNow.ask.stops.find(q => q[0] === s)[1], j = fromHere(T.stops[s].c, t); rideNow.ask = { j, h: `From ${stop(s)}` }; rideNow(true); }
+  else if (d.lp) { const c = clock(); S.stn = d.lp; S.stnAt = null; S.seg = 'rail'; remember(); $('sheet').close(); location.hash = 'stations'; }
+  else if (k === 'other') { const o = openDoor(); if (o) { G.pin = o; G.best = Infinity; $('sb').scrollTop = 0; tick(); } }
+  else if (k === 'voice') { const on = !voice; setVoice(on); if (on) { if (G.on === 'ride') { G.said = new Set(); speak('Voice is on.'); setTimeout(() => rideNow(true), 1600); } else { G.said = new Set(); speak('Voice is on.'); setTimeout(tick, 1600); } } }
+  else if (k === 'ride') startRide(aboard());
+  else if (k === 'walkto') { const l = trainsOf()[0], j = T.plan(ride.day, T.stops[l.from].c, ride.to, now_(ride.day)); if (j) guideTo(j); }
+  else if (k === 'under') { pick('lost'); } else if (k === 'home') pick('home'); else if (k === 'gohome') goHome(); else if (k === 'tell') tell();
+  else if (k === 'use') newWay(rideNow.bad.j); else if (k === 'keep') { ride.no.push(rideNow.bad.k); storeRide(); rideNow(true); } else if (k === 'useit') newWay(rideNow.ask.j); else if (k === 'drop') { rideNow.ask = null; rideNow(true); }
+  else if (['missed', 'past', 'line'].includes(k)) changed(k); else if (k === 'end') { endRide(); $('sheet').close(); }
+  return true;
+}
+// Rider reports, and PATH's live times for the website, through the small server in /server. server.json holds its address.
+// While that is empty nothing of this shows. A report is a station and one fixed choice: no text, no name, no location.
+const SITE = 'https://crunckcode.github.io/n-indicator/', doorKey = e => e.y.toFixed(5) + ',' + e.x.toFixed(5);
+const okServer = u => typeof u === 'string' && (/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.workers\.dev$/.test(u) || location.hostname === 'localhost' && /^http:\/\/localhost:\d+$/.test(u)) ? u : '';
+let SERVER = canLive ? okServer(load('server', '')) : '', REPS = [], mine_ = load('reported', []); REPS.t = 0;
+const SAYS = { crowd: 'Riders say it is crowded', closed: 'Riders say an entrance is closed', lift: 'Riders say an elevator is not working' }, OVER = { crowd: 'Not crowded now', closed: 'It is open', lift: 'It works again' };
+const redrawReps = () => { if (G.on === 'guide') { if (T && $('gv')) doorSay(); } else if (T && !$('v-stations').hidden && !$('sheet').open) board(); };
+async function findServer() {
+  if (!canLive || navigator.onLine === false) return;
+  try { const r = await fetch((APP ? SITE : '') + 'server.json', { cache: 'no-store' }); if (r.ok) { const u = okServer((await r.json()).url); if (u !== SERVER) { SERVER = u; keep('server', u); if (live && !APP) { live.at.path = live.at.news = 0; setTimeout(poll, 300); } more(); redrawReps(); } } } catch { /* no internet: keep the last address */ }
+  loadReps();
+}
+async function loadReps() {
+  if (!SERVER || document.hidden || navigator.onLine === false) return;
+  try {
+    const r = await fetch(SERVER + '/reports', { signal: AbortSignal.timeout(10000) }); if (!r.ok) return; const l = (await r.json()).list, t = Date.now(); if (!Array.isArray(l)) return; if (l.length && !EXITS) await loadExits();
+    // Only what this app knows: its own stations, its own entrances, the three choices
+    REPS = l.filter(x => T?.places[x.place] && Object.hasOwn(SAYS, x.kind) && +x.people > 1 && +x.ago >= 0).map(x => ({ place: x.place, kind: x.kind, people: Math.round(+x.people), at: t - x.ago * 6e4, spot: x.kind === 'closed' ? String(x.spot) : '', n: x.kind === 'closed' ? T.places[x.place].stops.flatMap(s => EXITS?.[s] || []).find(e => doorKey({ y: e[0], x: e[1] }) === x.spot)?.[3] : '' })).filter(x => x.kind !== 'closed' || x.n);
+    REPS.t = t; redrawReps();
+  } catch { /* the reports are extra: without them the app works as before */ }
+}
+// What riders say about these stations
+function said_(places, name) {
+  if (!SERVER) return ''; const l = REPS.filter(r => places.includes(r.place) && Date.now() - r.at < (r.kind === 'crowd' ? 30 : 720) * 6e4); if (!l.length) return '';
+  const ago = r => { const m = Math.floor((Date.now() - r.at) / 6e4); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ago`; };
+  return `<div class="lifts bad rider">${l.map(r => `<div><p><b>${SAYS[r.kind]}</b>${name ? ` <span data-raw>${esc(T.places[r.place].name)}${r.n ? ',' : ''}</span>` : ''}${r.n ? ` <span data-raw>${esc(r.n)}</span>` : ''}<small><span>${r.people} people</span>, <span>${ago(r)}</span></small></p>${name ? '' : `<button data-rep="${r.kind}|${r.place}|${r.spot}|1">${OVER[r.kind]}</button>`}</div>`).join('')}</div>`;
+}
+// The buttons to report something. e: the entrance the arrow points to
+function tellBox(c, e) {
+  if (!SERVER) return ''; const b = (k, t, s = '') => `<button data-rep="${k}|${c}|${s}|">${t}</button>`, note = tellBox.note?.c === c && Date.now() - tellBox.note.at < 9e4 ? `<p class="msg" role="status">${tellBox.note.t}</p>` : '', seen = new Set(), all = !e && EXITS ? T.places[c].stops.flatMap(s => EXITS[s] || []).filter(x => !seen.has(x[3]) && seen.add(x[3])) : [];
+  return `<details class="acc rep" data-tell="${c}"${tellBox.open === c ? ' open' : ''}><summary><span>Report a problem</span></summary>${note}<div class="ch">${b('crowd', 'It is too crowded')}${e ? b('closed', 'This entrance is closed', doorKey(e)) : ''}${b('lift', 'An elevator is not working')}</div>${all.length ? `<details><summary>An entrance is closed</summary><div class="ch">${all.map(x => `<button data-raw data-rep="closed|${c}|${doorKey({ y: x[0], x: x[1] })}|">${esc(x[3])}</button>`).join('')}</div></details>` : ''}<p class="fine"><span>Others see it when two people say the same. No name and no location are sent.</span></p></details>`;
+}
+// The closest entrance that nobody calls closed
+const openDoor = () => G.list.find(x => !(G.e && doorKey(x) === doorKey(G.e)) && !REPS.some(r => r.kind === 'closed' && r.spot === doorKey(x)));
+async function report(kind, c, spot, over) {
+  const tell_ = t => { tellBox.note = { c, t, at: Date.now() }; tellBox.t = Date.now(); tellBox.open = c; redrawReps(); }, key = [kind, c, spot, over].join('|'); mine_ = mine_.filter(x => Date.now() - x[1] < 9e5); if (report.on) return; if (mine_.some(x => x[0] === key)) return tell_('You already said this. Thank you.');
+  report.on = true;
+  try {
+    // Reports count only from people who are there. This is checked on the phone; the location is not sent
+    let me = fresh(300); if (!me) try { if ((await navigator.permissions.query({ name: 'geolocation' })).state === 'granted') me = await new Promise(ok => navigator.geolocation.getCurrentPosition(p => ok({ y: p.coords.latitude, x: p.coords.longitude }), () => ok(null), { maximumAge: 120000, timeout: 5000 })); } catch { /* not known: let it through */ }
+    if (me && Math.min(...T.places[c].stops.map(s => metres(me, T.stops[s]))) > 1200) return tell_('You can report only a station you are at.');
+    tell_('Sending…'); const r = await fetch(SERVER + '/report', { method: 'POST', body: JSON.stringify({ place: c, kind, over: !!over, ...(kind === 'closed' ? { spot } : {}) }), signal: AbortSignal.timeout(10000) });
+    if (r.status === 429) return tell_('That is many reports in a short time. Try again in an hour.'); if (!r.ok) throw Error(r.status);
+    mine_ = mine_.filter(x => !x[0].startsWith([kind, c, spot].join('|') + '|')); mine_.push([key, Date.now()]); keep('reported', mine_); tell_(over ? 'Thank you. Your answer counts against the report.' : 'Thank you. Others see it when a second person says the same.'); loadReps();
+  } catch { tell_('This could not be sent. Check your internet and try again.'); } finally { report.on = false; }
+}
+document.addEventListener('click', e => { const d = e.target.closest?.('[data-rep]')?.dataset.rep; if (d) report(...d.split('|')); });
+document.addEventListener('toggle', e => { const c = e.target.dataset?.tell; if (c) tellBox.open = e.target.open ? c : tellBox.open === c ? '' : tellBox.open; }, true);
+setInterval(loadReps, 120000); setInterval(findServer, 1800000);
 const views = ['trains', 'stations', 'map', 'more'];
 function show() {
   const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'trains';
@@ -643,10 +940,10 @@ $('close').onclick = () => $('sheet').close();
 $('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').close(); };
 $('q').oninput = e => find(e.target.value);
 $('sb').onclick = e => {
-  if (e.target.closest('[data-me]')) return useMe();
+  if (goTap(e)) return; if (e.target.closest('[data-me]')) return useMe();
   const bx = e.target.closest('[data-br],[data-bs],[data-omap]'); if (bx) return bx.dataset.br ? busLine(+bx.dataset.br, +(bx.dataset.dir || 0)) : bx.dataset.bs ? busStop(+bx.dataset.bs) : ($('sheet').close(), other = otherSheet.o, location.hash === '#map' ? map() : location.hash = 'map');
   if (e.target.dataset.alerts) return alerts(detail.j);
-  if (e.target.dataset.share) return share(detail.j);
+  if (e.target.dataset.share) return share(detail.j); if (e.target.dataset.guide) return guideTo(detail.j); if (e.target.dataset.start) return startRide(detail.j);
   const al = e.target.closest('[data-al]')?.dataset.al; if (al) return tapAlert(al);
   const b = e.target.closest('[data-p]'), h = e.target.dataset.h, at = e.target.closest('[data-at]'), fill = e.target.closest('[data-fill]'); if (at) chooseAt(find.at[at.dataset.at]);
   else if (fill) { $('q').value = ' ' + fill.dataset.fill; $('q').focus(); $('q').setSelectionRange(0, 0); $('sb').innerHTML = '<p class="msg">Type the house number in front of the street name.</p>'; }
@@ -670,7 +967,7 @@ $('list').onclick = e => {
   else if (a === 'map') { other = null; sel = { key: S.from + S.to, list: trains.opts, i: 0, auto: true }; plain_ = false; $('map').querySelector('#hl')?.remove(); location.hash = 'map'; }
   else if (a === 'alerts') { if (trains.opts[0]) { sel = { key: S.from + S.to, list: trains.opts, i: 0, auto: true }; alerts(inTime(trains.opts[0])); } }
   else if (a === 'next') { const b = e.target.closest('[data-act]'); S.now = false; S.day = b.dataset.d; S.time = [Math.floor(b.dataset.s / 3600) % 24, Math.floor(b.dataset.s / 60) % 60].map(x => String(x).padStart(2, '0')).join(':'); trains(); }
-  else if (a === 'share') share(trains.opts[0]);
+  else if (a === 'share') share(trains.opts[0]); else if (a === 'guide') { if (trains.opts[0]) guideTo(trains.opts[0]); }
   else if (a) { if (a === 'later') count += 10; else if (a === 'day') { early = true; count = 999; } else { early = false; count = 8; } trains();
     if (a === 'day') { const n = when().s, i = shown.findIndex(x => x.dep >= n); document.querySelector(`[data-j="${i}"]`)?.scrollIntoView({ block: 'center' }); } }
 };
@@ -680,6 +977,7 @@ $('places').onclick = e => { const b = e.target.closest('[data-pl]'); if (b) { c
 document.querySelector('.tools').onclick = e => { const b = e.target.closest('button'); if (!b || !W) return; const m = $('map');
   if (b.dataset.go && b.dataset.go !== 'all') { const to = b.dataset.go === 'far' ? mode === 'far' ? 'city' : 'far' : 'city'; wantFar = to === 'far'; other = null; if (mode !== to) { plain_ = true; useMap(to).then(() => { m.querySelector('#hl')?.remove(); $('rbar').hidden = true; if (b.dataset.go === 'mid') size(W, 1330, 1380, 0, 0, true); }); return; } }
   if (b.dataset.z) size(W * b.dataset.z, ...at(m.clientWidth / 2, m.clientHeight / 2)); else if (b.dataset.go === 'all') size(0, VB[0] + VB[2] / 2, VB[1] + VB[3] / 2); else size(Math.max(m.clientWidth * 2.6, 1500), ...(b.dataset.go === 'har' ? [420, 1870] : [1330, 1380]), 0, 0, true); };
+$('lost').onclick = () => T && lost(); $('homeb').onclick = () => T && pick('home'); $('voice').onchange = e => { setVoice(!!e.target.value); if (voice) speak('Voice is on.'); };
 $('lang').onchange = e => { keep('lang', e.target.value); location.reload(); };
 $('theme').onchange = e => { const v = e.target.value; keep('theme', v); if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme; window.Phone?.look?.(v); tint(); };
 // The phone's top bar takes the color of the header
@@ -689,7 +987,7 @@ $('jump').onclick = e => { const t = e.target.closest('[data-to]'); if (t) $(t.d
 for (const id of ['mi', 'slow', 'tw', 'ta']) $(id).oninput = taxi;
 setInterval(poll, 10000); addEventListener('online', poll); addEventListener('offline', () => { polled = 0; poll(); });
 setInterval(() => { if (!T || $('sheet').open || document.hidden || early) return; if (!$('v-trains').hidden && S.now) trains(); if (!$('v-stations').hidden) board(); }, 20000);
-document.addEventListener('visibilitychange', () => { poll(); if (!document.hidden) freshMe(); if (!document.hidden && T && !$('sheet').open) { if (!$('v-trains').hidden && S.now && !early) trains(); if (!$('v-stations').hidden) board(); } });
+document.addEventListener('visibilitychange', () => { poll(); if (Date.now() - REPS.t > 60000) loadReps(); if (!document.hidden) freshMe(); if (!document.hidden && T && !$('sheet').open) { if (!$('v-trains').hidden && S.now && !early) trains(); if (!$('v-stations').hidden) board(); } });
 
 window.claude?.hot?.snapshot(() => ({ S, count, early, t: [$('mi').value, $('slow').value, $('tw').value, $('ta').value] }));
 async function start(d) {
@@ -701,7 +999,8 @@ async function start(d) {
     const [a, b, c, x, y, p, q, sa, sg] = load('trip', []); S.stnAt = sa || null; S.seg = sg || 'rail'; if (T.places[a] && T.places[b]) { S.fromAs = x || ''; S.toAs = y || ''; S.fromAt = p || null; S.toAt = q || null; } if (T.places[a]) S.from = a; if (T.places[b]) S.to = b; if (T.places[c]) S.stn = c;
     saved = saved.filter(t => T.places[t[0]] && T.places[t[1]]);
     if (d?.S) { Object.assign(S, d.S); count = d.count; early = d.early; ['mi', 'slow', 'tw', 'ta'].forEach((k, i) => $(k).value = d.t[i]); }
-    show(); poll(); freshMe(); setTimeout(loadBus, 1500); setTimeout(loadExits, 300);
+    if (HOME && !T.places[HOME[0]]) HOME = null; { const r = load('ride', null); if (T.places[r?.to] && r.legs?.every(l => T.stops[l.from] && T.stops[l.to]) && now_(r.day) < Math.max(...r.legs.map(l => l.arr || 0)) + 5400) { ride = r; watchMe(true); } } setTimeout(loadSigns, 600);
+    show(); if (ride) loadExits().then(tick); poll(); freshMe(); setTimeout(loadBus, 1500); setTimeout(findServer, 900); setTimeout(loadExits, 300);
   } catch (e) { console.error(e); $('list').innerHTML = '<p class="msg">The timetable did not load. Check your connection and open the app again.</p>'; }
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start();

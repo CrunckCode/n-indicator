@@ -433,6 +433,33 @@ About {$} | Unos $1 | लगभग $1
 before tip and tolls, within New York City. | sin propina ni peajes, dentro de Nueva York. | टिप और टोल के बिना, न्यूयॉर्क शहर के अंदर।
 Includes the state and city surcharges. | Incluye los recargos del estado y la ciudad. | राज्य और शहर के अधिभार शामिल हैं।
 Service changes and help | Cambios de servicio y ayuda | सेवा में बदलाव और मदद
+Report a problem | Avisar de un problema | समस्या बताएँ
+It is too crowded | Hay demasiada gente | बहुत भीड़ है
+This entrance is closed | Esta entrada está cerrada | यह प्रवेश द्वार बंद है
+An elevator is not working | Un ascensor no funciona | लिफ़्ट काम नहीं कर रही
+An entrance is closed | Una entrada está cerrada | कोई प्रवेश द्वार बंद है
+Others see it when two people say the same. | Los demás lo ven cuando dos personas dicen lo mismo. | जब दो लोग यही बताते हैं, तब यह दूसरों को दिखता है।
+No name and no location are sent. | No se envía ni su nombre ni su ubicación. | आपका नाम या लोकेशन नहीं भेजी जाती।
+Riders say it is crowded | Los pasajeros dicen que hay mucha gente | यात्री बताते हैं कि यहाँ भीड़ है
+Riders say an entrance is closed | Los pasajeros dicen que una entrada está cerrada | यात्री बताते हैं कि एक प्रवेश द्वार बंद है
+Riders say an elevator is not working | Los pasajeros dicen que un ascensor no funciona | यात्री बताते हैं कि एक लिफ़्ट बंद है
+Riders say this entrance is closed. | Los pasajeros dicen que esta entrada está cerrada. | यात्री बताते हैं कि यह प्रवेश द्वार बंद है।
+Go to another entrance | Ir a otra entrada | दूसरे प्रवेश द्वार पर जाएँ
+Not crowded now | Ya no hay tanta gente | अब भीड़ नहीं है
+It is open | Está abierta | यह खुला है
+It works again | Ya funciona | अब चल रही है
+{n} people | $1 personas | $1 लोग
+just now | ahora mismo | अभी-अभी
+{n} min ago | hace $1 min | $1 मिनट पहले
+{n} h ago | hace $1 h | $1 घंटे पहले
+You already said this. Thank you. | Ya lo dijo. Gracias. | आप यह बता चुके हैं। धन्यवाद।
+You can report only a station you are at. | Solo puede avisar de una estación en la que está. | आप सिर्फ़ उसी स्टेशन के बारे में बता सकते हैं जहाँ आप हैं।
+Sending… | Enviando… | भेज रहे हैं…
+That is many reports in a short time. Try again in an hour. | Son muchos avisos en poco tiempo. Inténtelo en una hora. | कम समय में बहुत सारी सूचनाएँ हो गईं। एक घंटे बाद फिर कोशिश करें।
+Thank you. Others see it when a second person says the same. | Gracias. Los demás lo verán cuando otra persona diga lo mismo. | धन्यवाद। जब दूसरा व्यक्ति भी यही बताएगा, तब यह सबको दिखेगा।
+Thank you. Your answer counts against the report. | Gracias. Su respuesta cuenta en contra del aviso. | धन्यवाद। आपका जवाब इस सूचना के ख़िलाफ़ गिना जाएगा।
+This could not be sent. Check your internet and try again. | No se pudo enviar. Revise su internet e inténtelo de nuevo. | यह भेजा नहीं जा सका। इंटरनेट देखें और फिर कोशिश करें।
+On iPhone there is no widget, alerts cannot ring while the app is closed, and NYC Ferry shows timetable times instead of live times. | En el iPhone no hay widget, las alertas no suenan con la app cerrada y NYC Ferry muestra los horarios impresos en vez de los tiempos en vivo. | iPhone पर विजेट नहीं है, ऐप बंद होने पर अलर्ट नहीं बजते, और NYC Ferry का लाइव समय नहीं, समय-सारणी वाला समय दिखता है।
 PATH live alerts | Avisos en vivo de PATH | PATH लाइव अलर्ट
 Subway service status | Estado del metro | सबवे की स्थिति
 PATH phone | Teléfono de PATH | PATH फ़ोन
@@ -483,6 +510,188 @@ Light Rail | Tren ligero | लाइट रेल
 Ferry | Ferri | फ़ेरी
 {s} train | tren $1 | $1 ट्रेन
 {s} ferry | ferri $1 | $1 फ़ेरी
+I'm lost | Me perdí | मैं खो गया
+Guide me to the train | Guíeme al tren | ट्रेन तक रास्ता दिखाएँ
+The right entrance, and if you will make it | La entrada correcta, y si llega a tiempo | सही प्रवेश द्वार, और ट्रेन मिलेगी या नहीं
+Start this trip | Empezar este viaje | यह यात्रा शुरू करें
+To {s} PATH | Hacia $1 PATH | $1 PATH की ओर
+Stand still for a moment, outside if you can. | Quédese quieto un momento, afuera si puede. | एक पल रुकें, हो सके तो बाहर।
+Hurry | Dese prisa | जल्दी करें
+Hurry. | Dese prisa. | जल्दी करें।
+You will make it | Llega a tiempo | ट्रेन मिल जाएगी
+You will make it. | Llega a tiempo. | ट्रेन मिल जाएगी।
+Take the {t} | Tome el de las $1 | $1 वाली लें
+Take the {t}. | Tome el de las $1. | $1 वाली लें।
+The {t} leaves in {n} min. | El de las $1 sale en $2 min. | $1 वाली $2 मिनट में निकलेगी।
+If you miss it, the next one is at {t}. | Si lo pierde, el siguiente es a las $1. | छूट जाए तो अगली $1 पर है।
+Walk now, with no stops. | Camine ya, sin parar. | अभी चलें, रुकें नहीं।
+Walk normally: you have {n} min to spare. | Camine normal: le sobran $1 min. | आराम से चलें: $1 मिनट बचे हैं।
+You would miss the {t}. | Perdería el de las $1. | $1 वाली छूट जाएगी।
+No need to rush: it leaves in {n} min. | No hay prisa: sale en $1 min. | जल्दी नहीं: $1 मिनट में निकलेगी।
+No train to catch now | No hay tren que tomar ahora | अभी कोई ट्रेन नहीं
+See the later trains on the first screen. | Vea los siguientes trenes en la primera pantalla. | पहली स्क्रीन पर बाद की ट्रेनें देखें।
+You are {s} away | Está a $1! | आप $1! दूर हैं
+That is too far to walk. | Es demasiado lejos para ir a pie. | पैदल जाने के लिए बहुत दूर है।
+Set From to your location, and the app will find a closer station. | Ponga su ubicación en Desde y la app buscará una estación más cercana. | "कहाँ से" में अपनी लोकेशन चुनें, ऐप पास का स्टेशन ढूँढेगा।
+I cannot see where you are | No puedo ver dónde está | आपकी जगह नहीं दिख रही
+I cannot see where you are. | No puedo ver dónde está. | आपकी जगह नहीं दिख रही।
+Go outside or near a window. | Salga o acérquese a una ventana. | बाहर या खिड़की के पास जाएँ।
+Underground there is no signal for this. | Bajo tierra no hay señal para esto. | ज़मीन के नीचे इसका सिग्नल नहीं मिलता।
+Allow it in the phone settings. | Permítala en los ajustes del teléfono. | फ़ोन की सेटिंग में अनुमति दें।
+In the iPhone settings, open Privacy & Security, Location Services, Safari Websites and choose While Using the App. | En los ajustes del iPhone, abra Privacidad y seguridad, Localización, Sitios web de Safari y elija Al usar la app. | iPhone की सेटिंग में Privacy & Security, Location Services, Safari Websites खोलें और While Using the App चुनें।
+It works in the Android app and on the website. | Funciona en la app de Android y en el sitio web. | यह Android ऐप और वेबसाइट पर चलता है।
+Allow it in the browser. | Permítala en el navegador. | ब्राउज़र में अनुमति दें।
+{n} ft | $1 ft | $1 फ़ुट
+{n} ft. | $1 ft. | $1 फ़ुट।
+{n} mi. | $1 mi. | $1 मील।
+You are here | Está aquí | आप पहुँच गए
+Look for the sign and go in. | Busque el cartel y entre. | बोर्ड देखें और अंदर जाएँ।
+Go {s}. | Vaya hacia el $1!. | $1! की ओर जाएँ।
+Up on this arrow is north. | Arriba en esta flecha es el norte. | इस तीर में ऊपर उत्तर है।
+It is {s}. | Está $1!. | यह $1! है।
+straight ahead | justo adelante | ठीक सामने
+behind you | detrás de usted | आपके पीछे
+to your right | a su derecha | आपके दाएँ
+to your left | a su izquierda | आपके बाएँ
+ahead, to your right | adelante, a la derecha | आगे, दाईं ओर
+ahead, to your left | adelante, a la izquierda | आगे, बाईं ओर
+Entrance | Entrada | प्रवेश द्वार
+Stairs | Escaleras | सीढ़ियाँ
+Escalator | Escalera eléctrica | एस्केलेटर
+Ramp | Rampa | रैंप
+Station | Estación | स्टेशन
+Main entrance | Entrada principal | मुख्य प्रवेश द्वार
+{s}, {s} side | $1!, lado $2! | $1!, $2! तरफ़
+Street photo | Foto de la calle | गली की फ़ोटो
+The app does not have the doors of this station, so the arrow goes to the middle of it. | La app no tiene las puertas de esta estación, así que la flecha va al centro. | ऐप में इस स्टेशन के द्वार नहीं हैं, इसलिए तीर बीच की ओर है।
+Follow the signs from there. | Siga los carteles desde allí. | वहाँ से बोर्ड देखें।
+Loading the entrances… | Cargando las entradas… | प्रवेश द्वार लोड हो रहे हैं…
+Your entrance | Su entrada | आपका प्रवेश द्वार
+Other entrances | Otras entradas | दूसरे प्रवेश द्वार
+You | Usted | आप
+Turn on voice | Activar la voz | आवाज़ चालू करें
+Voice is on | Voz activada | आवाज़ चालू है
+Voice is on. | Voz activada. | आवाज़ चालू है।
+Voice directions | Indicaciones por voz | बोलकर रास्ता बताएँ
+Off | No | बंद
+On | Sí | चालू
+I am on the train | Ya estoy en el tren | मैं ट्रेन में हूँ
+At the station | En la estación | स्टेशन पर
+Look for the PATH sign for New York | Busque el cartel de PATH para New York | New York वाला PATH बोर्ड देखें
+Look for the PATH sign for New Jersey | Busque el cartel de PATH para New Jersey | New Jersey वाला PATH बोर्ड देखें
+Look for the PATH sign for New York. | Busque el cartel de PATH para New York. | New York वाला PATH बोर्ड देखें।
+Look for the PATH sign for New Jersey. | Busque el cartel de PATH para New Jersey. | New Jersey वाला PATH बोर्ड देखें।
+Look for the sign {s}. | Busque el cartel $1. | $1 वाला बोर्ड देखें।
+This station has separate entrances for each direction, and you cannot cross over inside. | Esta estación tiene entradas distintas para cada sentido y no se puede cruzar por dentro. | यहाँ हर दिशा का अलग प्रवेश द्वार है, और अंदर से पार नहीं जा सकते।
+The arrow goes to the right one. | La flecha lleva a la correcta. | तीर सही द्वार की ओर है।
+Tap your card or phone at the gate | Pase su tarjeta o teléfono en el torniquete | गेट पर कार्ड या फ़ोन लगाएँ
+Take the train marked {s} | Tome el tren que dice $1 | $1 लिखी ट्रेन लें
+Take the train marked {s}. | Tome el tren que dice $1. | $1 लिखी ट्रेन लें।
+Take the boat marked {s} | Tome el barco que dice $1 | $1 लिखी नाव लें
+Go to the dock | Vaya al muelle | घाट पर जाएँ
+Look for | Busque | देखें:
+on the sign | en el cartel | बोर्ड पर
+on the sign, with the word {s} | en el cartel, con la palabra $1 | बोर्ड पर, $1 शब्द के साथ
+This entrance serves only your direction. | Esta entrada es solo para su sentido. | यह द्वार सिर्फ़ आपकी दिशा के लिए है।
+This entrance leads to both directions. | Esta entrada lleva a los dos sentidos. | यह द्वार दोनों दिशाओं के लिए है।
+If the sign says only {s}, that side is for the other direction. | Si el cartel dice solo $1, ese lado es para el otro sentido. | बोर्ड पर सिर्फ़ $1 लिखा हो, तो वह तरफ़ उल्टी दिशा की है।
+Cross the street. | Cruce la calle. | सड़क पार करें।
+Follow the signs to | Siga los carteles hacia | इन बोर्ड के साथ चलें:
+Find your train on the departure board | Busque su tren en el tablero de salidas | प्रस्थान बोर्ड पर अपनी ट्रेन देखें
+The board shows the track. | El tablero muestra la vía. | बोर्ड पर ट्रैक लिखा होता है।
+Track {s}. | Vía $1. | ट्रैक $1।
+Buy your ticket before you board | Compre el boleto antes de subir | चढ़ने से पहले टिकट ख़रीदें
+The entrance is at {s}. | La entrada está en $1!. | प्रवेश द्वार $1! पर है।
+You are at the entrance. | Está en la entrada. | आप प्रवेश द्वार पर हैं।
+You are going away from the entrance. | Se está alejando de la entrada. | आप प्रवेश द्वार से दूर जा रहे हैं।
+This phone has no voice for this language yet. | Este teléfono aún no tiene voz para este idioma. | इस फ़ोन में इस भाषा की आवाज़ नहीं है।
+Add it in the phone settings, under Text-to-speech. | Agréguela en los ajustes del teléfono, en Texto a voz. | फ़ोन की सेटिंग में Text-to-speech से जोड़ें।
+You are near {s} | Está cerca de $1 | आप $1 के पास हैं
+You are near {s}. | Está cerca de $1. | आप $1 के पास हैं।
+This may be off by {s}. | Puede haber un error de $1!. | इसमें $1! तक का फ़र्क़ हो सकता है।
+The nearest station | La estación más cercana | सबसे नज़दीकी स्टेशन
+The nearest station is {s}, {n} min walk. | La estación más cercana es $1, a $2 min a pie. | सबसे नज़दीकी स्टेशन $1 है, $2 मिनट पैदल।
+The middle of the station | El centro de la estación | स्टेशन का बीच
+Other stations near you | Otras estaciones cerca de usted | आपके पास दूसरे स्टेशन
+Tell someone where I am | Decir a alguien dónde estoy | किसी को बताएँ मैं कहाँ हूँ
+I am near | Estoy cerca de | मैं इसके पास हूँ:
+I am inside a station | Estoy dentro de una estación | मैं स्टेशन के अंदर हूँ
+Inside a station? | ¿Dentro de una estación? | स्टेशन के अंदर हैं?
+Read the name on the wall and pick it here. | Lea el nombre en la pared y elíjalo aquí. | दीवार पर लिखा नाम पढ़ें और यहाँ चुनें।
+In danger? Call | ¿En peligro? Llame al | ख़तरे में हैं? कॉल करें
+Set my home, for the way back | Guardar mi casa, para volver | घर सेट करें, वापसी के लिए
+Set my home | Guardar mi casa | घर सेट करें
+Home, for the way back | Casa, para volver | घर, वापसी के लिए
+Where is home? | ¿Dónde está su casa? | घर कहाँ है?
+Which station are you in? | ¿En qué estación está? | आप किस स्टेशन में हैं?
+Type the name on the station wall. | Escriba el nombre que ve en la pared. | दीवार पर लिखा नाम टाइप करें।
+Take me home | Llévame a casa | घर ले चलें
+{s}: about {n} min | $1: unos $2 min | $1: लगभग $2 मिनट
+{s}: about {n} min. {s} from {s} at {t} | $1: unos $2 min. $3! desde $4 a las $5 | $1: लगभग $2 मिनट। $3!, $4 से $5 पर
+You are close to home. | Está cerca de casa. | आप घर के पास हैं।
+{s}: {n} ft. | $1: $2 ft. | $1: $2 फ़ुट।
+{s}: {n} mi. | $1: $2 mi. | $1: $2 मील।
+No way home found right now: {s}. | No se encontró ruta a casa ahora: $1. | अभी घर का रास्ता नहीं मिला: $1।
+Next trains here | Próximos trenes aquí | यहाँ की अगली ट्रेनें
+No trains in the next hour. | No hay trenes en la próxima hora. | अगले एक घंटे में ट्रेन नहीं।
+Your trip now | Su viaje ahora | आपकी अभी की यात्रा
+Open | Abrir | खोलें
+Leaves {s} at {t}, in {n} min. | Sale de $1 a las $2, en $3 min. | $1 से $2 पर, $3 मिनट में।
+At {t}, in {n} min. | A las $1, en $2 min. | $1 पर, $2 मिनट में।
+{n} more stops. | Faltan $1 paradas. | $1 स्टॉप बाकी।
+Next: {s}. | Siguiente: $1. | अगला: $1।
+Get off at the next stop: {s} | Baje en la próxima parada: $1 | अगले स्टॉप पर उतरें: $1
+Get off at the next stop: {s}. | Baje en la próxima parada: $1. | अगले स्टॉप पर उतरें: $1।
+Get off at {s} at {t}. | Baje en $1 a las $2. | $2 पर $1 उतरें।
+Get ready. | Prepárese. | तैयार रहें।
+Change here. | Haga transbordo aquí. | यहाँ ट्रेन बदलें।
+Take the {s} from {s} at {t}. | Tome el $1! de $2 a las $3. | $2 से $3 पर $1! लें।
+It is marked {s}. | Dice $1. | उस पर $1 लिखा है।
+You are at {s} | Está en $1 | आप $1 पर हैं
+Now walk to {s}. | Ahora camine a $1. | अब $1 तक पैदल जाएँ।
+You have arrived at {s}. | Llegó a $1. | आप $1 पहुँच गए।
+Leave the station by {s}. | Salga de la estación por $1!. | $1! से बाहर निकलें।
+Follow the exit signs. | Siga los carteles de salida. | निकास के बोर्ड देखें।
+Still to come | Lo que falta | अभी बाकी
+{s} {t} → {s} {t} | $1 $2 → $3 $4 | $1 $2 → $3 $4
+Arrives {t}, {s}. | Llega $1, $2. | $1 पर पहुँच, $2।
+Arrives {t}. | Llega $1. | $1 पर पहुँच।
+Show me the entrance | Muéstreme la entrada | प्रवेश द्वार दिखाएँ
+Plans changed? | ¿Cambio de planes? | योजना बदली?
+I missed the train | Perdí el tren | ट्रेन छूट गई
+I missed my stop | Me pasé de mi parada | मेरा स्टॉप छूट गया
+Problem on this line | Problema en esta línea | इस लाइन में दिक़्क़त
+End this trip | Terminar este viaje | यात्रा ख़त्म करें
+Use the new way | Usar la ruta nueva | नया रास्ता लें
+Keep my trip | Seguir con mi viaje | मेरी यात्रा रखें
+New way: | Ruta nueva: | नया रास्ता:
+There is no other way right now. | No hay otra ruta ahora. | अभी दूसरा रास्ता नहीं है।
+Which stop are you at, or coming to? | ¿En qué parada está, o a cuál llega? | आप किस स्टॉप पर हैं, या कौन सा आ रहा है?
+{s} is the last stop of this train. | $1 es la última parada de este tren. | $1 इस ट्रेन का आख़िरी स्टॉप है।
+From {s} | Desde $1 | $1 से
+From {s}. | Desde $1. | $1 से।
+From {s}, without the {s} | Desde $1, sin el $2! | $1 से, $2! के बिना
+From {s}, without the {s}. | Desde $1, sin el $2!. | $1 से, $2! के बिना।
+Get off at {s}, without the {s} | Baje en $1, sin el $2! | $1 पर उतरें, $2! के बिना
+Get off at {s}, without the {s}. | Baje en $1, sin el $2!. | $1 पर उतरें, $2! के बिना।
+There is no other way from {s} without the {s}. | No hay otra ruta desde $1 sin el $2!. | $1 से $2! के बिना कोई रास्ता नहीं।
+Staying on is best. | Es mejor seguir en él. | इसी में रहना बेहतर है।
+{t} from {s}. | $1 desde $2. | $1, $2 से।
+{t} from {s}. Arrives {t}. | $1 desde $2. Llega $3. | $1, $2 से। $3 पर पहुँच।
+{t} from {s}, then | $1 desde $2, luego | $1, $2 से, फिर
+You will miss your change | Perderá su transbordo | आपका बदलाव छूट जाएगा
+You will miss your change. | Perderá su transbordo. | आपका बदलाव छूट जाएगा।
+Your train reaches {s} at {t}, and the {s} leaves at {t}. | Su tren llega a $1 a las $2, y el $3! sale a las $4. | आपकी ट्रेन $2 पर $1 पहुँचेगी, और $3! $4 पर निकलेगी।
+Are you still at {s}? | ¿Sigue en $1? | क्या आप अभी $1 पर हैं?
+Are you still at {s}?. | ¿Sigue en $1? | क्या आप अभी $1 पर हैं?
+It looks like you missed the train. | Parece que perdió el tren. | लगता है ट्रेन छूट गई।
+You went past {s} | Se pasó de $1 | आप $1 से आगे निकल गए
+You went past {s}. | Se pasó de $1. | आप $1 से आगे निकल गए।
+You are near {s}. Get off there. | Está cerca de $1. Baje allí. | आप $1 के पास हैं। वहाँ उतरें।
+There is a faster way now | Ahora hay una ruta más rápida | अब तेज़ रास्ता है
+There is a faster way now. | Ahora hay una ruta más rápida. | अब तेज़ रास्ता है।
+Your train is late or slow. | Su tren va tarde o lento. | आपकी ट्रेन देर से या धीमी है।
+This one gets there {n} min sooner. | Este llega $1 min antes. | यह $1 मिनट पहले पहुँचेगी।
 ` };
 Lang.build = () => {
   const col = { es: 1, hi: 2 }[Lang.now], esc = s => s.replace(/[.*+?^()|[\]\\$]/g, '\\$&'), kind = { '{n}': '(\\d[\\d.,]*)', '{t}': '(\\d{1,2}:\\d\\d(?: [ap]m)?)', '{$}': '(\\$\\d[\\d.]*)', '{s}': '((?:(?!(?<!\\b(?:St|Mt))[.?] [A-Z$]).)+?)' };

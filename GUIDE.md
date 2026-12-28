@@ -12,14 +12,14 @@ This guide has two parts: how to use the app, and how it was built.
 
 **Android**
 
-1. Copy `install/N-Indicator-version-9.1.apk` to the phone, or download it there.
+1. Copy `install/N-Indicator-version-10.1.apk` to the phone, or download it there.
 2. Tap the file. If the phone asks, allow installing from that app.
 3. On a Samsung phone, Auto Blocker may stop it. Turn it off in Settings, Security and privacy, Auto Blocker, install the app, then turn it on again.
 4. Open N-Indicator.
 
-**iPhone** (once the website is online)
+**iPhone**
 
-1. Open the web address in Safari.
+1. Open https://crunckcode.github.io/n-indicator/ in Safari.
 2. Tap the menu at the left end of the address bar, then Share. On iOS 26 the menu is three dots on the right. If you see a Share button instead, tap that.
 3. Tap View More or scroll down, then tap Add to Home Screen.
 4. Leave Open as Web App on and tap Add.
@@ -43,6 +43,20 @@ This guide has two parts: how to use the app, and how it was built.
 - **Pick a time** plans for another day or hour.
 
 **Example.** From Harrison to an address on Wall Street, the app says to start at Harrison, which station to get off at, and how to walk the rest.
+
+## Find the exact entrance
+
+![Guide, trip and lost screens](design/version-10-light.png)
+
+- **Guide me to the train** (under the next train) shows an arrow that turns with your phone, the distance, the entrance to use, and a small street map. At stations where a staircase serves only one direction, it picks the correct one if that is known. **Street photo** opens Google's picture of the spot.
+- The colored box says if you will make the train: **walk**, **hurry**, or **take the next one**.
+- **I'm lost** (top of the screen) says where you are, points to the nearest station and shows the way home. Set your home once.
+- **I am on the train** or **Start this trip** follows your trip. If you miss the train, pass your stop or a line has a problem, it offers a new way. You can also tell it yourself with the buttons under **Plans changed?**
+- **Turn on voice** reads the directions aloud in English, Spanish or Hindi. The phone needs a voice for that language.
+
+- **Report a problem** (on a station page and under the arrow) tells other riders that it is crowded, an entrance is closed or an elevator is not working. Others see it when two people say the same. It shows only once the small server is turned on; `CLAUDE.md` part 14 explains how.
+
+Keep the app open for the arrow, the voice and the trip. The arrow is least accurate between tall buildings and does not work underground, so trust the street names and signs first.
 
 ## The other screens
 
@@ -77,7 +91,7 @@ This guide has two parts: how to use the app, and how it was built.
 
 ## Privacy
 
-Your location and the addresses you type stay on the phone. The one exception is when you open a Google Maps link, which sends the trip to Google Maps.
+Your location and the addresses you type stay on the phone. The exceptions are the Google Maps and Street photo links, which send the place to Google, messages you choose to share, and rider reports. A report sends the station and your choice, not your name or location, and is deleted within a day.
 
 ---
 
@@ -91,7 +105,7 @@ Deepak decided what the app should do, tried each version and asked for changes.
 
 ## Step by step
 
-All of this happened on 26 December 2026. Each version was finished and tested before the next one began.
+Versions 1 to 9.2 were made on 26 December 2026, and version 10 on 28 December. Each version was finished and tested before the next one began.
 
 | Version | What Deepak asked for | What was added |
 | --- | --- | --- |
@@ -107,6 +121,8 @@ All of this happened on 26 December 2026. Each version was finished and tested b
 | 9 | A professional look | The new design: the next train first, calm colors, one row of actions |
 | 9.1 | It must suit a Galaxy S25 Ultra | Dark mode follows the phone, and Back closes panels |
 | 9.2 | An iPhone version | The website that installs on the Home Screen |
+| 10 | "Near the station we still cannot find the exact point" | Entrance finder, I'm lost, will I make it, new route when plans change, voice |
+| 10.1 | Rider reports | Reports through a small server, which can also give iPhones live PATH times |
 
 ## Where the information comes from
 
@@ -120,6 +136,7 @@ Everything comes from official or open sources.
 | Ferries | NYC Ferry |
 | Bikes | Citi Bike |
 | Subway entrances | New York State open data |
+| Other entrances, one-direction stairs, small street maps | © OpenStreetMap contributors (Open Database License), partly through Overture Maps |
 | Street addresses | Overture Maps Foundation |
 | Coastline on the suburbs map | Natural Earth |
 

@@ -12,11 +12,11 @@ One set of pages runs in three places:
 
 | Where | How | Version |
 | --- | --- | --- |
-| Website | GitHub Pages serves `docs/` | 9.2 |
-| iPhone | The same website, added to the Home Screen from Safari | 9.2 |
-| Android | The pages packed inside an app (`install/N-Indicator-version-9.1.apk`) | 9.1 |
+| Website | GitHub Pages serves `docs/`: https://crunckcode.github.io/n-indicator/ | 10.1 |
+| iPhone | The same website, added to the Home Screen from Safari | 10.1 |
+| Android | The pages packed inside an app (`install/N-Indicator-version-10.1.apk`) | 10.1 |
 
-It is plain HTML, CSS and JavaScript. There is no framework, no bundler and no server. Keep it that way unless Deepak asks for a change.
+It is plain HTML, CSS and JavaScript. There is no framework and no bundler. The only server is the small optional one in `server/` (part 14); without it the app works as before. Keep it that way unless Deepak asks for a change.
 
 ## 2. What Deepak decided, and why
 
@@ -38,7 +38,7 @@ Do not undo these without asking.
 
 1. Never commit the Android signing key (`n-indicator.keystore`, `password.txt`) or any API key. `.gitignore` covers them. Never print their contents.
 2. Commit with the GitHub no-reply email. Never put a personal email in the repository.
-3. After changing any file in `docs/`, raise the number in `NAME` in `docs/sw.js`, for example `n-indicator-12` to `n-indicator-13`. Otherwise phones keep the old copy. Raise the version in `docs/index.html` too.
+3. After changing any file in `docs/`, raise the number in `NAME` in `docs/sw.js`, for example `n-indicator-14` to `n-indicator-15`. Otherwise phones keep the old copy. Raise the version in `docs/index.html` too.
 4. Every text people see needs a row in `docs/i18n.js`: English | Spanish | Hindi.
 5. Ask Deepak before anything that is hard to undo: deleting a repository, rewriting history, making something public, or spending money.
 6. Deepak's messages are short. If one can be read two ways, take the likely meaning, say which one you took, and go on.
@@ -51,6 +51,7 @@ android/    the Android app around the same pages
   src/        Main.java (pages, live feeds), Bell.java (alerts), Next.java (widget)
   build.sh    makes the install file from docs/
   test/       tests that run without a phone (run.sh)
+server/     the small Cloudflare server for rider reports and PATH times
 install/    the finished Android install file
 tools/      scripts that make the data, map and logo, and the tests
 raw/        downloaded timetable files. Not in the repository. Made by tools/getdata.js
@@ -66,6 +67,7 @@ logo/       the logo in several forms
 | `app.js` | Everything on screen: search, trips, steps, boards, map, fares, alerts, settings |
 | `router.js` | `Timetable`: finds trips between stations, fares, walking changes, step-free routes |
 | `live.js` | `Live`: reads the live feeds and lays them over the timetable |
+| `guide.js` | `Guide`: distance, direction, arrow, corner names, "will I make it" and spoken text. No screen code |
 | `addr.js` | `Addresses`: finds a street address and the stations near it, with no internet |
 | `bus.js` | `Buses`: bus boards and direct bus trips |
 | `i18n.js` | `Lang`: turns the English text into Spanish or Hindi as it reaches the screen |
@@ -80,7 +82,8 @@ logo/       the logo in several forms
 | `bus.json` | 408 bus lines and about 18,000 stops | `busgen.py` |
 | `addresses.json` | 10,722 streets with house numbers | `addrgen.py` |
 | `acc.json` | Step-free stations and 430 subway elevators | `accgen.py` |
-| `exits.json` | Subway street entrances | `exitgen.js` |
+| `exits.json`, `signs.json` | Station entrances with the direction each serves, and what the signs call each direction | `exitgen.js` |
+| `streets.json` | Named streets within 480 m of every station | `streetgen.py` |
 | `bikes.json` | Citi Bike stations | `bikegen.py` |
 | `map.svg`, `tracks.json` | The city map, and the drawn track between neighboring stations | `mapgen.py` |
 | `region.svg` | The suburbs map | `regionmap.py`, then `ferrygen.py` adds the docks |
@@ -95,7 +98,8 @@ In `timetable.json` the station systems are `sub` subway, `path` PATH, `lirr`, `
 2. A search calls the router, which works in rounds: stations reachable with one train, then with one change, and so on.
 3. When live times are allowed, `live.js` reads the feeds every few seconds and makes a copy of the timetable with the live times in it. The screens then search that copy. Without live times they use the printed one.
 4. In the Android app the page asks for `/live/<name>`, and `Main.java` fetches the real feed. A normal website reads the feeds directly.
-5. The page finds out it is inside the Android app from `NIndicatorApp` in the browser name. The phone features are in `window.Phone`: `alarm`, `cancel`, `canNotify`, `askNotify`, `settings`, `share`, `look`, `samsung`.
+5. The page finds out it is inside the Android app from `NIndicatorApp` in the browser name. The phone features are in `window.Phone`: `alarm`, `cancel`, `canNotify`, `askNotify`, `settings`, `share`, `look`, `samsung`, `say`, `hush`, `awake`, `compass`.
+6. **Finding the way** (version 10) is one section of `app.js`, just before `const views`. `doors()` picks the entrance for a train and direction, `guideTo` and `guideNow` draw the arrow, `lost` is "I'm lost", `startRide` and `rideNow` follow a trip, and `newWay` finds another route (`Timetable.shun` holds lines to avoid). Android gets the compass from `Main.java`; an iPhone asks permission at the first tap. Location never leaves the phone.
 
 ## 5. Set up the Windows computer
 
@@ -123,6 +127,9 @@ Run everything from `tools/`. Start `node serve.js` in one terminal and the test
 | `node ui9.js` | Location, alerts, sharing, fastest and shortest | yes |
 | `node ui11.js` | Buses, ferries, bikes | yes |
 | `node ui13.js` | Step-free routes and elevators | yes |
+| `node ui15.js 390 hi` | Entrance finder, I'm lost, will I make it, voice (widths 320 to 440; en, es, hi) | yes |
+| `node ui17.js es 360` | Rider reports, with the real server code. Needs `npm install --no-save miniflare@4` | yes |
+| `node ui16.js es` | New route when plans change | yes |
 | `node back.js` | Panels, Back button, dark mode | yes |
 | `node uil.js` | Live times | yes |
 | `node off.js` | Works with no internet | yes |
@@ -132,6 +139,7 @@ Run everything from `tools/`. Start `node serve.js` in one terminal and the test
 | `node ui10.js 2 0` | Every second suburban station and dock | yes |
 | `node check.js` | Labels on the map overlapping. Must be 0 | no |
 | `node t_trips.js 0`, `node t_step.js`, `node t_short.js 100` | Trips make sense | no |
+| `node t_doors.js` | The entrance picked for every platform and direction | no |
 | `node bus_smoke.js` | Bus trips make sense | no |
 
 These compare the app with the official files, so run `node getdata.js` first:
@@ -151,7 +159,7 @@ Pick the tests that fit the change. A text change needs `ovf.js` and `ui12.js`. 
 3. Commit and push to `main`. GitHub Pages (branch `main`, folder `/docs`) updates by itself in a few minutes.
 4. Open the address and check it. A phone that already has the app downloads the new copy in the background, so it shows the next time the app is opened.
 
-The first time, the expected address is https://crunckcode.github.io/n-indicator/. GitHub Pages on a free account needs a public repository.
+The address is https://crunckcode.github.io/n-indicator/. GitHub Pages on a free account needs a public repository.
 
 ## 9. Build the Android install file
 
@@ -165,7 +173,7 @@ cd /mnt/d/N-Indicator/android
 ANDROID_JAR=~/android/android-all-14-robolectric-10818077.jar bash build.sh <folder with the signing key>
 ```
 
-- Raise `versionCode` (now 11) and `versionName` in `AndroidManifest.xml` first. Android refuses an update with a lower number.
+- Raise `versionCode` (now 13) and `versionName` in `AndroidManifest.xml` first. Android refuses an update with a lower number.
 - **The signing key is not here.** Deepak has it in the project files on claude.ai (`n-indicator/signing`). Keep it outside this repository. Without the same key, a new version cannot install over the old one.
 - Put the result in `install/` with its version in the name, and keep the last tested one.
 - Test the Android code with `JAVA_HOME=<java 8> bash test/run.sh`. It needs Maven and Java 8 (`openjdk-8-jdk`).
@@ -216,7 +224,20 @@ What to check by hand after a refresh:
 - **New or renamed stations.** Compare the counts the scripts print, look at both maps, and run the comparison tests in part 7.
 - `raw/path-old` is an older PATH file from August 2026, kept in `tools/data/`. The newer one has no track shapes.
 
-Other data: `node exitgen.js ../raw/exits/exits.json`, and `python3 -I bikegen.py ../raw/bike/info.json ../docs/bikes.json`. Addresses come from Overture Maps (`tools/addresses/`, needs the Python package `pyarrow`) and rarely change.
+Bikes: `python3 -I bikegen.py ../raw/bike/info.json ../docs/bikes.json`.
+
+Entrances and streets rarely change. To refresh them, in this order (Linux, needs `pyarrow` and `osmium`):
+
+```
+python3 streetgen.py <Overture release, such as 2026-12-16.0>
+python3 osmentrances.py <planet file, see the script> ../raw/osm-entrances.json
+node exitgen.js ../raw/exits/exits.json ../raw/exits/stations.json ../raw/osm-entrances.json
+```
+
+- `exitgen.js` keeps a few entrances set by hand (`HAND`). Harrison PATH is one: each side of the tracks has its own entrances and you cannot cross inside. The west entrance on the New York side was placed from the building outline, so it is approximate.
+- `exits.json` and `streets.json` contain OpenStreetMap data. Keep the "© OpenStreetMap contributors" credit in the About section and the license note in `README.md`.
+
+ Addresses come from Overture Maps (`tools/addresses/`, needs the Python package `pyarrow`) and rarely change.
 
 ## 11. Where the live times come from
 
@@ -224,7 +245,7 @@ Other data: `node exitgen.js ../raw/exits/exits.json`, and `python3 -I bikegen.p
 | --- | --- | --- |
 | Subway, LIRR, Metro-North, elevators, notices | api-endpoint.mta.info, no key | yes |
 | Citi Bike | gbfs.lyft.com | yes |
-| PATH | panynj.gov `ridepath.json` | **no**, only the Android app |
+| PATH | panynj.gov `ridepath.json` | **no**, only the Android app, or through `server/` when it is on |
 | NYC Ferry | nycferry.connexionz.net | **no**, only the Android app |
 
 ## 12. Known limits
@@ -235,6 +256,8 @@ Other data: `node exitgen.js ../raw/exits/exits.json`, and `python3 -I bikegen.p
 - NJ Transit has no live times and no fares in the app. Buses have no live times.
 - Bus trips are one bus from door to door. A bus and a train are not planned together.
 - The Atlantic City Line, the River Line and ferry shuttle buses are left out.
+- **Entrances:** 487 subway stairs are known to serve one direction and 515 to serve both. For the other 1,132 the app cannot tell, so it says to check the sign. Most light rail stops and all ferry docks have no entrance data, and the arrow points to the middle of the stop.
+- **Arrow, voice and trip** work only while the app is open. They were tested with made-up locations, not yet on a street with a real phone.
 - The best train car to stand in is not shown, because nobody publishes it.
 - PATH and NJ Transit elevator outages are not shown.
 - Live ferry times were built after the last boat of the day, so they were never seen working with a running boat.
@@ -246,8 +269,35 @@ Other data: `node exitgen.js ../raw/exits/exits.json`, and `python3 -I bikegen.p
 **Done:** everything in part 1. Deepak runs the Android app on a Galaxy S25 Ultra and says it works well. The iPhone version passed its tests in Safari's engine.
 
 **Left:**
-1. Publish the website (part 8) and try it on a real iPhone.
+1. Try version 10 on the street with a real Android phone and a real iPhone.
 2. Refresh the MTA bus times in the first days of January 2027.
 3. Optional: live NJ Transit times. Only Deepak can register for the free developer account.
 4. Optional: live buses. Only Deepak can request the free MTA key.
-5. Optional: live PATH times on iPhone. This needs a small relay server that fetches the PATH feed and lets the website read it, on an account of Deepak's.
+5. Turn on the server for rider reports and live PATH times on iPhone (part 14). It is built and tested, but not online until Deepak does this.
+
+## 14. The server: rider reports and PATH times
+
+`server/worker.js` runs on Cloudflare Workers, on Deepak's own free account. Deepak chose this on 28 December 2026. The app finds it through `docs/server.json`. While `url` there is empty, no report button shows and nothing is asked.
+
+**What it does**
+
+- Riders tap one of three fixed choices: crowded, this entrance is closed, an elevator is not working. There is no text to type, so there is nothing to moderate.
+- Others see a report only when **two different networks** say the same (`PEOPLE`). "Not crowded now" and similar answers take it away again.
+- Crowding counts for 30 minutes, the other two for 12 hours. Then they are deleted.
+- One network can send 12 reports an hour. The network address is never stored: it is mixed with a random secret that changes every day.
+- `/path` and `/news` pass on PATH's public feeds, so the website and iPhone get live PATH times. PATH is asked at most once in 15 seconds for each running copy of the server.
+
+**Turn it on** (Deepak must say yes first, because it puts something online)
+
+1. Deepak needs a free account at https://dash.cloudflare.com/sign-up, with the email confirmed.
+2. In `server/`, run `npx wrangler@4 login`. The browser opens and Deepak approves it.
+3. Run `npx wrangler@4 deploy`. The first time it may ask for a `workers.dev` name for the account. Deepak picks it, and it is public. If it cannot ask here, Deepak can set it in the Cloudflare dashboard under Workers & Pages.
+4. It prints an address like `https://n-indicator.<name>.workers.dev`. Open `/reports` on it: the answer must be `{"list":[]}`. Open `/path`: it must start with `{"results":`. If only `/path` fails, PATH refuses Cloudflare. The reports still work, and the website keeps timetable times for PATH.
+5. Put the address in `docs/server.json`, with no slash at the end: `{ "url": "https://n-indicator.<name>.workers.dev" }`. Commit and push.
+6. The website and the Android app (10.1 or newer) both read that file from the website, so no new install file is needed.
+
+**Turn it off:** make `url` empty and push. To remove it fully, run `npx wrangler@4 delete` in `server/`, after asking Deepak.
+
+**Test it:** in `server/`, `npm install --no-save miniflare@4`, then `node test.mjs`. To try it by hand you need two phones on two networks, for example one on Wi-Fi and one on mobile data.
+
+**Free plan:** 100,000 requests a day (checked December 2026). Over that, reports stop until midnight UTC and the rest of the app goes on working.

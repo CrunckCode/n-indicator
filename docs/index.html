@@ -21,6 +21,7 @@
 <body>
 <header>
   <h1><svg viewBox="96 80 326 348" aria-hidden="true"><clipPath id="lg"><path d="M0 0H302V512H0Z"/></clipPath><path d="M134 390V158L344 390" fill="none" stroke="#fff" stroke-width="62" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#lg)"/><path d="M344 390V226" fill="none" stroke="#FF5A3C" stroke-width="62" stroke-linecap="round"/><path d="M344 88a70 70 0 1 0 0 140a70 70 0 1 0 0-140Zm0 43a27 27 0 1 1 0 54a27 27 0 1 1 0-54Z" fill="#FF5A3C" stroke="none" fill-rule="evenodd"/></svg>N-Indicator</h1>
+  <button id="lost"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.300"/></svg>I'm lost</button>
   <nav id="nav" aria-label="Sections">
     <a href="#trains"><svg viewBox="0 0 24 24"><path d="M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM4 11h16M8 18l-2 3M16 18l2 3M8 14.6h.1M16 14.6h.1"/></svg>Trains</a>
     <a href="#stations"><svg viewBox="0 0 24 24"><path d="M3 5h18v11H3ZM7 9h6M7 12h10M12 16v5"/></svg>Stations</a>
@@ -43,6 +44,7 @@
         <button id="save" aria-pressed="false" aria-label="Save this trip"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.2L12 17.1l-5.6 3.1L7.6 14 3 9.600l6.3-.8Z"/></svg></button>
       </div>
     </div>
+    <div id="onway"></div>
     <div id="hs"></div>
     <div id="trips" class="chips"></div>
     <div id="bells"></div>
@@ -66,7 +68,9 @@
     <div class="taxi">
       <label>Language<select id="lang"><option value="en">English</option><option value="es">Español</option><option value="hi">हिन्दी</option></select></label>
       <label>Look<select id="theme"><option value="">Same as phone</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      <label>Voice directions<select id="voice"><option value="">Off</option><option value="1">On</option></select></label>
     </div>
+    <div class="rows sets"><div><b>Home, for the way back</b><button class="lnk" id="homeb">Set my home</button></div></div>
     <p class="fine" id="lnote" hidden>Station names and MTA or PATH notices stay in English.</p>
     <h2 id="h-pl">Famous places</h2><p>Tap a place for trains from your starting station.</p>
     <div id="places" class="rows"></div>
@@ -82,7 +86,7 @@
     <h2 id="h-help">Service changes and help</h2><div id="help" class="rows"></div>
     <div id="install"></div>
     <h2 id="h-about">About</h2>
-    <div class="credit"><span><svg viewBox="96 80 326 348" aria-hidden="true"><clipPath id="lg2"><path d="M0 0H302V512H0Z"/></clipPath><path d="M134 390V158L344 390" fill="none" stroke="#fff" stroke-width="62" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#lg2)"/><path d="M344 390V226" fill="none" stroke="#FF5A3C" stroke-width="62" stroke-linecap="round"/><path d="M344 88a70 70 0 1 0 0 140a70 70 0 1 0 0-140Zm0 43a27 27 0 1 1 0 54a27 27 0 1 1 0-54Z" fill="#FF5A3C" stroke="none" fill-rule="evenodd"/></svg></span><p><b>N-Indicator</b><br>Developed by <b>Deepak Chaudhary</b><br><small>Version 9.2</small></p></div>
+    <div class="credit"><span><svg viewBox="96 80 326 348" aria-hidden="true"><clipPath id="lg2"><path d="M0 0H302V512H0Z"/></clipPath><path d="M134 390V158L344 390" fill="none" stroke="#fff" stroke-width="62" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#lg2)"/><path d="M344 390V226" fill="none" stroke="#FF5A3C" stroke-width="62" stroke-linecap="round"/><path d="M344 88a70 70 0 1 0 0 140a70 70 0 1 0 0-140Zm0 43a27 27 0 1 1 0 54a27 27 0 1 1 0-54Z" fill="#FF5A3C" stroke="none" fill-rule="evenodd"/></svg></span><p><b>N-Indicator</b><br>Developed by <b>Deepak Chaudhary</b><br><small>Version 10.1</small></p></div>
     <p class="fine" id="about"></p>
   </section>
 </main>
@@ -92,6 +96,7 @@
 <script src="live.js"></script>
 <script src="addr.js"></script>
 <script src="bus.js"></script>
+<script src="guide.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

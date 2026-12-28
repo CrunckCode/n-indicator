@@ -2,6 +2,10 @@
 
 New York train times on your phone: subway, PATH, NJ Transit, LIRR, Metro-North, buses, NYC Ferry and Citi Bike. Pick two stations or type an address to get the next trains, the changes, the fare and the route on a map. It works without internet once it is saved on the phone.
 
+Near a station, it points to the right entrance for your train with an arrow, says if you will make it, and finds a new way when plans change. It can speak the directions in English, Spanish and Hindi.
+
+Open it: https://crunckcode.github.io/n-indicator/
+
 Developed by Deepak Chaudhary.
 
 ## Put it on an iPhone
@@ -13,7 +17,7 @@ Developed by Deepak Chaudhary.
 
 ## Where the times come from
 
-Timetables and live times are published by the MTA, the Port Authority (PATH), NJ Transit, NYC Ferry and Citi Bike. Addresses come from the Overture Maps Foundation. N-Indicator is not connected with any of them, or with m-Indicator.
+Timetables and live times are published by the MTA, the Port Authority (PATH), NJ Transit, NYC Ferry and Citi Bike. Addresses come from the Overture Maps Foundation. Station entrances and streets: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). `docs/exits.json` and `docs/streets.json` contain OpenStreetMap data and are available under the [Open Database License](https://opendatacommons.org/licenses/odbl/). Subway entrances also use New York State open data. N-Indicator is not connected with any of them, or with m-Indicator.
 
 ## What is in this repository
 
@@ -21,13 +25,14 @@ Timetables and live times are published by the MTA, the Port Authority (PATH), N
 | --- | --- |
 | `docs/` | The website, which is also the iPhone app. GitHub Pages serves this folder. |
 | `android/` | The Android app around the same pages: source, build script and tests. |
+| `server/` | A small optional server for rider reports and PATH times, for Cloudflare Workers. |
 | `install/` | The Android install file. |
 | `tools/` | Scripts that make the timetable, map and logo files, and the tests. |
 | `design/`, `logo/` | Pictures of the app, the rail map and the logo. |
 
 ## Tech stack
 
-Plain web code, with no framework, no bundler and no server of our own.
+Plain web code, with no framework and no bundler. A small optional server handles rider reports.
 
 | Part | Technology |
 | --- | --- |
@@ -40,7 +45,7 @@ Plain web code, with no framework, no bundler and no server of our own.
 | Android build | Shell script with [Android build tools](https://developer.android.com/tools) (aapt, dalvik-exchange, zipalign, apksigner) |
 | Data scripts | [Python](https://www.python.org/) with [PyArrow](https://arrow.apache.org/docs/python/) (addresses) and [Pillow](https://python-pillow.org/) (logo); [Node.js](https://nodejs.org/) |
 | Tests | [Playwright](https://playwright.dev/) for the screens; [JUnit](https://junit.org/junit4/) and [Robolectric](https://robolectric.org/) for Android |
-| Hosting | [GitHub Pages](https://pages.github.com/) |
+| Hosting | [GitHub Pages](https://pages.github.com/); [Cloudflare Workers](https://workers.cloudflare.com/) for the optional server |
 | Font | [Inter Tight](https://fonts.google.com/specimen/Inter+Tight) |
 | Data format | [GTFS](https://gtfs.org/) timetables, shrunk to JSON |
 

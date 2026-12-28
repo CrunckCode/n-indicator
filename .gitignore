@@ -25,3 +25,9 @@ tools/railraw.json
 tools/busraw.json
 tools/busids.json
 tools/__pycache__/
+tools/G/
+tools/J/
+server/node_modules/
+server/.wrangler/
+server/package*.json
+.dev.vars

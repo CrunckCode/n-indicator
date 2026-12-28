@@ -6,11 +6,18 @@ import android.app.NotificationManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
 import android.view.View;
+import android.view.WindowManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -23,6 +30,7 @@ import android.webkit.WebViewClient;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Locale;
 
 /** Shows the N-Indicator pages packed inside the app, so it works with no signal. */
 public class Main extends Activity {
@@ -32,6 +40,9 @@ public class Main extends Activity {
   private WebView web;
   private GeolocationPermissions.Callback asked;
   private String askedBy;
+  private TextToSpeech voice;
+  private boolean ready, wanted;
+  private String[] waiting;
 
   @Override protected void onCreate(Bundle state) {
     super.onCreate(state);
@@ -104,6 +115,65 @@ public class Main extends Activity {
 
   private void tell(boolean ok) { web.evaluateJavascript("window.fromPhone && fromPhone('notify', " + ok + ")", null); }
 
+  /** Listens to the phone's compass while the arrow is on the screen, and stops when it is not, to save the battery. */
+  private void sense(boolean on) {
+    SensorManager m = (SensorManager) getSystemService(SENSOR_SERVICE);
+    m.unregisterListener(turned);
+    if (!on) return;
+    Sensor s = m.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+    if (s == null) s = m.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR);
+    if (s != null) m.registerListener(turned, s, SensorManager.SENSOR_DELAY_UI);
+  }
+
+  private final SensorEventListener turned = new SensorEventListener() {
+    private long last;
+    @Override public void onSensorChanged(SensorEvent e) {
+      long now = SystemClock.elapsedRealtime();
+      if (now - last < 100) return;
+      last = now;
+      float[] r = new float[9];
+      SensorManager.getRotationMatrixFromVector(r, e.values);
+      web.evaluateJavascript("window.phoneFaces && phoneFaces(" + facing(r) + ")", null);
+    }
+    @Override public void onAccuracyChanged(Sensor s, int a) { }
+  };
+
+  /** Degrees from magnetic north: where the top edge points when the phone lies flat, or where its back faces when it is held up. */
+  static long facing(float[] r) {
+    boolean up = Math.abs(r[8]) < .5f;
+    double east = up ? -r[2] : r[1], north = up ? -r[5] : r[4];
+    return (Math.round(Math.toDegrees(Math.atan2(east, north))) + 360) % 360;
+  }
+
+  @Override protected void onPause() { super.onPause(); if (wanted) sense(false); }
+
+  @Override protected void onResume() { super.onResume(); if (wanted) sense(true); }
+
+  /** Says one line in the phone's own voice. The voice takes a moment to start, so the first line waits for it. */
+  private void speak(String text, String lang) {
+    waiting = new String[] { text, lang };
+    if (voice == null) {
+      voice = new TextToSpeech(getApplicationContext(), new TextToSpeech.OnInitListener() {
+        @Override public void onInit(final int status) {
+          runOnUiThread(new Runnable() { @Override public void run() { ready = status == TextToSpeech.SUCCESS; if (ready) sayNow(); else noVoice(); } });
+        }
+      });
+    } else if (ready) sayNow();
+  }
+
+  private void sayNow() {
+    if (waiting == null || voice == null) return;
+    String[] w = waiting;
+    waiting = null;
+    int known = voice.setLanguage(Locale.forLanguageTag(w[1]));
+    if (known == TextToSpeech.LANG_MISSING_DATA || known == TextToSpeech.LANG_NOT_SUPPORTED) { noVoice(); return; }
+    voice.speak(w[0], TextToSpeech.QUEUE_FLUSH, null, "guide");
+  }
+
+  private void noVoice() { web.evaluateJavascript("window.fromPhone && fromPhone('voice', false)", null); }
+
+  @Override protected void onDestroy() { if (voice != null) { voice.shutdown(); voice = null; } super.onDestroy(); }
+
   /** What the app's own pages may ask of the phone. Other sites open in the browser, so they never reach this. */
   final class Phone {
     @JavascriptInterface public void alarm(int id, String at, String title, String text) { Bell.set(Main.this, id, Long.parseLong(at), title, text); }
@@ -120,6 +190,21 @@ public class Main extends Activity {
     }
     @JavascriptInterface public void settings() {
       startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null)));
+    }
+    @JavascriptInterface public void compass(final boolean on) {
+      runOnUiThread(new Runnable() { @Override public void run() { wanted = on; sense(on); } });
+    }
+    @JavascriptInterface public void say(final String text, final String lang) {
+      runOnUiThread(new Runnable() { @Override public void run() { speak(text, lang); } });
+    }
+    @JavascriptInterface public void hush() {
+      runOnUiThread(new Runnable() { @Override public void run() { waiting = null; if (voice != null) voice.stop(); } });
+    }
+    /** Keeps the screen on while the rider follows the arrow. */
+    @JavascriptInterface public void awake(final boolean on) {
+      runOnUiThread(new Runnable() { @Override public void run() {
+        if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+      } });
     }
     @JavascriptInterface public void share(String text) {
       startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Share this trip"));
