@@ -2,7 +2,13 @@
 
 New York train times on your phone: subway, PATH, NJ Transit, LIRR, Metro-North, buses, NYC Ferry and Citi Bike. Pick two stations or type an address to get the next trains, the changes, the fare and the route on a map. It works without internet once it is saved on the phone.
 
-Near a station, it points to the right entrance for your train with an arrow, says if you will make it, and finds a new way when plans change. It can speak the directions in English, Spanish and Hindi.
+It can check your usual trip and warn you before you leave, show planned weekend work, and join a bus and a train in one trip. Every feature is described here: https://crunckcode.github.io/n-indicator/features.html
+
+Near a station, it points to the right entrance for your train with an arrow, says if you will make it, and finds a new way when plans change. It can speak the directions in English, Spanish, Hindi and Chinese.
+
+For visitors it explains how to pay, uptown and downtown, and local and express trains, and it reads each trip aloud. It works underground with no signal, finds a calmer way at night, finds a fair place for two people to meet, and shows how late each line usually is.
+
+It also says when to leave for a flight from JFK, Newark or LaGuardia, finds station toilets, works out the cheapest way to pay for a week, and makes a link so family can follow one trip. The trip is locked on the phone, so the server cannot read it, and no position is sent.
 
 Open it: https://crunckcode.github.io/n-indicator/
 
@@ -25,7 +31,7 @@ Timetables and live times are published by the MTA, the Port Authority (PATH), N
 | --- | --- |
 | `docs/` | The website, which is also the iPhone app. GitHub Pages serves this folder. |
 | `android/` | The Android app around the same pages: source, build script and tests. |
-| `server/` | A small optional server for rider reports, PATH times and accounts, for Cloudflare Workers. |
+| `server/` | A small optional server for rider reports, PATH times, accounts, feedback and shared trips, for Cloudflare Workers. |
 | `install/` | The Android install file. |
 | `tools/` | Scripts that make the timetable, map and logo files, and the tests. |
 | `design/`, `logo/` | Pictures of the app, the rail map and the logo. |

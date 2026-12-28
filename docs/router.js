@@ -59,13 +59,15 @@ class Timetable {
   sys(r) { return r[0] === 'P' ? 'path' : this.routes[r].s || 'sub'; }
   // Best journey leaving at or after t0. Rounds = number of trains taken.
   // avoid: stations where the rider must not walk out to, or in from, another station.
-  plan(day, from, to, t0, avoid = null, maxTrains = 4, extra = 240, wide = false) {
-    const only = this.systems(from, to, wide); if (!only || only === Timetable.LAND) maxTrains = Math.max(maxTrains, 6);
-    const net = this.net(day), dest = new Set(this.places[to].stops), best = {}, rounds = [{}];
+  // seeds: used by reach() below instead of from and to: a Map of station -> the moment the rider can be there.
+  plan(day, from, to, t0, avoid = null, maxTrains = 4, extra = 240, wide = false, seeds = null) {
+    const only = seeds ? wide : this.systems(from, to, wide); if (!only || only === Timetable.LAND) maxTrains = Math.max(maxTrains, 6);
+    const net = this.net(day), dest = new Set(seeds ? [] : this.places[to].stops), best = {}, rounds = [{}];
     let marked = new Set();
     const put = (R, s, t, via) => { if (t < (best[s] ?? Infinity)) { best[s] = t; R[s] = { t, via }; marked.add(s); } };
-    for (const s of this.places[from].stops) put(rounds[0], s, t0, null);
-    for (const s of this.places[from].stops) for (const l of this.links[s] || [])
+    if (seeds) for (const [s, t] of seeds) put(rounds[0], s, t, null);
+    else for (const s of this.places[from].stops) put(rounds[0], s, t0, null);
+    if (!seeds) for (const s of this.places[from].stops) for (const l of this.links[s] || [])
       if (l.walk && !avoid?.has(s) && !avoid?.has(l.to)) put(rounds[0], l.to, t0 + l.t, { walk: l.t, from: s, outside: l.walk });
     const ends = [];
     for (let k = 1; k <= maxTrains; k++) {
@@ -110,9 +112,16 @@ class Timetable {
       if (e) ends.push(this.trace(rounds, k, e));
       if (!marked.size) break;
     }
+    if (seeds) return { rounds, best };
     if (!ends.length) return null;
     // An extra change must save at least 4 minutes, unless the caller only wants the soonest arrival.
     return ends.reduce((a, b) => b.arr + extra * b.trains < a.arr + extra * a.trains ? b : a);
+  }
+  // The soonest arrival everywhere, from several stations at once. seeds: Map of station -> time there. only: the systems allowed.
+  // Gives a function: station -> { t, j } with the trip j that gets there, or null.
+  reach(day, seeds, only, maxTrains = 4) {
+    const { rounds } = this.plan(day, null, null, 0, null, maxTrains, 0, only, seeds);
+    return s => { let k = -1; rounds.forEach((R, n) => { if (n && R[s] && (k < 0 || R[s].t < rounds[k][s].t)) k = n; }); return k < 0 ? null : { t: rounds[k][s].t, trip: () => this.trace(rounds, k, s) }; };
   }
   // With Step-free on, a rider only gets on or off where there is an elevator, a ramp or a level way to that platform.
   // step: station -> 1, or 'N' / 'S' when only the uptown or the downtown platform has one

@@ -27,6 +27,7 @@ tools/busids.json
 tools/__pycache__/
 tools/G/
 tools/J/
+tools/K/
 server/node_modules/
 server/.wrangler/
 server/package*.json

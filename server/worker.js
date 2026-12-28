@@ -1,15 +1,19 @@
-// N-Indicator's small server, for Cloudflare Workers (free plan). It does three things:
+// N-Indicator's small server, for Cloudflare Workers (free plan). It does five things:
 //   1. Rider reports: GET /reports gives what riders agree on now, POST /report adds one tap.
 //   2. PATH live times: GET /path and GET /news pass on PATH's public feeds, because PATH does not let web pages read them.
 //   3. Accounts, if someone wants one: accounts.js. They are off until Google's keys are set.
+//   4. Feedback: POST /feedback keeps a rider's message in the database for Deepak. Nobody can read it from outside.
+//   5. "I'm on my way": /trip/<id> keeps one shared trip while it runs. It is locked on the phone, so this server cannot read it.
 // Reports are fixed choices. There is no text, no name, no account and no location in them.
 import { DurableObject } from 'cloudflare:workers';
-import { accounts } from './accounts.js';
+import { accounts, hash } from './accounts.js';
 
 const PEOPLE = 2; // how many different networks must say the same before anyone else sees it
 const LIVES = { crowd: 30, closed: 720, lift: 720 }; // minutes a report counts
 const PER_HOUR = 12; // reports from one network in an hour
 const MOST = 5000; // reports kept at one time
+const FEEDBACK_HOUR = 5, FEEDBACK_DAY = 300, FEEDBACK_DAYS = 180; // messages from one network in an hour, from everyone in a day, and how long they stay
+const TRIPS_HOUR = 20, TRIPS = 3000, TRIP_LONG = 8 * 60, TRIP_SIZE = 4000; // new trips from one network in an hour, trips at one time, minutes, characters
 const PAGES = ['https://crunckcode.github.io', 'https://appassets.androidplatform.net', 'http://localhost:8124'];
 const FEEDS = {
   '/path': ['https://www.panynj.gov/bin/portauthority/ridepath.json', 15],
@@ -40,6 +44,7 @@ export class Reports extends DurableObject {
     this.minute = +env.MINUTE_MS || 60000; // shorter only in the tests
     this.sql.exec('CREATE TABLE IF NOT EXISTS r (place TEXT, kind TEXT, spot TEXT, who TEXT, over INTEGER, at INTEGER, till INTEGER, PRIMARY KEY (place, kind, spot, who)) WITHOUT ROWID');
     this.sql.exec('CREATE TABLE IF NOT EXISTS sent (who TEXT, at INTEGER)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS trips (id TEXT PRIMARY KEY, lock TEXT, body TEXT, at INTEGER, till INTEGER) WITHOUT ROWID');
     this.sql.exec('CREATE TABLE IF NOT EXISTS k (id INTEGER PRIMARY KEY, secret TEXT, at INTEGER)');
   }
 
@@ -54,7 +59,26 @@ export class Reports extends DurableObject {
     return [...new Uint8Array(h)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join('');
   }
 
+  /** True while this network has done this fewer than max times in the last hour. Counts one more. */
+  async may(kind, ip, max) {
+    const now = Date.now(), who = kind + await this.who(ip, now); this.clean(now);
+    if (this.sql.exec('SELECT COUNT(*) n FROM sent WHERE who = ?', who).one().n >= max) return false;
+    this.sql.exec('INSERT INTO sent VALUES (?, ?)', who, now); await this.later(now); return true;
+  }
+
+  // A shared trip. lock: the fingerprint of the key that only the traveller's phone has. body: locked text.
+  async putTrip(id, lock, body, minutes, ip) {
+    const now = Date.now(), t = this.sql.exec('SELECT lock, till FROM trips WHERE id = ?', id).toArray()[0];
+    if (t && t.lock !== lock) return 'key';
+    if (!t) { if (this.sql.exec('SELECT COUNT(*) n FROM trips').one().n >= TRIPS) return 'full'; if (!await this.may('t', ip, TRIPS_HOUR)) return 'many'; }
+    this.sql.exec('INSERT OR REPLACE INTO trips VALUES (?, ?, ?, ?, ?)', id, lock, body, now, now + minutes * this.minute); await this.later(now); return 'ok';
+  }
+  getTrip(id) { const now = Date.now(), t = this.sql.exec('SELECT body, at FROM trips WHERE id = ? AND till > ?', id, now).toArray()[0]; return t ? { body: t.body, ago: Math.floor((now - t.at) / 1000) } : null; }
+  dropTrip(id, lock) { return this.sql.exec('DELETE FROM trips WHERE id = ? AND lock = ? RETURNING id', id, lock).toArray().length > 0; }
+  async later(now) { if (await this.ctx.storage.getAlarm() == null) await this.ctx.storage.setAlarm(now + 60 * this.minute); }
+
   clean(now) {
+    this.sql.exec('DELETE FROM trips WHERE till <= ?', now);
     this.sql.exec('DELETE FROM r WHERE till <= ?', now);
     this.sql.exec('DELETE FROM sent WHERE at <= ?', now - 60 * this.minute);
     this.sql.exec('DELETE FROM k WHERE at <= ?', now - 1440 * this.minute);
@@ -67,7 +91,7 @@ export class Reports extends DurableObject {
     if (this.sql.exec('SELECT COUNT(*) n FROM r').one().n >= MOST) return 'full';
     this.sql.exec('INSERT INTO sent VALUES (?, ?)', who, now);
     this.sql.exec('INSERT OR REPLACE INTO r VALUES (?, ?, ?, ?, ?, ?, ?)', v.place, v.kind, v.spot, who, v.over, now, now + LIVES[v.kind] * this.minute);
-    if (await this.ctx.storage.getAlarm() == null) await this.ctx.storage.setAlarm(now + 60 * this.minute);
+    await this.later(now);
     return 'ok';
   }
 
@@ -82,7 +106,7 @@ export class Reports extends DurableObject {
   async alarm() {
     const now = Date.now();
     this.clean(now);
-    if (this.sql.exec('SELECT (SELECT COUNT(*) FROM r) + (SELECT COUNT(*) FROM k) n').one().n) await this.ctx.storage.setAlarm(now + 60 * this.minute);
+    if (this.sql.exec('SELECT (SELECT COUNT(*) FROM r) + (SELECT COUNT(*) FROM k) + (SELECT COUNT(*) FROM trips) n').one().n) await this.ctx.storage.setAlarm(now + 60 * this.minute);
   }
 }
 
@@ -95,6 +119,26 @@ const keep = async (key, seconds, make) => {
   kept.set(key, { value, till: now + seconds * 1000 });
   return value;
 };
+
+const KINDS = ['bug', 'idea', 'other'];
+async function feedback(req, env, say, may) {
+  if (!env.DB) return say(503, { error: 'off' }); const t = await req.text(); let b = null; try { b = t.length < 12000 ? JSON.parse(t) : null; } catch { /* not ours */ }
+  const text = typeof b?.text === 'string' ? b.text.trim() : '', short = (x, n) => typeof x === 'string' ? x.replace(/[^\w .-]/g, '').slice(0, n) : '';
+  if (!b || !KINDS.includes(b.kind) || text.length < 4 || text.length > 1500) return say(400, { error: 'feedback' });
+  if (!await may()) return say(429, { error: 'many' }); const now = Date.now(), DAY = 864e5;
+  if ((await env.DB.prepare('SELECT COUNT(*) n FROM feedback WHERE at > ?').bind(now - DAY).first()).n >= FEEDBACK_DAY) return say(429, { error: 'many' });
+  await env.DB.batch([env.DB.prepare('DELETE FROM feedback WHERE at < ?').bind(now - FEEDBACK_DAYS * DAY), env.DB.prepare('INSERT INTO feedback (at, kind, text, app, lang) VALUES (?, ?, ?, ?, ?)').bind(now, b.kind, text, short(b.app, 40), short(b.lang, 5))]);
+  return say(200, { ok: true });
+}
+async function shared(req, id, store, ip, say) {
+  if (req.method === 'GET') { const t = await store.getTrip(id); return t ? say(200, t) : say(404, { error: 'gone' }); }
+  const key = (req.headers.get('Authorization') || '').replace(/^Bearer /, ''); if (!/^[A-Za-z0-9_-]{43}$/.test(key)) return say(401, { error: 'key' }); const lock = await hash(key);
+  if (req.method === 'DELETE') return await store.dropTrip(id, lock) ? say(200, { ok: true }) : say(404, { error: 'gone' });
+  if (req.method !== 'PUT') return say(405, { error: 'method' });
+  const t = await req.text(); let b = null; try { b = t.length < TRIP_SIZE + 200 ? JSON.parse(t) : null; } catch { /* not ours */ }
+  if (typeof b?.body !== 'string' || !/^[A-Za-z0-9_-]+$/.test(b.body) || b.body.length > TRIP_SIZE || !Number.isInteger(b.minutes) || b.minutes < 1 || b.minutes > TRIP_LONG) return say(400, { error: 'trip' });
+  const r = await store.putTrip(id, lock, b.body, b.minutes, ip); return r === 'ok' ? say(200, { ok: true }) : say(r === 'key' ? 403 : 429, { error: r });
+}
 
 export default {
   async fetch(req, env) {
@@ -123,6 +167,9 @@ export default {
         kept.delete('reports');
         return say(200, { ok: true });
       }
+      const ip = req.headers.get('CF-Connecting-IP') || '0.0.0.0';
+      if (req.method === 'POST' && url.pathname === '/feedback') return known ? feedback(req, env, say, () => store().may('f', ip, FEEDBACK_HOUR)) : say(403, { error: 'page' });
+      const trip = /^\/trip\/([A-Za-z0-9_-]{22})$/.exec(url.pathname)?.[1]; if (trip) return known ? shared(req, trip, store(), ip, say) : say(403, { error: 'page' });
       const a = await accounts(req, url, env, say, known); if (a) return a;
       return say(404, { error: 'unknown' });
     } catch (e) {

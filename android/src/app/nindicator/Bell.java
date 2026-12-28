@@ -59,7 +59,7 @@ public class Bell extends BroadcastReceiver {
     }
   }
 
-  private static void show(Context c, int id, String title, String text) {
+  static void show(Context c, int id, String title, String text) {
     NotificationManager m = c.getSystemService(NotificationManager.class);
     Notification.Builder b;
     if (Build.VERSION.SDK_INT >= 26) {

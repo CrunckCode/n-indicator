@@ -28,6 +28,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Locale;
@@ -194,6 +195,8 @@ public class Main extends Activity {
   final class Phone {
     @JavascriptInterface public void alarm(int id, String at, String title, String text) { Bell.set(Main.this, id, Long.parseLong(at), title, text); }
     @JavascriptInterface public void cancel(int id) { Bell.cancel(Main.this, id); }
+    /** The usual trip to look after with the app closed. Empty text turns it off. */
+    @JavascriptInterface public void usual(String plan) { Usual.set(Main.this, plan); }
     /** Gives the sign in code once, then forgets it. */
     @JavascriptInterface public String signin() { synchronized (Main.this) { String c = code; code = ""; return c; } }
     @JavascriptInterface public void look(final String want) {
@@ -229,8 +232,8 @@ public class Main extends Activity {
     }
   }
 
-  /** Fetches one of the official live feeds. A web page may not read other sites, so the app does it. */
-  private static WebResourceResponse live(String name) {
+  /** Opens one of the official live feeds. */
+  static InputStream open(String name, int wait) throws IOException {
     String at = null;
     if ("path".equals(name)) at = "https://www.panynj.gov/bin/portauthority/ridepath.json";
     else if ("news".equals(name)) at = "https://www.panynj.gov/bin/portauthority/everbridge/incidents?status=All&department=Path";
@@ -241,15 +244,20 @@ public class Main extends Activity {
     else if ("lifts".equals(name)) at = MTA + "nyct%2Fnyct_ene.json";
     else if ("lirralerts".equals(name) || "mnralerts".equals(name)) at = MTA + "camsys%2F" + name.replace("alerts", "-alerts.json");
     else if (name != null && name.matches("mta(-(ace|bdfm|g|jz|nqrw|l|si))?")) at = MTA + "nyct%2Fgtfs" + name.substring(3);
+    if (at == null) throw new IOException("unknown feed");
+    HttpURLConnection c = (HttpURLConnection) new URL(at).openConnection();
+    c.setConnectTimeout(wait);
+    c.setReadTimeout(wait + 2000);
+    c.setUseCaches(false);
+    c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) NIndicatorApp/1.0");
+    if (c.getResponseCode() != 200) throw new IOException("status " + c.getResponseCode());
+    return c.getInputStream();
+  }
+
+  /** Passes a live feed to the page. A web page may not read other sites, so the app does it. */
+  private static WebResourceResponse live(String name) {
     try {
-      if (at == null) throw new IOException("unknown feed");
-      HttpURLConnection c = (HttpURLConnection) new URL(at).openConnection();
-      c.setConnectTimeout(8000);
-      c.setReadTimeout(10000);
-      c.setUseCaches(false);
-      c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) NIndicatorApp/1.0");
-      if (c.getResponseCode() != 200) throw new IOException("status " + c.getResponseCode());
-      return new WebResourceResponse("application/octet-stream", null, c.getInputStream());
+      return new WebResourceResponse("application/octet-stream", null, open(name, 8000));
     } catch (IOException e) {
       return new WebResourceResponse("text/plain", "utf-8", 502, "Not available", null, new java.io.ByteArrayInputStream(new byte[0]));
     }

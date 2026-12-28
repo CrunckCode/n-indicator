@@ -2,7 +2,8 @@
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('ni-' + k)) ?? d; } catch { return d; } };
 const keep = (k, v) => { try { localStorage.setItem('ni-' + k, JSON.stringify(v)); } catch {} if (k === 'saved' || Account.KEYS.includes(k)) keep.told?.(); };
-{ const t = load('theme', ''); if (t) document.documentElement.dataset.theme = t; window.Phone?.look?.(t); }
+{ const t = load('theme', ''); if (t) document.documentElement.dataset.theme = t; window.Phone?.look?.(t); const z = load('size', ''); if (z) document.documentElement.dataset.size = z; }
+const VERSION = '14.0';
 let T, A, live, places = [], tracks, sel = null, plain_ = false, mapReady, count = 8, shown = [], early = false;
 const S = { from: 'PHAR', to: 'PWTC', fromAs: '', toAs: '', fromAt: null, toAt: null, fromPin: '', toPin: '', stn: 'PHAR', stnAt: null, seg: 'rail', now: true, day: '', time: '' };
 let ACC = null, stepOn = load('step', false);
@@ -140,7 +141,7 @@ function strip_(j) {
   return `<div class="jr">${foot(lead())}${j.legs.map(l => l.trip ? `${w(l.arr - l.dep, 'r', `;--c:${T.routes[l.r].c}`)}${badge(l.r)}</i>` : foot(l.walk)).join('')}${foot(tail())}</div>`;
 }
 function trains() {
-  if (!T) return; form();
+  if (!T) return; form(); usualCard();
   const w = when(); $('note').innerHTML = notes(w.day);
   if (w.day >= T.meta.from_ && w.day <= T.meta.to && !aim(w)) { $('list').innerHTML = '<p class="load">Finding the nearest stations…</p>'; return; }
   if (stepOn && !stepReady()) { $('list').innerHTML = '<p class="load">Loading the elevator list…</p>'; return; }
@@ -156,9 +157,9 @@ function trains() {
   else if (sel.auto && !early) { sel.list = opts; sel.i = 0; }
   trains.opts = opts;
   const hero = early ? '' : `<button class="hero" data-j="0"><div class="top">${S.now && left < 5940 ? `<span class="big">${mins(left)}<small>min</small></span>` : `<span class="big">${tms(j.dep)}</span>`}<div><b>${tm(j.dep)} from ${stop(L[0].from)}</b>${mark(L[0])}</div></div>${strip_(j)}<span>${ends ? `${lead() ? `Leave by ${tm(j.dep - lead())} · ` : ''}At the door ${tm(j.arr + tail())} · ${cost(f)}`.replace('At the door', tail() ? 'At the door' : 'Arrives') : `Arrives ${tm(j.arr)} · ${dur(j.arr - j.dep)} · ${cost(f)}`}</span>${opts.length ? `<div class="tgs">${tags(j)}<span>${mi(j)}</span></div>` : ''}</button><div class="acts"><button data-j="0">${ICON.steps}<span>Steps</span></button><button data-act="map">${ICON.map}<span>Map</span></button><button data-act="alerts">${ICON.bell}<span>Alerts</span></button><button data-act="share">${ICON.share}<span>Share</span></button></div>${S.now ? `<div class="gos"><button data-act="guide">${ICON.walk}<span><b>Guide me to the train</b><small>The right entrance, and if you will make it</small></span></button></div>` : ''}`;
-  const others = !early && opts.length > 1 ? `<h2>Other ways to go</h2><div class="card">${opts.slice(1).map((o, i) => way(o, i + 1, w.day)).join('')}</div>` : '', rows = shown.map((x, i) => i || early ? row(x, i, w.s) : '').join('');
+  const others = nightNote(w, j) + worksNote() + (!early && opts.length > 1 ? `<h2>Other ways to go</h2><div class="card">${opts.slice(1).map((o, i) => way(o, i + 1, w.day)).join('')}</div>` : ''), rows = shown.map((x, i) => i || early ? row(x, i, w.s) : '').join('');
   bar();
-  $('list').innerHTML = door() + (stepOn ? liftNote(j) : '') + hero + others + (rows && !early ? '<h2>Later</h2>' : '') + (rows ? `<div class="card">${rows}</div>` : '') + `<div class="more">${early ? '<button data-act="now">Back to the next trains</button>' : '<button data-act="later">Later trains</button><button data-act="day">Whole day</button>'}</div>` + '<div id="alt"></div>'; alt(w, j);
+  paint(door() + (stepOn ? liftNote(j) : '') + hero + others + (rows && !early ? '<h2>Later</h2>' : '') + (rows ? `<div class="card">${rows}</div>` : '') + `<div class="more">${early ? '<button data-act="now">Back to the next trains</button>' : '<button data-act="later">Later trains</button><button data-act="day">Whole day</button>'}</div>` + '<div id="alt"></div>'); alt(w, j); announce(S.from + S.to + w.day + (S.now ? '' : w.s), `${tm(j.dep)} from ${plain(S.from)}. Arrives ${tm(j.arr)}.`);
 }
 function board() {
   if (!T) return; form(); for (const b of $('seg').children) b.setAttribute('aria-pressed', b.dataset.seg === S.seg); if (S.seg !== 'rail') return S.seg === 'bus' ? busBoard() : bikeBoard();
@@ -166,7 +167,7 @@ function board() {
   for (const d of list) (g[d.r + '|' + d.to] ||= []).push(d);
   const rows = Object.values(g).sort((a, b) => a[0].r.localeCompare(b[0].r) || a[0].dep - b[0].dep);
   const by = S.stnAt && A ? `<h2>Stations near ${S.stnAt.me ? 'you' : esc(S.stnAt.label)}</h2>` + A.near(S.stnAt, S.stnAt.area).map(o => `<button class="near" data-ns="${o.id}"${o.id === S.stn ? ' aria-current="true"' : ''}><b>${sname(o)}</b><span>${min(o.walk)} walk</span><small>${badges(T.places[o.id].routes)}</small></button>`).join('') : ''; if (S.stnAt && !A) addresses().then(a => a && board());
-  $('board').innerHTML = by + access(S.stn) + said_([S.stn]) + tellBox(S.stn) + `<h2>Next ${boat ? 'ferries' : 'trains'}${S.stnAt ? ` at ${esc(T.places[S.stn].name)}` : ''}, ${tm(c.s)}</h2>` + notes(c.day) + (rows.length ? '<div class="card">' + rows.map(x => `<button class="tr bd" data-b="${list.indexOf(x[0])}">${badge(x[0].r)}<span class="m"><b>${stop(x[0].to)}</b>${mark(x[0])}${x[0].trip.track?.[x[0].from] ? `<span class="tk">Track ${esc(x[0].trip.track[x[0].from])}</span>` : ''}</span><span class="t">${mins(x[0].dep - c.s)}<small>min</small></span><span class="d">${x.length > 1 ? 'Then ' + x.slice(1, 4).map((d, n, a) => n < a.length - 1 ? parts(d.dep)[0] : tm(d.dep)).join(', ') : `No other in the next ${span}`}</span><span class="r">${tm(x[0].dep)}</span></button>`).join('') + '</div>' : `<p class="msg">No ${boat ? 'ferries' : 'trains'} in the next ${span}.</p>`) + '<div class="more"><button data-act="fromhere">Plan a trip from here</button></div>';
+  $('board').innerHTML = by + access(S.stn) + wcLine(S.stn) + said_([S.stn]) + tellBox(S.stn) + `<h2>Next ${boat ? 'ferries' : 'trains'}${S.stnAt ? ` at ${esc(T.places[S.stn].name)}` : ''}, ${tm(c.s)}</h2>` + notes(c.day) + (rows.length ? '<div class="card">' + rows.map(x => `<button class="tr bd" data-b="${list.indexOf(x[0])}">${badge(x[0].r)}<span class="m"><b>${stop(x[0].to)}</b>${mark(x[0])}${x[0].trip.track?.[x[0].from] ? `<span class="tk">Track ${esc(x[0].trip.track[x[0].from])}</span>` : ''}</span><span class="t">${mins(x[0].dep - c.s)}<small>min</small></span><span class="d">${x.length > 1 ? 'Then ' + x.slice(1, 4).map((d, n, a) => n < a.length - 1 ? parts(d.dep)[0] : tm(d.dep)).join(', ') : `No other in the next ${span}`}</span><span class="r">${tm(x[0].dep)}</span></button>`).join('') + '</div>' : `<p class="msg">No ${boat ? 'ferries' : 'trains'} in the next ${span}.</p>`) + '<div class="more"><button data-act="fromhere">Plan a trip from here</button></div>';
   board.list = list; bar();
 }
 // Step-free trips. acc.json says which platforms have an elevator, a ramp or a level way in, and lists the MTA's elevators.
@@ -218,9 +219,9 @@ function legHTML(l, whole) {
 }
 // Pick a journey: remember it for the map and explain it step by step
 function open_(list, i) { other = null; sel = { key: S.from + S.to, list, i }; plain_ = false; detail(list[i]); }
-function steps(j) {
-  let n = 0; const out = [], a = j.legs[0].from, z = j.legs.at(-1).to;
-  if (S.fromAt && ends?.pick) out.push({ n: ++n, at: a, door: 'from', t: `Walk to ${stop(a)}`, d: `From ${said('from')}, about ${Math.round(lead() / 60)} minutes (${miles(ends.pick.from.m)}), heading ${heading(S.fromAt, stn(ends.pick.from))}.${gateSays(gate(a, S.fromAt, true, dirIn(j.legs[0])), true)}<br>Leave by ${tm(j.dep - lead())}.<br>${guide(S.fromAt, gate(a, S.fromAt, true, dirIn(j.legs[0])) || stn(ends.pick.from))}` });
+function steps(j, bare = false, n = 0) {
+  const out = [], a = j.legs[0].from, z = j.legs.at(-1).to;
+  if (!bare && S.fromAt && ends?.pick) out.push({ n: ++n, at: a, door: 'from', t: `Walk to ${stop(a)}`, d: `From ${said('from')}, about ${Math.round(lead() / 60)} minutes (${miles(ends.pick.from.m)}), heading ${heading(S.fromAt, stn(ends.pick.from))}.${gateSays(gate(a, S.fromAt, true, dirIn(j.legs[0])), true)}<br>Leave by ${tm(j.dep - lead())}.<br>${guide(S.fromAt, gate(a, S.fromAt, true, dirIn(j.legs[0])) || stn(ends.pick.from))}` });
   j.legs.forEach((l, k) => {
     if (l.trip) {
       const r = T.routes[l.r], end = T.stops[l.L.s.at(-1)].n, c = l.j - l.i;
@@ -230,7 +231,7 @@ function steps(j) {
     else if (l.outside) out.push({ n: ++n, at: l.from, t: `Walk to ${stop(l.to)}${SYS[T.stops[l.to].s] ? ` (${SYS[T.stops[l.to].s]})` : ''}`, d: l.outside === 3 ? `About ${l.walk / 60} minutes, inside the same building. Go out through the gates and follow the signs.` : `About ${l.walk / 60} minutes, outside. It is a separate station.` });
     else out.push({ n: ++n, at: l.from, t: `Change trains at ${stop(l.from)}`, d: l.walk && T.stops[l.from].n !== T.stops[l.to].n ? `Follow the signs inside to ${stop(l.to)}, about ${Math.max(1, Math.round(l.walk / 60))} minutes.` : `Allow about ${Math.max(1, Math.round(l.walk / 60))} minutes.` });
   });
-  if (S.toAt && ends?.pick) out.push({ n: ++n, at: z, door: 'to', t: `Walk to ${said('to')}`, d: `About ${Math.round(tail() / 60)} minutes (${miles(ends.pick.to.m)}), heading ${heading(stn(ends.pick.to), S.toAt)} from the station.${gateSays(gate(z, S.toAt, false, dirOut(j.legs.at(-1))))}<br>${guide(gate(z, S.toAt, false, dirOut(j.legs.at(-1))) || stn(ends.pick.to), S.toAt)}` });
+  if (!bare && S.toAt && ends?.pick) out.push({ n: ++n, at: z, door: 'to', t: `Walk to ${said('to')}`, d: `About ${Math.round(tail() / 60)} minutes (${miles(ends.pick.to.m)}), heading ${heading(stn(ends.pick.to), S.toAt)} from the station.${gateSays(gate(z, S.toAt, false, dirOut(j.legs.at(-1))))}<br>${guide(gate(z, S.toAt, false, dirOut(j.legs.at(-1))) || stn(ends.pick.to), S.toAt)}` });
   return out;
 }
 // What each part costs
@@ -241,13 +242,13 @@ function bill(f, j) {
 function detail(j) {
   detail.j = j;
   const day = when().day, f = T.fare(j, day), st = steps(j), w = walking(j) + lead() + tail(), t0 = j.dep - lead(), t1 = j.arr + tail();
-  sheet(`${S.fromAs || plain(S.from)} → ${S.toAs || plain(S.to)}`, `<p class="msg"><b>${tm(t0)} to ${tm(t1)}</b>, ${dur(t1 - t0)}. Distance ${mi(j)}. Fare: ${bill(f, j)}.${w ? ` Includes ${Math.round(w / 60)} minutes of walking.` : ''}</p>${stepOn ? liftNote(j) : ''}${S.now ? said_([...new Set(j.legs.filter(l => l.trip).flatMap(l => [T.stops[l.from].c, T.stops[l.to].c]))], true) : ''}<button class="act map" data-map="1">Show this route on the map</button><div class="two"><button data-alerts="1">Alerts</button><button data-share="1">Share this trip</button></div>${S.now ? '<div class="two"><button data-guide="1">Guide me to the train</button><button data-start="1">Start this trip</button></div>' : ''}` +
-    st.map(s => `<div class="step"><i>${s.n}</i><div><h3>${s.t}</h3><p>${s.d}</p>${s.leg ? `<details><summary>All stops</summary>${legHTML(s.leg)}</details>` : ''}</div></div>`).join('') +
+  sheet(`${S.fromAs || plain(S.from)} → ${S.toAs || plain(S.to)}`, `<p class="msg"><b>${tm(t0)} to ${tm(t1)}</b>, ${dur(t1 - t0)}. Distance ${mi(j)}. Fare: ${bill(f, j)}.${w ? ` Includes ${Math.round(w / 60)} minutes of walking.` : ''}</p>${stepOn ? liftNote(j) : ''}${S.now ? said_([...new Set(j.legs.filter(l => l.trip).flatMap(l => [T.stops[l.from].c, T.stops[l.to].c]))], true) : ''}<button class="act map" data-map="1">Show this route on the map</button><div class="two"><button data-alerts="1">Alerts</button><button data-share="1">Share this trip</button></div>${S.now ? '<div class="two"><button data-guide="1">Guide me to the train</button><button data-start="1">Start this trip</button></div>' : ''}${lateBox(j, day)}${canSpeak() ? '<div class="more gb"><button data-ny="steps">Read aloud</button></div>' : ''}` +
+    st.map(s => `<div class="step"><i>${s.n}</i><div><h3>${s.t}</h3><p>${s.d}</p>${s.leg ? newTips(j, s.leg) + `<details><summary>All stops</summary>${legHTML(s.leg)}</details>` : ''}</div></div>`).join('') +
     `<div class="step"><i class="end">✓</i><div><h3>Arrive ${tm(t1)}</h3><p>${S.toAt ? `${esc(S.toAs)}, ${esc(S.toAt.area)}` : S.toAs ? `${esc(S.toAs)} is by ${stop(j.legs.at(-1).to)}.${gateSays(gate(j.legs.at(-1).to, placeAt('to'), false, dirOut(j.legs.at(-1))))}` : stop(j.legs.at(-1).to)}</p></div></div>`);
 }
 let picking;
 function pick(which) {
-  picking = which; sheet({ from: 'Where from?', to: 'Where to?', stn: 'Station, address or bus', home: 'Where is home?', work: 'Where is work?', lost: 'Which station are you in?' }[which], '', true); $('q').value = ''; find(''); $('q').focus();
+  picking = which; sheet({ from: 'Where from?', to: 'Where to?', stn: 'Station, address or bus', home: 'Where is home?', work: 'Where is work?', lost: 'Which station are you in?', meeta: 'Where do you start?', meetb: 'Where does the other person start?' }[which], '', true); $('q').value = ''; find(''); $('q').focus();
 }
 function find(q) {
   const n = s => s.toLowerCase().replace(/street/g, 'st').replace(/avenue|ave\b/g, 'av').replace(/(\d)(st|nd|rd|th)\b/g, '$1').replace(/[^a-z0-9]+/g, ' ').trim(), k = n(q);
@@ -277,11 +278,13 @@ function find(q) {
   $('sb').innerHTML = html;
 }
 function chooseAt(at) {
+  if (/^meet/.test(picking)) { MEET[picking.at(-1)] = { id: A ? A.near(at, at.area)[0].id : S.from, as: '', at }; return meet(); }
   if (picking === 'home' || picking === 'work') { const c = at.me && A ? crossing(at.y, at.x) : []; return (picking === 'work' ? setWork : setHome)([A ? A.near(at, at.area)[0].id : S.from, '', { label: at.me ? c.join(' and ') || at.street || at.area : at.label, area: at.area, y: at.y, x: at.x }]); }
   if (picking === 'stn') { S.stnAt = at; if (A) S.stn = A.near(at, at.area)[0].id; } else put(picking, A ? A.near(at, at.area)[0].id : S[picking], '', at); if (!at.me) recentAt = [at, ...recentAt.filter(x => spotKey('', x) !== spotKey('', at))].slice(0, 5); keep('recent-at', recentAt);
   $('sheet').close(); count = 8; early = false; door.open = ''; remember(); picking === 'stn' ? board() : trains();
 }
 function choose(id, as) {
+  if (/^meet/.test(picking)) { MEET[picking.at(-1)] = { id, as: as || '', at: null }; return meet(); }
   if (picking === 'home') return setHome([id, as || '', null]); if (picking === 'work') return setWork([id, as || '', null]); if (picking === 'lost') return lostAt(id);
   if (picking === 'stn') { S.stn = id; S.stnAt = null; } else put(picking, id, as || ''); recent = [id, ...recent.filter(x => x !== id)].slice(0, 6); keep('recent', recent);
   $('sheet').close(); count = 8; early = false; remember(); picking === 'stn' ? board() : trains();
@@ -389,12 +392,13 @@ function more() {
   $('fares').innerHTML = [['PATH, one ride', money(p)], ...(d < '2027-01-03' ? [['PATH, from 3 January 2027', '$3.50']] : []), ['PATH, 65 and over or disability', 'half fare'], ['Subway, one ride', '$3.00'], ['Subway, most you pay in 7 days with the same card', '$35.00'], ['Subway, reduced fare', '$1.50'], ['LIRR or Metro-North inside the city', '$5.25, or $7.25 peak'], ['LIRR and Metro-North farther out', 'shown with each trip'], ['City bus, one ride', '$3.00'], ['City express bus', '$7.25'], ['NYC Ferry, one ride', '$5.00'], ['Citi Bike without a membership', '$4.99 to unlock, e-bikes $0.41 a minute'], ['NJ Transit trains, buses and light rail', 'see njtransit.com'], ['Harrison to a subway station', `${money(p + 3)}, PATH plus subway`]].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
   $('help').innerHTML = [['PATH live alerts', 'https://www.panynj.gov/path/en/alerts.html', 'panynj.gov'], ['Subway service status', 'https://www.mta.info/', 'mta.info'], ['PATH phone', '', '(800) 234-7284'], ['MTA phone', '', '511, or 718-330-1234'], ['Emergency', '', '911'], ['New York City services', '', '311']].map(([a, u, b]) => u ? `<a href="${u}" target="_blank" rel="noopener"><b>${a}</b><span>${b}</span></a>` : `<div><b>${a}</b><span>${b}</span></div>`).join('');
   $('about').textContent = `${canLive ? 'Live times come from the MTA and PATH live feeds and are marked Live. Other times are printed timetables.' : 'Times are printed timetables, not live positions.'} Subway: MTA timetable for 1 November 2026 to 15 May 2027. LIRR: to 28 February 2027. Metro-North: to 22 May 2027. NJ Transit: to 1 May 2027. NYC Ferry: its timetable of 26 December 2026. City buses: MTA timetable to 2 January 2027, used here for later dates too. NJ Transit buses: the ones that stop near Harrison or a PATH station in New Jersey. Citi Bike: its station list of December 2026. Railroad fares: MTA tables of January and July 2026. PATH: its timetable for 22 December 2026 to 26 March 2027, used here for later dates too. Step-free stations and elevators: MTA and NJ Transit lists. Subway entrances: MTA list on data.ny.gov. Other entrances, one-direction stairs and the small street map: © OpenStreetMap contributors, December 2026, under the Open Database License. Walking times are estimates. Addresses: Overture Maps Foundation, December 2026, from New York City open data and the US National Address Database. They are stored in the app, so what you type, and your location, stay on your phone unless you tap a Google Maps link.${SERVER ? ' A rider report sends only the station and your choice. It has no name and is deleted within a day.' : ''}${ACCOUNTS ? ' If you sign in, your name, email, saved trips, home, work and settings are also kept in your account, with any address in them, until you delete it.' : ''} N-Indicator is not connected to the MTA, PATH, NJ Transit or m-Indicator.`;
-  if (ABOUT[Lang.now]) $('about').textContent = ABOUT[Lang.now] + (SERVER ? { es: ' Un aviso de pasajero envía solo la estación y su elección. No lleva nombre y se borra en un día.', hi: ' यात्री की सूचना में सिर्फ़ स्टेशन और आपकी पसंद भेजी जाती है। उसमें नाम नहीं होता और वह एक दिन में मिटा दी जाती है।' }[Lang.now] : '') + (ACCOUNTS ? { es: ' Si inicia sesión, su nombre, su correo, sus viajes guardados, su casa, su trabajo y sus ajustes también se guardan en su cuenta, con las direcciones que tengan, hasta que la elimine.', hi: ' साइन इन करने पर आपका नाम, ईमेल, सेव की गई यात्राएँ, घर, काम की जगह और सेटिंग, उनमें दिए पतों के साथ, आपके खाते में भी रहती हैं, जब तक आप खाता न मिटाएँ।' }[Lang.now] : ''); for (const [b, h, t] of [['homeb', HOME, 'Set my home'], ['workb', WORK, 'Set my work']]) $(b).textContent = h ? h[2]?.label || h[1] || plain(h[0]) : t; $('voice').value = voice ? '1' : ''; $('lang').value = Lang.now; $('theme').value = load('theme', ''); $('lnote').hidden = Lang.now === 'en';
-  taxi(); install(); account();
+  if (ABOUT[Lang.now]) $('about').textContent = ABOUT[Lang.now] + (SERVER ? { es: ' Un aviso de pasajero envía solo la estación y su elección. No lleva nombre y se borra en un día.', hi: ' यात्री की सूचना में सिर्फ़ स्टेशन और आपकी पसंद भेजी जाती है। उसमें नाम नहीं होता और वह एक दिन में मिटा दी जाती है।', zh: '乘客报告只发送车站和您的选择，不含姓名，一天内删除。' }[Lang.now] : '') + (ACCOUNTS ? { es: ' Si inicia sesión, su nombre, su correo, sus viajes guardados, su casa, su trabajo y sus ajustes también se guardan en su cuenta, con las direcciones que tengan, hasta que la elimine.', hi: ' साइन इन करने पर आपका नाम, ईमेल, सेव की गई यात्राएँ, घर, काम की जगह और सेटिंग, उनमें दिए पतों के साथ, आपके खाते में भी रहती हैं, जब तक आप खाता न मिटाएँ।', zh: '如果您登录，您的姓名、邮箱、已存行程、家、工作地点和设置（包括其中的地址）也会保存在账户中，直到您删除账户。' }[Lang.now] : ''); for (const [b, h, t] of [['homeb', HOME, 'Set my home'], ['workb', WORK, 'Set my work']]) $(b).textContent = h ? h[2]?.label || h[1] || plain(h[0]) : t; $('voice').value = voice ? '1' : ''; $('lang').value = Lang.now; $('theme').value = load('theme', ''); $('lnote').hidden = Lang.now === 'en';
+  taxi(); install(); account(); $('fbk').hidden = !FEEDBACK; $('owb').hidden = !TRIPS_ON; $('size').value = load('size', '');
 }
 const ABOUT = {
   es: 'Los horarios son oficiales: metro hasta el 15 de mayo de 2027, LIRR hasta el 28 de febrero, Metro-North hasta el 22 de mayo, NJ Transit hasta el 1 de mayo, PATH hasta el 26 de marzo y autobuses de la MTA hasta el 2 de enero de 2027. Para fechas posteriores se repite el último horario. Los tiempos a pie son aproximados. Direcciones: Overture Maps Foundation, diciembre de 2026. Entradas y calles: © colaboradores de OpenStreetMap, licencia ODbL. Todo se guarda en la app: lo que escribe y su ubicación no salen del teléfono, salvo si abre un enlace de Google Maps. N-Indicator no está vinculada a la MTA, PATH, NJ Transit ni m-Indicator.',
   hi: 'समय-सारणी आधिकारिक है: सबवे 15 मई 2027 तक, LIRR 28 फ़रवरी तक, Metro-North 22 मई तक, NJ Transit 1 मई तक, PATH 26 मार्च तक और MTA बसें 2 जनवरी 2027 तक। उसके बाद की तारीख़ों पर आख़िरी समय-सारणी दोहराई जाती है। पैदल का समय अनुमान है। पते: Overture Maps Foundation, दिसंबर 2026। प्रवेश द्वार और गलियाँ: © OpenStreetMap योगदानकर्ता, ODbL लाइसेंस। सब कुछ ऐप में ही रहता है: आप जो लिखते हैं और आपकी लोकेशन फ़ोन से बाहर नहीं जाती, जब तक आप Google Maps का लिंक न खोलें। N-Indicator का MTA, PATH, NJ Transit या m-Indicator से कोई संबंध नहीं है।',
+  zh: '时刻表来自官方：地铁至2027年5月15日，LIRR 至2月28日，Metro-North 至5月22日，NJ Transit 至5月1日，PATH 至3月26日，MTA 巴士至2027年1月2日。之后的日期沿用最近的时刻表。步行时间为估算。地址：Overture Maps Foundation，2026年12月。入口和街道：© OpenStreetMap 贡献者，ODbL 许可。所有数据都保存在应用中：您输入的内容和您的位置不会离开手机，除非您打开 Google 地图链接。N-Indicator 与 MTA、PATH、NJ Transit 或 m-Indicator 无关。',
 };
 function taxi() {
   const mi = Math.max(0, +$('mi').value || 0), sl = Math.max(0, +$('slow').value || 0), t = 3 + .7 * Math.ceil(mi * 5 - 1e-9) + .7 * Math.ceil(sl) + 1.5 + +$('tw').value + +$('ta').value;
@@ -476,8 +480,8 @@ async function useMe() {
   }
 }
 // Buses and Citi Bike. Both files load after the timetable, so the first screen is not held up.
-let BUS, BIKES, other = null, busy; const HOL = () => base.meta.hol;
-const loadBus = () => busy ||= Promise.all([fetch('bus.json').then(r => r.json()), fetch('bikes.json').then(r => r.json())]).then(([b, k]) => { BUS = new Buses(b); BIKES = k.map(([n, y, x, cap, id]) => ({ n, y, x, cap, id })); if ($('sheet').open) return $('q').value && picking === 'stn' && !$('sq').hidden ? find($('q').value) : 0; if (!$('v-trains').hidden && !early) trains(); if (!$('v-stations').hidden) board(); }).catch(e => { console.error(e); busy = null; });
+let BUS, BIKES, MIX, other = null, busy; const HOL = () => base.meta.hol;
+const loadBus = () => busy ||= Promise.all([fetch('bus.json').then(r => r.json()), fetch('bikes.json').then(r => r.json())]).then(([b, k]) => { BUS = new Buses(b); MIX = null; BIKES = k.map(([n, y, x, cap, id]) => ({ n, y, x, cap, id })); if ($('sheet').open) return $('q').value && picking === 'stn' && !$('sq').hidden ? find($('q').value) : 0; if (!$('v-trains').hidden && !early) trains(); if (!$('v-stations').hidden) board(); }).catch(e => { console.error(e); busy = null; });
 const bb = r => `<span class="b p" style="background:${r.c};color:${r.t}">${esc(r.b)}</span>`;
 const middle = id => { const l = T.places[id].stops.map(s => T.stops[s]); return { y: l.reduce((n, s) => n + s.y, 0) / l.length, x: l.reduce((n, s) => n + s.x, 0) / l.length }; };
 const metres = (a, b) => Addresses.metres(a.y, a.x, b.y, b.x), bm = m => tm(m * 60 + 86400), nowMin = c => Math.floor(c.s / 60);
@@ -525,23 +529,51 @@ function alt(w, j) {
   const el = $('alt'); if (!el || early) return; if (!BUS) { loadBus(); return; } const a = endAt('from'), b = endAt('to'), m = metres(a, b), t = Math.ceil(w.s / 60), last = j ? (j.arr + tail()) / 60 + 30 : Infinity;
   const L = m < 250 ? [] : BUS.direct(a, b, w.day, t, HOL()).filter(o => o.end <= last).map(o => ({ ...o, start: o.b, kind: 'bus', a, b })), nj = p => p.x < -74.022 && p.y > 40.65, isle = p => p.y > 40.683 && p.y < 40.6945 && p.x < -74.01 && p.x > -74.027;
   if (!stepOn && m > 500 && m < 6500 && nj(a) === nj(b) && isle(a) === isle(b)) { docks(); const f = freshDocks(), p = bikesNear(a, 500, 6), q = bikesNear(b, 500, 6), p1 = p.find(x => !f || (bikeState(x.b)?.on && bikeState(x.b).bikes + bikeState(x.b).e > 0)), q1 = q.find(x => !f || bikeState(x.b)?.free > 0); if (p1 && q1 && p1.b !== q1.b) { const d = metres(p1.b, q1.b) * 1.35, ride = Math.max(2, Math.round(d / 220)); L.push({ kind: 'bike', a, b, p: p1, q: q1, d, ride, w0: Buses.foot(p1.m), w1: Buses.foot(q1.m), dep: t + Buses.foot(p1.m), end: t + Buses.foot(p1.m) + ride + Buses.foot(q1.m) }); } }
-  alt.list = L; el.innerHTML = L.length ? '<h2>Without a train</h2><div class="card">' + L.map((o, i) => o.kind === 'bus' ? `<button class="tr way" data-alt="${i}"><span class="t">${tms(o.dep * 60 + 86400)}</span><span class="m">${bb(o.p.r)}<b>Bus, no change</b></span><span class="r">${bm(o.end)}<small>${o.end - o.dep + o.w0} min</small></span><span class="d">From ${esc(BUS.stops[o.p.s[o.i]].n)}, ${o.w0 + o.w1} min walk in all</span></button>` : `<button class="tr way" data-alt="${i}"><span class="t">${o.ride}<small>min</small></span><span class="m"><span class="b p" style="background:#0A5CA8;color:#fff">Citi Bike</span></span><span class="r">${bm(o.end)}<small>${o.end - o.dep + o.w0} min</small></span><span class="d">From ${esc(o.p.b.n)}, about ${(o.d / 1609).toFixed(1)} mi</span></button>`).join('') + '</div>' : '';
+  const both = m < 900 ? [] : mixes(w, a, b, j, L); alt.list = [...L, ...both];
+  el.innerHTML = mixRows(both, L.length) + (L.length ? '<h2>Without a train</h2><div class="card">' + L.map((o, i) => o.kind === 'bus' ? `<button class="tr way" data-alt="${i}"><span class="t">${tms(o.dep * 60 + 86400)}</span><span class="m">${bb(o.p.r)}<b>Bus, no change</b></span><span class="r">${bm(o.end)}<small>${o.end - o.dep + o.w0} min</small></span><span class="d">From ${esc(BUS.stops[o.p.s[o.i]].n)}, ${o.w0 + o.w1} min walk in all</span></button>` : `<button class="tr way" data-alt="${i}"><span class="t">${o.ride}<small>min</small></span><span class="m"><span class="b p" style="background:#0A5CA8;color:#fff">Citi Bike</span></span><span class="r">${bm(o.end)}<small>${o.end - o.dep + o.w0} min</small></span><span class="d">From ${esc(o.p.b.n)}, about ${(o.d / 1609).toFixed(1)} mi</span></button>`).join('') + '</div>' : '');
 }
+// A bus and a train in one trip, from mix.js. Shown only when it is clearly quicker, or saves a long walk
+function mixes(w, a, b, j, L) {
+  MIX ||= new Mix(base, BUS); const end = (at, id) => ({ y: at.y, x: at.x, ...(S[id + 'At'] ? {} : { stops: T.places[S[id]].stops }) }), rival = j ? { end: j.arr + tail(), walk: walking(j) + lead() + tail() } : null;
+  const only = T.systems(S.from, S.to) || Timetable.LAND, one = Math.min(...L.filter(o => o.kind === 'bus').map(o => o.end * 60));
+  return MIX.find(T, w.day, end(a, 'from'), end(b, 'to'), w.s, HOL(), only, rival).filter(o => o.end < one - 300).map(o => ({ ...o, a, b }));
+}
+const mixBadges = o => [o.first.bus && bb(o.first.bus.p.r), ...o.j.legs.filter(l => l.trip).map(l => badge(l.r)), o.last.bus && bb(o.last.bus.p.r)].filter(Boolean).join('');
+const mixRows = (l, from) => l.length ? '<h2>Bus and train together</h2><div class="card">' + l.map((o, i) => `<button class="tr way" data-alt="${from + i}"><span class="t">${tms(o.start)}</span><span class="m">${mixBadges(o)}</span><span class="r">${tm(o.end)}<small>${dur(o.end - o.start)}</small></span><span class="d">${Math.round(o.walk / 60)} min walk in all</span></button>`).join('') + '</div>' : '';
+// One free change is included with each paid ride on the subway and city buses, within two hours
+function mixBill(o) {
+  const f = T.fare(o.j, when().day), bus = [o.first.bus, o.last.bus].filter(Boolean).map(b => b.p.r), city = bus.filter(r => !r.nj && !/^Q70/.test(r.b)), fast = city.some(r => /^(BM|QM|SIM|BXM|X)\d/i.test(r.b)), taps = city.length + !!f.subway, mta = 3 * Math.ceil(taps / 2) + (fast ? 4.25 : 0);
+  const b = [[f.path, 'PATH'], [mta, f.subway ? city.length ? 'subway and bus' : 'subway' : 'bus'], [f.lirr, 'LIRR'], [f.mnr, 'Metro-North']].filter(x => x[0]), extra = [...f.more, ...(bus.some(r => r.nj) ? ['NJ Transit bus'] : [])].map(x => `your ${x} ticket (price not in this app)`), sum = b.reduce((n, x) => n + x[0], 0);
+  return [...b.map(([v, n]) => `${n} ${money(v)}`), ...extra].join(' + ') + (b.length > 1 ? `. ${money(sum)}${extra.length ? ' before that ticket' : ' in all'}` : '');
+}
+function mixSteps(o, name = endName('to')) {
+  const out = [], add = (t, d) => out.push({ n: out.length + 1, t, d }), h = o.first, z = o.last, from = T.stops[o.j.legs[0].from], to = T.stops[o.j.legs.at(-1).to], sys = s => SYS[s.s] ? ` (${SYS[s.s]})` : '';
+  const ride = b => { const y = BUS.stops[b.p.s[b.j]], n = b.j - b.i; add(`Take the ${bb(b.p.r)} to ${esc(b.p.head)}`, `Get on at ${bm(b.dep)}. Get off at <b>${esc(y.n)}</b> at ${bm(b.arr)}, ${n === 1 ? 'the next stop' : `${n} stops later`}.<details><summary>All stops</summary>${busTimes(b.p, b.b, b.k, b.i, b.j)}</details>`); };
+  if (h.bus) { const x = BUS.stops[h.bus.p.s[h.bus.i]], y = BUS.stops[h.bus.p.s[h.bus.j]]; add(`Walk to the bus stop at ${esc(x.n)}`, `About ${h.w} min from ${esc(endName('from'))}.<br>${guide(o.a, x)}`); ride(h.bus); add(`Walk to ${esc(from.n)}${sys(from)}`, `About ${h.w1} min.<br>${guide(y, from)}`); }
+  else if (h.w) add(`Walk to ${esc(from.n)}${sys(from)}`, `About ${h.w} min.<br>${guide(o.a, from)}`);
+  out.push(...steps(o.j, true, out.length));
+  if (z.bus) { const x = BUS.stops[z.bus.p.s[z.bus.i]], y = BUS.stops[z.bus.p.s[z.bus.j]]; add(`Walk to the bus stop at ${esc(x.n)}`, `About ${z.w0} min.<br>${guide(to, x)}`); ride(z.bus); add(`Walk to ${esc(name)}`, `About ${z.w} min.<br>${guide(y, o.b)}`); }
+  else if (z.w) add(`Walk to ${esc(name)}`, `About ${z.w} min.<br>${guide(to, o.b)}`);
+  return out.map(s => `<div class="step"><i>${s.n}</i><div><h3>${s.t}</h3><p>${s.d}</p>${s.leg ? `<details><summary>All stops</summary>${legHTML(s.leg)}</details>` : ''}</div></div>`).join('') + `<div class="step"><i class="end">✓</i><div><h3>Arrive ${tm(o.end)}</h3><p>${esc(name)}</p></div></div>`;
+}
+const mixSheet = o => `<p class="msg"><b>${tm(o.start)} to ${tm(o.end)}</b>, ${dur(o.end - o.start)}. Fare: ${mixBill(o)}.</p><p class="msg">Bus times are printed times, and buses can run late in traffic. Leave a little early.</p>` + busNote(when().day) + '<button class="act map" data-omap="1">Show this route on the map</button>' + mixSteps(o);
 const endName = end => S[end + 'At']?.me ? 'where you are' : S[end + 'As'] || plain(S[end]);
 function otherSheet(o) {
   otherSheet.o = o; const st = (n, t, d) => `<div class="step"><i>${n}</i><div><h3>${t}</h3><p>${d}</p></div></div>`, gm = (a, b, how) => guide(a, b).replace('walking', how); let h;
-  if (o.kind === 'bus') { const p = o.p, x = BUS.stops[p.s[o.i]], y = BUS.stops[p.s[o.j]], n = o.j - o.i; h = `<p class="msg"><b>${bm(o.dep - o.w0)} to ${bm(o.end)}</b>, ${o.end - o.dep + o.w0} min. Fare: ${busFare(p.r)}. These are printed times, and buses can run late in traffic.</p>` + busNote(when().day) + '<button class="act map" data-omap="1">Show this route on the map</button>' + st(1, `Walk to the bus stop at ${esc(x.n)}`, `About ${o.w0} min from ${esc(endName('from'))}.<br>${guide(o.a, x)}`) + st(2, `Take the ${bb(p.r)} to ${esc(p.head)}`, `Get on at ${bm(o.dep)}. Get off at <b>${esc(y.n)}</b> at ${bm(o.arr)}, ${n === 1 ? 'the next stop' : `${n} stops later`}.`) + `<details><summary>All stops</summary>${busTimes(p, o.start, o.k, o.i, o.j)}</details>` + st(3, `Walk to ${esc(endName('to'))}`, `About ${o.w1} min.<br>${guide(y, o.b)}`); }
+  if (o.kind === 'mix') h = mixSheet(o);
+  else if (o.kind === 'bus') { const p = o.p, x = BUS.stops[p.s[o.i]], y = BUS.stops[p.s[o.j]], n = o.j - o.i; h = `<p class="msg"><b>${bm(o.dep - o.w0)} to ${bm(o.end)}</b>, ${o.end - o.dep + o.w0} min. Fare: ${busFare(p.r)}. These are printed times, and buses can run late in traffic.</p>` + busNote(when().day) + '<button class="act map" data-omap="1">Show this route on the map</button>' + st(1, `Walk to the bus stop at ${esc(x.n)}`, `About ${o.w0} min from ${esc(endName('from'))}.<br>${guide(o.a, x)}`) + st(2, `Take the ${bb(p.r)} to ${esc(p.head)}`, `Get on at ${bm(o.dep)}. Get off at <b>${esc(y.n)}</b> at ${bm(o.arr)}, ${n === 1 ? 'the next stop' : `${n} stops later`}.`) + `<details><summary>All stops</summary>${busTimes(p, o.start, o.k, o.i, o.j)}</details>` + st(3, `Walk to ${esc(endName('to'))}`, `About ${o.w1} min.<br>${guide(y, o.b)}`); }
   else { const f = freshDocks(), s = f && bikeState(o.p.b), e = f && bikeState(o.q.b); h = `<p class="msg"><b>About ${o.end - o.dep + o.w0} min</b>, with ${o.ride} min of riding over about ${(o.d / 1609).toFixed(1)} miles. Without a membership: $4.99 to unlock, and e-bikes are charged by the minute.</p><button class="act map" data-omap="1">Show this route on the map</button>` + st(1, `Walk to ${esc(o.p.b.n)}`, `About ${o.w0} min.${s ? ` It has ${some_(s.bikes, 'bike')} and ${some_(s.e, 'e-bike')} now.` : ''}<br>${guide(o.a, o.p.b)}`) + st(2, `Ride to ${esc(o.q.b.n)}`, `About ${o.ride} min.${e ? ` It has ${some_(e.free, 'free dock')} now.` : ''}<br>${gm(o.p.b, o.q.b, 'bicycling')}`) + st(3, `Walk to ${esc(endName('to'))}`, `About ${o.w1} min.`); }
   sheet(`${S.fromAs || plain(S.from)} → ${S.toAs || plain(S.to)}`, h);
 }
 // A bus or bike trip on the map, drawn in true directions like the suburban trips
 async function otherMap() {
   const o = other; if (!(await useMap('far'))) return; const m = $('map'), svg = m.querySelector('svg'); m.querySelector('#hl')?.remove();
-  const pts = (o.kind === 'bus' ? o.p.s.slice(o.i, o.j + 1).map(s => BUS.stops[s]) : [o.p.b, o.q.b]).map(spotOf), A0 = spotOf(o.a), B0 = spotOf(o.b), c = o.kind === 'bus' ? o.p.r.c : '#0A5CA8', all = [A0, ...pts, B0], X = all.map(p => p[0]), Y = all.map(p => p[1]), d = l => 'M' + l.map(p => p.join(' ')).join('L');
-  $('rbar').hidden = false; $('rbar').innerHTML = `<div class="rh"><b>${esc(S.fromAs || plain(S.from))} → ${esc(S.toAs || plain(S.to))}</b><button data-r="steps">Steps</button><button data-r="clear">Clear</button></div><p>${o.kind === 'bus' ? bb(o.p.r) : 'Citi Bike'} ${bm(o.dep - o.w0)} to ${bm(o.end)}, ${o.end - o.dep + o.w0} min</p>`;
+  const busPart = b => ({ c: b.p.r.c, l: b.p.s.slice(b.i, b.j + 1).map(s => BUS.stops[s]) }), part = o.kind === 'mix' ? [o.first.bus && busPart(o.first.bus), ...o.j.legs.filter(l => l.trip).map(l => ({ c: T.routes[l.r].c, l: l.L.s.slice(l.i, l.j + 1).map(s => T.stops[s]) })), o.last.bus && busPart(o.last.bus)].filter(Boolean) : o.kind === 'bus' ? [busPart(o)] : [{ c: '#0A5CA8', l: [o.p.b, o.q.b] }];
+  for (const x of part) x.l = x.l.map(spotOf); const pts = part.flatMap(x => x.l), A0 = spotOf(o.a), B0 = spotOf(o.b), all = [A0, ...pts, B0], X = all.map(p => p[0]), Y = all.map(p => p[1]), d = l => 'M' + l.map(p => p.join(' ')).join('L');
+  $('rbar').hidden = false; $('rbar').innerHTML = `<div class="rh"><b>${esc(S.fromAs || plain(S.from))} → ${esc(S.toAs || plain(S.to))}</b><button data-r="steps">Steps</button><button data-r="clear">Clear</button></div><p>${o.kind === 'mix' ? `${mixBadges(o)} ${tm(o.start)} to ${tm(o.end)}, ${dur(o.end - o.start)}` : `${o.kind === 'bus' ? bb(o.p.r) : 'Citi Bike'} ${bm(o.dep - o.w0)} to ${bm(o.end)}, ${o.end - o.dep + o.w0} min`}</p>`;
   const x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y), w = Math.min(9000, Math.max(least(), Math.min((m.clientWidth - 90) / (x1 - x0 + 8), (m.clientHeight - 130) / (y1 - y0 + 8)) * VB[2])), u = VB[2] / w, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, half = m.clientWidth * u / 2 - 6 * u, g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'hl';
   const low = A0[1] > B0[1], tag = (p, t, up, end) => { const W1 = (t.length * 8 + 22) * u, H = 28 * u, x = Math.min(cx + half - W1, Math.max(cx - half, p[0] - W1 / 2)), y = p[1] + (up ? -44 : 16) * u; return `<rect x="${x}" y="${y}" width="${W1}" height="${H}" rx="${7 * u}" fill="#fff" stroke="${end ? '#0a7a3d' : '#111'}" stroke-width="${2 * u}"/><text x="${x + W1 / 2}" y="${y + 19 * u}" font-size="${14 * u}" font-weight="700" text-anchor="middle" fill="#111">${esc(t)}</text>`; };
-  g.innerHTML = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#fff" opacity=".88"/><path d="${d(pts)}" fill="none" stroke="#111" stroke-width="${11 * u}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d(pts)}" fill="none" stroke="${c}" stroke-width="${7 * u}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d([A0, pts[0]])}${d([pts.at(-1), B0])}" fill="none" stroke="#111" stroke-width="${4 * u}" stroke-dasharray="${u} ${7 * u}" stroke-linecap="round"/>${[pts[0], pts.at(-1)].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${6 * u}" fill="#fff" stroke="#111" stroke-width="${3 * u}"/>`).join('')}${[A0, B0].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${8 * u}" fill="#D93A30" stroke="#fff" stroke-width="${3 * u}"/>`).join('')}<g pointer-events="none">${tag(A0, S.fromAs || plain(S.from), !low)}${tag(B0, S.toAs || plain(S.to), low, true)}</g>`;
+  g.innerHTML = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#fff" opacity=".88"/>${part.map(x => `<path d="${d(x.l)}" fill="none" stroke="#111" stroke-width="${11 * u}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d(x.l)}" fill="none" stroke="${x.c}" stroke-width="${7 * u}" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}<path d="${d([A0, pts[0]])}${part.slice(1).map((x, i) => d([part[i].l.at(-1), x.l[0]])).join('')}${d([pts.at(-1), B0])}" fill="none" stroke="#111" stroke-width="${4 * u}" stroke-dasharray="${u} ${7 * u}" stroke-linecap="round"/>${part.flatMap(x => [x.l[0], x.l.at(-1)]).map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${6 * u}" fill="#fff" stroke="#111" stroke-width="${3 * u}"/>`).join('')}${[A0, B0].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${8 * u}" fill="#D93A30" stroke="#fff" stroke-width="${3 * u}"/>`).join('')}<g pointer-events="none">${tag(A0, S.fromAs || plain(S.from), !low)}${tag(B0, S.toAs || plain(S.to), low, true)}</g>`;
   svg.append(g); size(w, cx, cy, 0, 0, true);
 }
 // A trip that starts or ends at "My location" follows the phone
@@ -577,13 +609,16 @@ function build(kind, j) {
 // The last train before the night service gets thin. Most of these trains never stop, so "last" means last good one.
 function lastGood(day, from, to, now) {
   const start = Math.max(now, 20 * 3600); if (now < 4 * 3600) return lastGood.night(day, from, to, now);
-  return lastGood.scan(base.journeys(day, from, to, start, 60, 86400 + 4 * 3600));
+  return lastGood.scan(base.journeys(day, from, to, start, 60, 86400 + 4 * 3600), t => nextAfter(day, from, to, t));
 }
-lastGood.night = (day, from, to, now) => lastGood.scan(base.journeys(day, from, to, now, 30, 4 * 3600));
-lastGood.scan = list => {
+lastGood.night = (day, from, to, now) => lastGood.scan(base.journeys(day, from, to, now, 30, 4 * 3600), t => nextAfter(day, from, to, t));
+// The next trip after a moment, looking into the next day's timetable when this one has ended
+const nextAfter = (day, from, to, t) => { const j = base.plan(day, from, to, t); if (j || t < 86400) return j; const n = base.plan(Timetable.shift(day, 1), from, to, t - 86400); return n && { dep: n.dep + 86400 }; };
+lastGood.scan = (list, after) => {
   if (!list.length) return null; const gaps = list.slice(1, 7).map((x, i) => x.dep - list[i].dep).sort((a, b) => a - b), usualGap = gaps[gaps.length >> 1] || 0, limit = Math.max(1500, usualGap * 1.8), run = list.map(j => j.arr - j.dep), usual = Math.min(...run.slice(0, 6));
   for (let i = 0; i < list.length - 1; i++) { const gap = list[i + 1].dep - list[i].dep, slow = Math.min(...run.slice(i + 1, i + 4)) - usual; if (gap >= limit) return { dep: list[i].dep, why: `After it the next one is at ${tm(list[i + 1].dep)}.` }; if (slow >= 900) return { dep: list[i].dep, why: `After it the trip takes about ${Math.round(slow / 60)} min longer.` }; }
-  const z = list.at(-1); return list.length < 30 && 28 * 3600 - z.dep % 86400 - (z.dep < 43200 ? 86400 : 0) > limit ? { dep: z.dep, why: 'It is the last one tonight.' } : null;
+  // The list stops at 4 am. Look one train further before calling this the last one
+  const z = list.at(-1); if (list.length >= 30 || 28 * 3600 - z.dep % 86400 - (z.dep < 43200 ? 86400 : 0) <= limit) return null; const n = after?.(z.dep + 60); return n && n.dep - z.dep < limit ? null : { dep: z.dep, why: n ? `After it the next one is at ${tm(n.dep)}.` : 'It is the last one tonight.' };
 };
 // The first train on the list the rider can still be reminded about
 const inTime = j => { alerts.day = when().day; return [j, ...shown].find(x => build('leave', x)[0].at > Date.now() + 5000) || j; };
@@ -597,7 +632,7 @@ function alerts(j) {
     item('leave', 'Time to leave', late([a]) ? `For the ${tm(L[0].dep)} train. It is too late for this one, so pick a later train.` : window.Phone ? `Rings at ${clockAt(a)} for the ${tm(L[0].dep)} train from ${stop(L[0].from)}.` : `Set it for ${clockAt(a)}, for the ${tm(L[0].dep)} train from ${stop(L[0].from)}.`, !window.Phone || late([a])) +
     (S.fromAt ? '' : `<label class="wk">Minutes you need to reach ${stop(L[0].from)}<select id="walk0">${[0, 5, 10, 15, 20, 30].map(n => `<option${n === walk0 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`) +
     item('stop', L.length > 1 ? 'Before each stop where you get off' : 'Before your stop', `${s.map(b => `${clockAt(b)} for ${esc(b.b)}`).join(', ')}. It goes by train times, so if your train is held up after you lose signal it can ${window.Phone ? 'ring' : 'be'} early.`, !window.Phone || late(s)) +
-    (z ? item('last', 'Last good train tonight', `The ${tm(z.dep)}. ${esc(z.next)} ${late([z]) ? 'It is too late for a warning.' : window.Phone ? `Rings at ${clockAt(z)}.` : `Set it for ${clockAt(z)}.`}`, !window.Phone || late([z])) : `<p class="msg">Last train: this trip has trains all night with no long gap, so there is no last train to miss.</p>`) +
+    '<button class="res al_" data-pa="usual"><span><b>My usual trip</b><small>Pick the days and the time, and get a warning when your lines have a problem.</small></span></button>' + (z ? item('last', 'Last good train tonight', `The ${tm(z.dep)}. ${esc(z.next)} ${late([z]) ? 'It is too late for a warning.' : window.Phone ? `Rings at ${clockAt(z)}.` : `Set it for ${clockAt(z)}.`}`, !window.Phone || late([z])) : `<p class="msg">Last train: this trip has trains all night with no long gap, so there is no last train to miss.</p>`) +
     (window.Phone?.samsung?.() ? '<p class="fine"><span>Samsung phones can put an app to sleep when you rarely open it, and then alerts stay silent. To prevent that, open settings, tap Battery and choose Unrestricted.</span> <button class="lnk" data-al="settings">Open settings</button></p>' : ''));
   const tr = $('atrain'); if (tr) tr.onchange = () => alerts(some[tr.value]);
   const wk = $('walk0'); if (wk) wk.onchange = () => { walk0 = +wk.value; keep('walk0', walk0); for (const k of ['leave', 'last']) if (mine(k, j).length) { drop_(mine(k, j)); add(build(k, j)); } alerts(j); };
@@ -613,7 +648,7 @@ function tapAlert(k) {
 // The Android app reports back here once the rider has answered its permission question
 // The phone's Back button: close the open panel, if there is one
 window.closePanel = () => { if (!$('sheet').open) return false; $('sheet').close(); return true; };
-window.fromPhone = (what, ok) => { if (what === 'signin') return T && fromBrowser(); if (what === 'voice') return noTongue(); if (what !== 'notify') return; const k = alerts.want; alerts.want = null; alerts.off = !ok; if (ok && k) add(build(k, alerts.j)); if ($('sheet').open && alerts.j) alerts(alerts.j); };
+window.fromPhone = (what, ok) => { if (what === 'signin') return T && fromBrowser(); if (what === 'voice') return noTongue(); if (what !== 'notify') return; const k = alerts.want; alerts.want = null; alerts.off = !ok; if (k === 'usual') return ok ? saveUsual() : usual(); if (ok && k) add(build(k, alerts.j)); if ($('sheet').open && alerts.j) alerts(alerts.j); };
 // While the app is open, alerts move with the live times
 function retime() {
   let hit = false;
@@ -666,7 +701,7 @@ $('sheet').addEventListener('close', () => { rideNow.ask = null; if (G.on && !$(
 const prime = () => { if (voice && !window.Phone && window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance('')); };
 
 // Voice. The Android app speaks through the phone's own voice; a web page uses the browser's.
-const TONGUE = { en: 'en-US', es: 'es-US', hi: 'hi-IN' };
+const TONGUE = { en: 'en-US', es: 'es-US', hi: 'hi-IN', zh: 'zh-CN' };
 function speak(t, must) {
   if (!voice && !must) return; const s = Guide.spoken(t.split('|').map(x => Lang.tr(x.trim())).join(' '), Lang.now), l = TONGUE[Lang.now]; speak.last = s;
   if (window.Phone?.say) return Phone.say(s, l); if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s), v = speechSynthesis.getVoices(); u.lang = l; const own = v.find(x => x.lang.replace('_', '-') === l) || v.find(x => x.lang.startsWith(Lang.now)); if (own) u.voice = own; if (v.length && !own) return noTongue(); speechSynthesis.speak(u);
@@ -771,7 +806,7 @@ function lostNow() {
   const near = A.near(me, w.area, 4).slice(0, 4), first = near[0], d0 = doors(first.stop, null, me)[0], t = d0 || { ...T.stops[first.stop], m: first.m }; G.back = Guide.bearing(me, t); G.near = t.m < 25; G.e = d0 || null; G.list = doors(first.stop, null, me);
   const k = [Math.round(me.y * 4000), Math.round(me.x * 3000), Math.floor(clock().s / 60), HOME && JSON.stringify(HOME), first.id].join(); if (G.key !== k) { G.key = k;
     const c = crossing(me.y, me.x), place = c.length > 1 ? `${c[0]} and ${c[1]}` : c[0] || w.street || w.area; lostNow.place = place + (place === w.area ? '' : ', ' + w.area); lostNow.at = { me: true, t: Date.now(), label: 'My location', street: w.street, area: w.area, y: +me.y.toFixed(5), x: +me.x.toFixed(5) }; lostNow.near = near;
-    el.innerHTML = `<div class="gv good"><b>You are near ${esc(place)}</b><span>${esc(w.area)}${me.acc > 60 ? `. This may be off by ${Guide.far(me.acc)}.` : ''}</span></div>${way_()}<h3 class="grp">The nearest station</h3><div class="aim"><div class="dial" id="dial"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path id="arrow" d="M0-34 22 26 0 14-22 26Z"/></svg></div><div><b id="gd"></b><span id="gw"></span></div></div><p class="ent"><small>${sname(first)} ${badges(T.places[first.id].routes)}</small><b>${d0 ? esc(d0.n) : 'The middle of the station'}</b></p><div id="gm"></div><div class="two gb"><button data-g="tell">Tell someone where I am</button>${voiceBtn()}</div><h3 class="grp">Other stations near you</h3>${near.slice(1).map(o => `<button class="near" data-lp="${o.id}"><b>${sname(o)}</b><span>${min(o.walk)} walk</span><small>${badges(T.places[o.id].routes)}</small></button>`).join('')}${under}${danger}`; G.drawn = ''; G.rot = null;
+    el.innerHTML = `<div class="gv good"><b>You are near ${esc(place)}</b><span>${esc(w.area)}${me.acc > 60 ? `. This may be off by ${Guide.far(me.acc)}.` : ''}</span></div>${way_()}<h3 class="grp">The nearest station</h3><div class="aim"><div class="dial" id="dial"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path id="arrow" d="M0-34 22 26 0 14-22 26Z"/></svg></div><div><b id="gd"></b><span id="gw"></span></div></div><p class="ent"><small>${sname(first)} ${badges(T.places[first.id].routes)}</small><b>${d0 ? esc(d0.n) : 'The middle of the station'}</b></p><div id="gm"></div><div class="two gb"><button data-g="tell">Tell someone where I am</button>${voiceBtn()}</div><h3 class="grp">Other stations near you</h3>${near.slice(1).map(o => `<button class="near" data-lp="${o.id}"><b>${sname(o)}</b><span>${min(o.walk)} walk</span><small>${badges(T.places[o.id].routes)}</small></button>`).join('')}${under}<button class="act wide" data-wc="me">Nearest toilets</button>${danger}`; G.drawn = ''; G.rot = null;
     once('lost', `You are near ${place}.`); once('st' + first.id, `The nearest station is ${T.stops[first.stop].n}, ${min(first.walk)} walk.`); }
   $('gd').textContent = G.near ? 'You are here' : Guide.far(t.m); point(); chart(me, t);
 }
@@ -800,13 +835,13 @@ const storeRide = () => { keep('ride', ride); onway(); };
 function startRide(j) {
   ride = { day: clock().day, to: S.to, name: S.toAs || plain(S.to), at: S.toAt, tail: tail(), legs: pack(j), no: [], t: Date.now() }; G.said = new Set(); storeRide(); watchMe(true); rideSheet();
 }
-function endRide() { ride = null; keep('ride', null); if (G.on !== 'guide') watchMe(false); onway(); }
+function endRide() { if (ride?.share && !ride.share.here) stopShare(true); startShare.note = ''; ride = null; keep('ride', null); if (G.on !== 'guide') watchMe(false); onway(); }
 const trainsOf = () => ride.legs.filter(l => l.r);
 // Follow each train in the live feed: new times, and the platform if it is known
 function follow() {
   const net = T.net(ride.day);
   for (const l of trainsOf()) T.lines.forEach((L, i) => {
-    if (L.r !== l.r) return; const z = L.s.indexOf(l.to); if (z < 0) return; const a = L.s.indexOf(l.from);
+    if (L.r !== l.r || l.fix) return; const z = L.s.indexOf(l.to); if (z < 0) return; const a = L.s.indexOf(l.from);
     for (const t of net[i]) { if (!(l.live ? t.id === l.live : a >= 0 && l.plan != null && planOf(t, l.from, t.b + t.rel[a]) === l.plan)) continue; if (t.id) l.live = t.id; if (a >= 0 && a < z) l.dep = t.b + t.rel[a]; l.arr = t.b + t.rel[z]; l.s.forEach((s, k) => { const n = L.s.indexOf(s); if (n >= 0) l.at[k] = t.b + t.rel[n]; }); if (t.track?.[l.from]) l.track = t.track[l.from]; return; }
   });
 }
@@ -833,14 +868,15 @@ const short = j => j.legs.filter(l => l.trip).map(l => `${badge(l.r)} ${tm(l.dep
 function rideSheet() { Object.assign(G, { on: 'ride', key: '' }); awake(true); sheet('Your trip now', '<div id="ri"></div>'); rideNow(true); }
 const tr_ = (k, l, now) => `<li><b>${badge(l.r)} ${stop(l.end)}</b><span>${stop(l.from)} ${tm(l.dep)} → ${stop(l.to)} ${tm(l.arr)}</span></li>`;
 function rideNow(force) {
-  if (!ride) return; const now = now_(ride.day); if (now > due() + 5400) { endRide(); if (G.on === 'ride') $('sheet').close(); return; } follow(); const p = phase(now), l = p.l, bad = trouble(now, p), m = s => Math.max(0, Math.round(s / 60)); let h, t;
+  if (!ride) return; const now = now_(ride.day); if (now > due() + 5400) { endRide(); if (G.on === 'ride') $('sheet').close(); return; } follow(); const p = phase(now), at_ = p.at === 'done' && fresh(60); if (ride.share) { if (at_ && metres(at_, ride.at || middle(ride.to)) < 250) ride.share.here = true; sendShare(); }
+  const l = p.l, bad = trouble(now, p), m = s => Math.max(0, Math.round(s / 60)); let h, t;
   if (p.at === 'wait') { const first = !ride.legs.slice(0, p.k).some(x => x.r); h = `${badge(l.r)} to ${stop(l.end)}`; t = `Leaves ${stop(l.from)} at ${tm(l.dep)}, in ${m(l.dep - now)} min.${l.track ? ` Track ${esc(l.track)}.` : ''}`; if (first) once('w' + p.k, `Take the ${nameR(l.r)} from ${T.stops[l.from].n} at ${tm(l.dep)}. | It is marked ${T.stops[l.end].n}.`); else once('w' + p.k, `Change here. | Take the ${nameR(l.r)} from ${T.stops[l.from].n} at ${tm(l.dep)}. | It is marked ${T.stops[l.end].n}.`); }
-  else if (p.at === 'ride') { const z = l.s.indexOf(l.to), n = l.at.findIndex(x => x > now), left = z - n + 1; h = left <= 1 ? `Get off at the next stop: ${stop(l.to)}` : `Get off at ${stop(l.to)}`; t = `At ${tm(l.arr)}, in ${m(l.arr - now)} min.${left > 1 ? ` ${left} more stops. Next: ${stop(l.s[n])}.` : ''}`; once('r' + p.k, `Get off at ${T.stops[l.to].n} at ${tm(l.arr)}.`); if (l.arr - now < 100 || left <= 1) once('o' + p.k, `Get ready. | Get off at the next stop: ${T.stops[l.to].n}.`); }
+  else if (p.at === 'ride') { const z = l.s.indexOf(l.to), n = l.at.findIndex(x => x > now), left = z - n + 1; h = left <= 1 ? `Get off at the next stop: ${stop(l.to)}` : `Get off at ${stop(l.to)}`; t = `At ${tm(l.arr)}, in ${m(l.arr - now)} min.${left > 1 ? ` ${left} more stops. Next: ${stop(l.s[n])}.` : ''}`; once('r' + p.k, `Get off at ${T.stops[l.to].n} at ${tm(l.arr)}.`); if (l.arr - now < 100 || left <= 1) { if (!G.said.has('o' + p.k)) try { navigator.vibrate?.([300, 150, 300]); } catch {} once('o' + p.k, `Get ready. | Get off at the next stop: ${T.stops[l.to].n}.`); } }
   else { const g = gate(l.to, ride.at || placeAt('to'), false, l.z); h = p.at === 'done' ? `You are at ${esc(ride.name)}` : `Walk to ${esc(ride.name)}`; t = g ? `Leave the station by ${esc(g.n)}.` : 'Follow the exit signs.'; once('d', p.at === 'done' && !ride.at ? `You have arrived at ${ride.name}.` : `Now walk to ${ride.name}.${g ? ` | Leave the station by ${g.n}.` : ''}`); }
-  onway(h, t, bad); if (bad) once('x' + bad.k, `${bad.h}${bad.h.endsWith('?') ? '' : '.'} | ${bad.t}`); if (G.on !== 'ride' || !$('ri')) return; const k = JSON.stringify([h, t, bad?.k, bad?.j?.dep, voice, rideNow.ask]); if (!force && G.key === k) return; G.key = k; rideNow.bad = bad;
+  onway(h, t, bad); if (bad) once('x' + bad.k, `${bad.h}${bad.h.endsWith('?') ? '' : '.'} | ${bad.t}`); if (G.on !== 'ride' || !$('ri')) return; const k = JSON.stringify([h, t, navigator.onLine, l?.at?.[0], bad?.k, bad?.j?.dep, voice, rideNow.ask, ride.share?.id, ride.share?.bad, ride.share?.here, startShare.note, TRIPS_ON]); if (!force && G.key === k) return; G.key = k; rideNow.bad = bad;
   const seen = trainsOf().filter(x => x.arr > now), upto = trainsOf().some(x => x.dep <= now);
   $('ri').innerHTML = `<div class="gv ${p.at === 'done' ? 'good' : 'next'}"><b>${h}</b><span>${t}</span></div>` + (bad ? `<div class="gv warn"><b>${esc(bad.h)}</b><span>${esc(bad.t)}</span></div>${bad.j ? `<div class="new"><p><b>New way:</b> ${short(bad.j)}. Arrives ${tm(bad.j.arr)}.</p><div class="two"><button data-g="use">Use the new way</button><button data-g="keep">Keep my trip</button></div></div>` : '<p class="msg">There is no other way right now.</p>'}` : '') + (ask() || '') +
-    (seen.length ? `<h3 class="grp">Still to come</h3><ol class="in">${seen.map((x, i) => tr_(i, x, now)).join('')}</ol><p class="msg">Arrives ${tm(due() + (ride.tail || 0))}, ${esc(ride.name)}.</p>` : '') + `<div class="two gb">${p.at === 'wait' && !upto ? '<button data-g="walkto">Show me the entrance</button>' : ''}${voiceBtn()}</div>` + (p.at === 'done' ? '' : `<h3 class="grp">Plans changed?</h3><div class="ch"><button data-g="missed">I missed the train</button>${upto ? '<button data-g="past">I missed my stop</button>' : ''}<button data-g="line">Problem on this line</button></div>`) + `<div class="more"><button data-g="end">End this trip</button></div>`;
+    (seen.length ? `<h3 class="grp">Still to come</h3><ol class="in">${seen.map((x, i) => tr_(i, x, now)).join('')}</ol><p class="msg">Arrives ${tm(due() + (ride.tail || 0))}, ${esc(ride.name)}.</p>` : '') + under_(p, now) + `<div class="two gb">${p.at === 'wait' && !upto ? '<button data-g="walkto">Show me the entrance</button>' : ''}${voiceBtn()}</div>` + (p.at === 'done' ? '' : `<h3 class="grp">Plans changed?</h3><div class="ch"><button data-g="missed">I missed the train</button>${upto ? '<button data-g="past">I missed my stop</button>' : ''}<button data-g="line">Problem on this line</button></div>`) + shareBox() + `<div class="more"><button data-g="end">End this trip</button></div>`;
 }
 // A new way after a tap on one of the "Plans changed?" buttons
 function ask() {
@@ -884,7 +920,7 @@ const SAYS = { crowd: 'Riders say it is crowded', closed: 'Riders say an entranc
 const redrawReps = () => { if (G.on === 'guide') { if (T && $('gv')) doorSay(); } else if (T && !$('v-stations').hidden && !$('sheet').open) board(); };
 async function findServer() {
   if (!canLive || navigator.onLine === false) return;
-  try { const r = await fetch((APP ? SITE : '') + 'server.json', { cache: 'no-store' }); if (r.ok) { const j = await r.json(), u = okServer(j.url), a = !!u && j.accounts === true; if (a !== ACCOUNTS) { ACCOUNTS = a; keep('accounts', a); more(); } if (u !== SERVER) { SERVER = u; keep('server', u); if (live && !APP) { live.at.path = live.at.news = 0; setTimeout(poll, 300); } more(); redrawReps(); } } } catch { /* no internet: keep the last address */ }
+  try { const r = await fetch((APP ? SITE : '') + 'server.json', { cache: 'no-store' }); if (r.ok) { const j = await r.json(), u = okServer(j.url), a = !!u && j.accounts === true, fb = !!u && j.feedback === true, tr = !!u && j.trips === true; if (tr !== TRIPS_ON) { TRIPS_ON = tr; keep('trips', tr); more(); } if (fb !== FEEDBACK) { FEEDBACK = fb; keep('feedback', fb); more(); } if (a !== ACCOUNTS) { ACCOUNTS = a; keep('accounts', a); more(); } if (u !== SERVER) { SERVER = u; keep('server', u); if (live && !APP) { live.at.path = live.at.news = 0; setTimeout(poll, 300); } more(); redrawReps(); } } } catch { /* no internet: keep the last address */ }
   loadReps(); sync(true);
 }
 async function loadReps() {
@@ -930,14 +966,23 @@ const back_ = /^#signin=([\w-]{2,64})$/.exec(location.hash)?.[1] || ''; if (back
 const G_LOGO = '<svg class="gl" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.920 16.460 0 20.120 0 24c0 3.880.920 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
 const url64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const tellMe = t => { account.note = t; account(); };
+// The front page: an offer to log in until the rider answers it, and a small round button at the top that stays
+function hello() {
+  const m = $('me'), off = !ACCOUNTS || me_ || load('later', false), name = me_ && (me_.name || me_.email || 'G'); m.hidden = !ACCOUNTS;
+  m.innerHTML = me_ ? `<span data-raw>${esc([...name][0].toUpperCase())}</span>` : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.500 3.800-7 8-7s7.400 2.500 8 7"/></svg>'; m.setAttribute('aria-label', Lang.tr(me_ ? 'Account' : 'Log in'));
+  const html = off ? '' : `<div class="hi">${account.note ? `<p class="msg" role="status">${account.note}</p>` : ''}<p><b>Log in or create an account</b><small>Optional. It keeps your trips when you change phones.</small></p><div><button class="google" data-ac="in">${G_LOGO}<span>Continue with Google</span></button><button class="lnk" data-ac="later">Not now</button></div></div>`;
+  if (hello.html !== html) $('hello').innerHTML = hello.html = html;
+}
 function account() {
-  $('acc').hidden = $('j-acc').hidden = !ACCOUNTS; if (!ACCOUNTS) return;
+  $('acc').hidden = $('j-acc').hidden = !ACCOUNTS; hello(); if (!ACCOUNTS) return;
   const note = account.note ? `<p class="msg" role="status">${account.note}</p>` : '', legal = `<p class="lk"><a class="ext" href="${SITE}privacy.html" target="_blank" rel="noopener">Privacy</a></p>`;
   const html = me_ ? `${note}<div class="card who"><p><small>Signed in as</small><b data-raw>${esc(me_.name || me_.email || 'Google')}</b>${me_.name && me_.email ? `<small data-raw>${esc(me_.email)}</small>` : ''}</p><p class="${sync.bad ? 'dim' : 'ok'}">${sync.bad ? 'Not saved yet. It will try again when you have internet.' : 'Your trips, home, work and settings are saved in your account.'}</p><div class="two"><button data-ac="out">Sign out</button><button data-ac="del">Delete account</button></div></div>${legal}`
     : `${note}<p>Optional. The app works without an account. Sign in to keep your saved trips, home, work and settings when you change phones.</p><button class="google" data-ac="in"${account.busy ? ' disabled' : ''}>${G_LOGO}<span>${account.busy ? 'Signing in…' : 'Continue with Google'}</span></button>${legal}`;
   if (account.html !== html) $('acc-b').innerHTML = account.html = html; if (toAcc && T) { toAcc = false; setTimeout(() => $('h-acc').scrollIntoView({ block: 'start' }), 60); }
 }
+hello();
 const call = (method, path, body) => fetch(SERVER + path, { method, cache: 'no-store', headers: { ...(me_ ? { Authorization: 'Bearer ' + me_.token } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(12000) });
+$('me').onclick = () => { if ($('sheet').open) $('sheet').close(); location.hash = 'more'; setTimeout(() => $('h-acc').scrollIntoView({ block: 'start' }), 60); };
 async function signIn() {
   if (navigator.onLine === false) return tellMe('Sign in needs internet.');
   // The key stays on this phone. Only its fingerprint goes along, so the answer is of use to this phone alone.
@@ -995,10 +1040,342 @@ async function deleteMe() {
   try { await sync.on; const r = await call('DELETE', '/account'); if (!r.ok && r.status !== 401) throw Error(r.status); me_ = met_ = null; keep('acct', null); keep('acct-met', null); sync.bad = false; $('sheet').close(); tellMe(r.ok ? 'Your account is deleted.' : 'Please sign in again.'); }
   catch { askDelete('This did not work. Check your internet and try again.'); } finally { deleteMe.on = false; }
 }
-document.addEventListener('click', e => { const k = e.target.closest?.('[data-ac]')?.dataset.ac; if (k) ({ in: signIn, out: signOut, del: () => askDelete(), keep: () => $('sheet').close(), gone: deleteMe })[k](); });
+document.addEventListener('click', e => { const k = e.target.closest?.('[data-ac]')?.dataset.ac; if (k) ({ in: signIn, later: () => { keep('later', true); account.note = ''; account(); }, out: signOut, del: () => askDelete(), keep: () => $('sheet').close(), gone: deleteMe })[k](); });
 // The Android app gets the code from the browser and holds it until the page asks
 const fromBrowser = () => signedIn(window.Phone?.signin?.() || '');
 setInterval(loadReps, 120000); setInterval(findServer, 1800000);
+// Plan ahead: the usual trip and its warning, planned work on any date, and feedback.
+// USUAL: { t: the trip, days: [0-6], out: 'hh:mm', back: 'hh:mm' or '', lead: minutes, each: also say when all is well }. It stays on this phone.
+let USUAL = load('usual', null), FEEDBACK = !!SERVER && load('feedback', false);
+const hhmm = t => t.split(':').reduce((h, m) => +h * 60 + +m), dow = day => new Date(day + 'T12:00').getDay(), tripName = t => `${t[2] || plain(t[0])} → ${t[3] || plain(t[1])}`;
+const DAYS = [1, 2, 3, 4, 5, 6, 0], dayName = (d, long) => new Date(2027, 0, 3 + d, 12).toLocaleDateString(Lang.loc, { weekday: long ? 'long' : 'short' });
+// Both ways of the usual trip: which day, when, and the trains the timetable gives for it
+function usualRuns() {
+  const u = USUAL, out = [], memo = new Map(); if (!u) return out; const today = clock().day;
+  for (const d of u.days) for (const back of [0, 1]) {
+    const at = back ? u.back : u.out; if (!at) continue; let day = today, n = 0; while (n++ < 21 && (dow(day) !== d || T.meta.hol[day])) day = Timetable.shift(day, 1);
+    const [a, b] = back ? [u.t[1], u.t[0]] : u.t, m = hhmm(at), k = [day > T.meta.to, T.service(day).join(), back].join('|');
+    if (!memo.has(k)) { const j = base.journeys(day, a, b, m * 60, 1)[0]; memo.set(k, j ? j.legs.filter(l => l.trip).map(Watch.leg) : []); }
+    out.push({ d, m, back, n: tripName(back ? [u.t[1], u.t[0], u.t[3], u.t[2]] : u.t), g: memo.get(k) });
+  }
+  return out.filter(r => r.g.length);
+}
+// The Android app does the check itself, so it works while the app is closed. The words go along in the rider's language.
+function tellUsual() {
+  if (!window.Phone?.usual) return; if (!USUAL) return Phone.usual(''); const L = Lang.tr;
+  Phone.usual(JSON.stringify({ lead: USUAL.lead, each: !!USUAL.each, ev: usualRuns().map(({ d, m, n, g }) => ({ d, m, n, g })), say: { bad: L('Problem on your usual trip'), ok: L('Your usual trip looks fine'), good: L('No problems are reported right now.'), lost: L('Your usual trip was not checked'), why: L('There was no internet. Open the app before you leave.'), late: L('PATH shows delays right now.') } }));
+}
+// The trip whose time is near: from an hour before leaving to 30 minutes after
+function usualNow() {
+  if (!USUAL) return null; const c = clock(), k = c.day + JSON.stringify(USUAL); if (usualNow.k !== k) { usualNow.k = k; usualNow.l = usualRuns(); }
+  const m = c.s / 60; return usualNow.l.find(r => r.d === dow(c.day) && m >= r.m - Math.max(60, USUAL.lead) && m < r.m + 30) || null;
+}
+const pathLate = g => (live?.path || []).some(m => m.late && g.some(x => T.sys(x.r) === 'path' && m.s === x.e[0]));
+function usualCard() {
+  const el = $('usual'), r = usualNow(); if (!r) { el.innerHTML = ''; return; }
+  const all = [...live?.alerts || [], ...live?.lirrNews || [], ...live?.mnrNews || []], now = Date.now() / 1000, known = canLive && navigator.onLine !== false && live?.alerts.length, l = known ? Watch.find(all, r.g, now, 1800) : [], p = known ? Watch.path(live.news.map(x => x.head), r.g) : [], late = known && pathLate(r.g), bad = l.length + p.length + late;
+  el.innerHTML = `<button class="onway us${bad ? ' warn' : ''}" data-us="${r.back}"><span><b>${bad ? 'Problem on your usual trip' : known ? 'Your usual trip looks fine' : 'Your usual trip'}</b><small>${bad ? `<span data-raw>${signs(l[0]?.head || p[0] || '')}</span>${!l.length && !p.length ? 'PATH shows delays right now.' : ''}` : `<span data-raw>${esc(r.n)}</span>`}</small></span><em>Open</em></button>`;
+}
+function openUsual(back) { const t = USUAL.t, [a, b] = back ? [1, 0] : [0, 1]; put('from', t[a], t[2 + a], t[4 + a]); put('to', t[b], t[2 + b], t[4 + b]); S.now = true; count = 8; early = false; remember(); trains(); }
+function usual(note = '') {
+  const cur = trip().map((x, i) => i > 3 && x?.me ? null : x), u = usual.d ||= USUAL ? structuredClone(USUAL) : { t: cur, days: [1, 2, 3, 4, 5], out: '08:15', back: '17:45', lead: 30, each: false }, other_ = tripKey(u.t) !== tripKey(cur), rings = !!window.Phone?.usual;
+  // "My location" is only where the rider was: the station stands in for it
+  for (const i of [2, 3]) if (u.t[i] === 'My location') u.t[i] = '';
+  sheet('My usual trip', `${note ? `<p class="msg" role="status">${note}</p>` : ''}<p>${rings ? 'Your phone checks your lines before you leave and warns you when there is a problem. This works with the app closed.' : 'The app checks your lines before you leave and shows it at the top of the first screen. It can warn you only while it is open on this phone. The Android app also warns you when it is closed.'}</p>${alerts.off && rings ? '<p class="msg">Notifications are off for N-Indicator, so alerts cannot ring. <button class="lnk" data-al="settings">Open settings</button></p>' : ''}
+<div class="msg"><b>${esc(tripName(u.t))}</b>${other_ ? `<br><button class="lnk" data-u="use">Use ${esc(tripName(cur))} instead</button>` : ''}</div>
+<h3 class="grp" id="udl">Days</h3><div class="ch dys" role="group" aria-labelledby="udl">${DAYS.map(d => `<button data-u="d${d}" aria-pressed="${u.days.includes(d)}">${dayName(d)}</button>`).join('')}</div>
+<label class="wk">I leave at<input id="uout" type="time" value="${u.out}"></label><label class="wk">I go back at (leave empty for no way back)<input id="uback" type="time" value="${u.back}"></label>
+<label class="wk">Check this long before<select id="ulead">${[15, 30, 45, 60].map(n => `<option value="${n}"${n === u.lead ? ' selected' : ''}>${n} min</option>`).join('')}</select></label>
+${rings ? `<button class="res al_" data-u="each" role="switch" aria-checked="${u.each}"><span><b>Tell me also when all is well</b><small>One message for each trip, so you know the check was made.</small></span><i></i></button>` : ''}
+<div class="more">${USUAL ? '<button data-u="off">Turn off</button>' : ''}<button class="go" data-u="save">Save</button></div>
+<p class="fine"><span>It follows the notices of the MTA and PATH. NJ Transit and buses are not checked. A delay that nobody has reported yet cannot be shown.</span></p>${window.Phone?.samsung?.() ? '<p class="fine"><span>Samsung phones can put an app to sleep when you rarely open it, and then alerts stay silent. To prevent that, open settings, tap Battery and choose Unrestricted.</span> <button class="lnk" data-al="settings">Open settings</button></p>' : ''}`);
+  $('uout').onchange = e => { u.out = e.target.value || u.out; }; $('uback').onchange = e => { u.back = e.target.value; }; $('ulead').onchange = e => { u.lead = +e.target.value; };
+}
+function saveUsual() {
+  const u = usual.d; if (!u.days.length) return usual('Pick at least one day.'); USUAL = u; const none = !usualRuns().length; if (none) { USUAL = load('usual', null); return usual('No trains found for this trip. Try another date.'); }
+  keep('usual', u); usual.d = null; tellUsual(); $('sheet').close(); show();
+}
+function usualTap(k) {
+  const u = usual.d; if (k === 'use') { u.t = trip().map((x, i) => i > 3 && x?.me ? null : x); usual(); }
+  else if (k[0] === 'd') { const d = +k[1]; u.days = u.days.includes(d) ? u.days.filter(x => x !== d) : [...u.days, d]; $('sb').querySelector(`[data-u=${k}]`).setAttribute('aria-pressed', u.days.includes(d)); }
+  else if (k === 'each') { u.each = !u.each; $('sb').querySelector('[data-u=each]').setAttribute('aria-checked', u.each); }
+  else if (k === 'off') { USUAL = null; usual.d = null; keep('usual', null); tellUsual(); $('sheet').close(); show(); }
+  else if (k === 'save') { if (window.Phone?.usual && !Phone.canNotify()) { alerts.want = 'usual'; return Phone.askNotify(); } alerts.off = false; saveUsual(); }
+}
+
+// Planned work: what the MTA has announced for a date, for this trip or for every line
+const secsOf = day => { const c = clock(); return Date.now() / 1000 - c.s + (Date.parse(day) - Date.parse(c.day)) / 1000; };
+const onDay = (a, day) => { const x = secsOf(day), from = x + 5 * 3600, to = x + 27 * 3600; return a.plan && a.kind !== 'Station Notice' && (!a.on.length || a.on.some(([p, q]) => p < to && q > from)); };
+const niceDay = d => new Date(d + 'T12:00').toLocaleDateString(Lang.loc, { weekday: 'long', month: 'long', day: 'numeric' });
+const allNews = () => [...live?.alerts || [], ...live?.lirrNews || [], ...live?.mnrNews || []];
+// Planned work on the way that is on the screen, at the same hour of that day
+function worksFor(day, s = when().s) {
+  const k = [day, S.from, S.to, Math.floor(s / 1800), live?.at.alerts, live?.alerts.length].join('|'); if (worksFor.k === k) return worksFor.v;
+  const j = day > T.meta.to || S.from === S.to ? null : base.journeys(day, S.from, S.to, s, 1)[0], g = j ? j.legs.filter(l => l.trip) : [], x = secsOf(day);
+  const v = { j, l: allNews().filter(a => onDay(a, day) && !Watch.QUIET.test(a.kind) && (!a.on.length || a.on.some(([p, q]) => p < x + s + 10800 && q > x + s - 10800)) && g.some(l => Watch.hits(a, Watch.leg(l)))) }; worksFor.k = k; return worksFor.v = v;
+}
+const weekend = () => { const c = clock(), d = dow(c.day); return d === 0 ? [c.day] : [Timetable.shift(c.day, 6 - d), Timetable.shift(c.day, 7 - d)]; };
+async function works(day) {
+  const w = weekend(), c = clock(); works.day = day ||= works.day && works.day >= c.day ? works.day : w[0];
+  const paint = () => {
+    const off = !canLive ? 'This page cannot read the notices. They show in the Android app and on the website.' : navigator.onLine === false ? 'Planned work needs internet.' : !live.alerts.length ? 'Loading the notices…' : '', next = Timetable.shift(w[0], dow(w[0]) ? 7 : 6), days = [...new Set([c.day, Timetable.shift(c.day, 1), ...w, next, Timetable.shift(next, 1)])].sort();
+    let h = `<div class="chips wd">${days.map(d => `<button data-wd="${d}"${d === day ? ' aria-current="true"' : ''}>${d === c.day ? 'Today' : new Date(d + 'T12:00').toLocaleDateString(Lang.loc, { weekday: 'short', month: 'short', day: 'numeric' })}</button>`).join('')}</div><label class="wk">Another date<input type="date" id="wday" value="${day}" min="${c.day}" max="${T.meta.to}"></label>`;
+    if (off) h += `<p class="msg">${off}</p>`;
+    else {
+      const t = worksFor(day), rest = allNews().filter(a => onDay(a, day) && !t.l.includes(a) && !Watch.QUIET.test(a.kind)), quiet = allNews().filter(a => onDay(a, day) && Watch.QUIET.test(a.kind)), by = l => [...l].sort((a, b) => (a.routes[0] || '').localeCompare(b.routes[0] || ''));
+      const lines = [...new Set(t.l.flatMap(a => t.j.legs.filter(l => l.trip && Watch.hits(a, Watch.leg(l))).map(l => l.r)))];
+      h += `<h3 class="grp">Your trip on ${niceDay(day)}</h3><p class="msg"><b data-raw>${esc(tripName(trip()))}</b><br>${!t.j ? 'No trains found for this trip.' : t.l.length ? t.l.length === 1 ? '1 planned change on this trip.' : `${t.l.length} planned changes on this trip.` : 'No planned changes found for this trip.'}</p>` + each_(t.l) + (lines.length ? `<div class="more">${lines.map(r => `<button data-shun="${r}">Find a way without the ${esc(nameR(r))}</button>`).join('')}</div><div id="wnew"></div>` : '') +
+        `<h3 class="grp">All other lines</h3>${rest.length ? each_(by(rest)) : '<p class="msg">No other planned changes found for this day.</p>'}${quiet.length ? `<details><summary>${quiet.length === 1 ? '1 smaller notice' : `${quiet.length} smaller notices`}</summary>${each_(by(quiet))}</details>` : ''}`;
+    }
+    h += `<p class="fine"><span>These are the MTA's notices for the subway, LIRR and Metro-North. It can add more until the day itself, and the times in this app do not include them.</span> <a class="ext" href="https://www.panynj.gov/path/en/planned-service-changes.html" target="_blank" rel="noopener">PATH planned changes</a></p>`;
+    const y = $('sb').scrollTop; sheet('Planned changes', h); $('sb').scrollTop = works.keep ? y : 0; const on = $('sb').querySelector('.wd [aria-current]'); if (on) on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.offsetLeft - 16; $('wday').onchange = e => e.target.value && works(e.target.value);
+  };
+  paint(); if (canLive && navigator.onLine !== false) { await live.refresh(new Set([...T.places[S.from].routes, ...T.places[S.to].routes, 'lrR1', 'mnR1'])); if ($('sheet').open && $('wday')) { works.keep = true; paint(); works.keep = false; } }
+}
+const each_ = l => l.map(a => `<details class="al plan"><summary data-raw><span>${signs(a.head)}</span></summary><p data-raw>${a.when ? `<b>${esc(a.when)}</b><br>` : ''}${signs(a.text) || ''}</p></details>`).join('');
+// The same trip on that day, kept away from a line with work on it
+function without(r) {
+  const s = when().s, day = works.day; let j = null; Timetable.shun = same_(r); try { j = base.plan(day, S.from, S.to, s, null, 4, 240, true); } finally { Timetable.shun = null; }
+  const el = $('wnew'); el.innerHTML = j ? `<div class="new"><p><b>Without the ${esc(nameR(r))}</b></p><p>${short(j)}. Arrives ${tm(j.arr)}.</p><button class="act wide" data-shunok="1">Show the steps</button></div>` : `<p class="msg">There is no other way without the ${esc(nameR(r))}.</p>`; without.j = j; el.scrollIntoView({ block: 'center' });
+}
+function shunSteps() { const j = without.j; S.now = false; S.day = works.day; S.time = [Math.floor(j.dep / 3600) % 24, Math.floor(j.dep / 60) % 60].map(x => String(x).padStart(2, '0')).join(':'); early = false; $('sheet').close(); location.hash = 'trains'; trains(); open_([j], 0); }
+// A line under the next train, from Wednesday on: this trip has work on it at the weekend
+function worksNote() {
+  if (!S.now || !live?.alerts.length || early || S.fromAt?.me || S.toAt?.me) return ''; const d = dow(clock().day); if (d && d < 3) return '';
+  const n = weekend().map(x => [x, worksFor.memo?.[x + S.from + S.to + live.at.alerts] ?? ((worksFor.memo ||= {})[x + S.from + S.to + live.at.alerts] = worksFor(x, 13 * 3600).l.length)]).find(x => x[1]); return n ? `<button class="al plan wn" data-act="works" data-d="${n[0]}"><b>Planned work this weekend</b> <span>${n[1] === 1 ? '1 change on this trip' : `${n[1]} changes on this trip`}</span></button>` : '';
+}
+
+// Feedback: words the rider types, sent only when they tap Send. Off until server.json says "feedback": true.
+function feedback(note = '') {
+  const t = feedback.t || '', k = feedback.k || 'bug';
+  sheet('Send feedback', `${note ? `<p class="msg" role="status">${note}</p>` : ''}<p>Tell Deepak what went wrong, or what you wish the app did.</p><div class="ch" role="group">${[['bug', 'Something is wrong'], ['idea', 'An idea'], ['other', 'Something else']].map(([v, n]) => `<button data-fk="${v}" aria-pressed="${v === k}">${n}</button>`).join('')}</div>
+<label class="fb"><span>Your message</span><textarea id="ftext" rows="6" maxlength="1500" placeholder="Which trip or screen was it?">${esc(t)}</textarea></label><div class="more"><button class="go" data-fk="send"${feedback.on ? ' disabled' : ''}>${feedback.on ? 'Sending…' : 'Send'}</button></div>
+<p class="fine"><span>Your message goes to the developer with the app version, the kind of phone and the language. Your name, account and location are not sent, so please do not write private things. It is deleted after 180 days.</span></p>`);
+  $('ftext').oninput = e => { feedback.t = e.target.value; };
+}
+async function sendFeedback() {
+  const text = (feedback.t || '').trim(); if (text.length < 4) return feedback('Write a few words first.'); if (feedback.on) return; if (navigator.onLine === false) return feedback('This needs internet. Your message stays here until you send it.');
+  feedback.on = true; feedback();
+  try {
+    const r = await fetch(SERVER + '/feedback', { method: 'POST', body: JSON.stringify({ kind: feedback.k || 'bug', text, app: VERSION + (APP ? ' Android' : IOS ? ' iPhone' : ' web'), lang: Lang.now }), signal: AbortSignal.timeout(12000) });
+    feedback.on = false; if (r.status === 429) return feedback('That is many messages in a short time. Try again in an hour.'); if (!r.ok) throw Error(r.status);
+    feedback.t = ''; sheet('Send feedback', '<p class="msg" role="status"><b>Thank you.</b> Your message was sent.</p><div class="more"><button data-fk="done">Close</button></div>');
+  } catch { feedback.on = false; feedback('This could not be sent. Check your internet and try again.'); }
+}
+function planTap(k) { if (k === 'meet') return void meet(); if (k === 'night') return nightWay(); if (k === 'new') return newbie(); if (k === 'under') { planTap('onway'); $('ug')?.scrollIntoView({ block: 'start' }); return; } if (k === 'usual') { usual.d = null; usual(); } else if (k === 'works') works(); else if (k === 'feedback') feedback(); else if (k === 'air') airport(); else if (k === 'wc') toilets(); else if (k === 'week') fares_(); else if (k === 'onway') { if (ride) rideSheet(); else if (trains.opts?.[0]) startRide(trains.opts[0]); else { location.hash = 'trains'; return; } $('sb').querySelector('[data-sh]')?.scrollIntoView({ block: 'center' }); } }
+document.addEventListener('click', e => {
+  const d = e.target.closest?.('[data-pa],[data-u],[data-wd],[data-shun],[data-shunok],[data-fk],[data-us]')?.dataset; if (!d || !T) return;
+  if (d.pa) planTap(d.pa); else if (d.u) usualTap(d.u); else if (d.wd) works(d.wd); else if (d.shun) without(d.shun); else if (d.shunok) shunSteps(); else if (d.us) openUsual(+d.us);
+  else if (d.fk === 'send') sendFeedback(); else if (d.fk === 'done') $('sheet').close(); else if (d.fk) { feedback.k = d.fk; feedback(); }
+});
+// Version 13: toilets, airports, what a week costs, and a shared trip
+let TOILETS = null; const loadToilets = () => loadToilets.on ||= fetch('toilets.json').then(r => r.json()).then(d => { TOILETS = d; if (!$('v-stations').hidden && !$('sheet').open) board(); }).catch(() => { loadToilets.on = null; });
+const hourName = m => tm((m % 1440) * 60);
+// Is it open at a moment (minutes after midnight)? null: nobody publishes the hours
+const wcOpen = (h, m) => h === 'sub' ? m >= 420 && m < 1140 && !(m >= 720 && m < 780) : h ? m >= h[0] && m < h[1] || m + 1440 < h[1] : null;
+const wcHours = h => h === 'sub' ? 'Open 7 am to 7 pm. Closed noon to 1 pm for cleaning.' : h ? `Open ${hourName(h[0])} to ${hourName(h[1])}.` : 'The hours are not published.';
+const wcAt = id => TOILETS ? T.places[id].stops.filter(s => TOILETS[s]).map(s => [s, ...TOILETS[s]]) : [];
+const wcState = h => { const o = wcOpen(h, clock().s / 60); return o === null ? '' : o ? '<b class="ok_">Open now</b>' : '<b class="no_">Closed now</b>'; };
+function wcLine(id) {
+  if (!TOILETS) { loadToilets(); return ''; } const l = wcAt(id); if (!l.length) return '';
+  return `<details class="acc y wc"><summary><span>Toilet in this station</span>${wcState(l[0][2])}</summary><ul>${l.map(([, at, h]) => `<li>${h === 'sub' ? '<b>Enter at</b> ' : ''}<span${h === 'sub' ? ' data-raw' : ''}>${esc(at)}</span><small>${wcHours(h)}</small></li>`).join('')}</ul></details>`;
+}
+async function toilets(at) {
+  await loadToilets(); if (!TOILETS) return sheet('Toilets', '<p class="msg">This could not be loaded. Try again with internet.</p>');
+  const from = at || S.fromAt || middle(S.from), l = Object.entries(TOILETS).map(([s, [w, h]]) => ({ s, w, h, m: metres(from, T.stops[s]) })).sort((a, b) => a.m - b.m), seen = new Set(), near = l.filter(x => !seen.has(x.s) && seen.add(x.s)).slice(0, 12);
+  sheet('Toilets', `<p>The nearest first, from ${at || S.fromAt?.me ? 'where you are' : esc(S.fromAs || plain(S.from))}.</p><div class="more"><button data-wc="me">Use my location</button></div>${near.map(x => `<button class="near wcn" data-wcs="${T.stops[x.s].c}"><b>${stop(x.s)}${SYS[T.stops[x.s].s] && T.stops[x.s].s !== 'sub' ? ` <em data-raw>${SYS[T.stops[x.s].s]}</em>` : ''}</b><span>${x.m < 60 ? 'here' : x.m < 3700 ? `${Math.max(1, Math.round(x.m * 1.3 / 80))} min walk` : `${(x.m / 1609).toFixed(1)} mi`}</span><small>${x.h === 'sub' ? 'Enter at ' : ''}<span${x.h === 'sub' ? ' data-raw' : ''}>${esc(x.w)}</span></small><small>${wcHours(x.h)} ${wcState(x.h)}</small></button>`).join('')}<p class="fine"><span>From the MTA's list of December 2026. A toilet can close without notice. PATH does not publish a list of toilets.</span> <a class="ext" href="https://www.mta.info/agency/new-york-city-transit/bathrooms" target="_blank" rel="noopener">MTA list</a></p>`);
+}
+
+// The list is drawn again every few seconds. When nothing changed it is left alone, and otherwise the focus goes back to the same button, so a screen reader does not lose its place.
+function paint(html) {
+  const l = $('list'); if (paint.h === html && paint.e && paint.e === l.firstElementChild) return;
+  const f = l.contains(document.activeElement) ? [...l.querySelectorAll('button,a,summary')].indexOf(document.activeElement) : -1; l.innerHTML = paint.h = html; paint.e = l.firstElementChild; if (f >= 0) l.querySelectorAll('button,a,summary')[f]?.focus({ preventScroll: true });
+}
+// Said by a screen reader once for each new trip, not at every redraw
+function announce(k, t) { if (announce.k !== k) { announce.k = k; $('said').textContent = t; } }
+
+// Airports. add: minutes from the last train or bus to the terminal, with a normal wait for the AirTrain. Fares and times read in December 2026.
+const AIR = {
+  JFK: { n: 'JFK', to: ['G06', 'H03', 'lr102'], add: 25, fee: 8.75, last: 'Take the AirTrain to your terminal', how: 'Follow the AirTrain signs. It stops at every terminal and takes 10 to 20 minutes with the wait. Pay $8.75 with the same card or phone at the gates.' },
+  EWR: { n: 'Newark', to: ['nj37953'], add: 20, fee: 0, last: 'Take the AirTrain to your terminal', how: 'Follow the AirTrain signs. Use your train ticket at the gates: the AirTrain is already paid.' },
+  LGA: { n: 'LaGuardia', t: { A: { y: 40.7726, x: -73.8855 }, B: { y: 40.7741, x: -73.8722 }, C: { y: 40.7698, x: -73.8627 } }, add: 5 },
+};
+let AIRP = load('air', { a: 'JFK', t: 'B', before: 120 }); const NJ_AIR = { nj107: 12.3, nj105: 17.25 };
+const airOut = (day, t) => day >= '2027-01-15' && dow(day) % 6 && t > 5 * 3600 && t < 15 * 3600;
+// The last trip that is there in time. by: seconds after midnight
+function lastBy(day, a, b, by) { for (const back of [2, 4, 7]) { const l = T.journeys(day, a, b, Math.max(0, by - back * 3600), 80, by).filter(j => j.arr <= by); if (l.length) return l.reduce((x, y) => y.dep > x.dep || y.dep === x.dep && y.arr < x.arr ? y : x); } return null; }
+function airWays(day, by) {
+  const A0 = AIR[AIRP.a], walk = S.fromAt ? Math.max(1, Math.round(metres(S.fromAt, middle(S.from)) * 1.3 / 80)) * 60 : 0, out = [];
+  if (A0.to) {
+    for (const z of A0.to) { const c = T.stops[z].c, j = c === S.from ? null : lastBy(day, S.from, c, by - A0.add * 60 - (AIRP.a === 'EWR' && airOut(day, by) ? 900 : 0)); if (!j) continue; const f = T.fare(j, day), nj = j.legs.filter(l => l.trip && T.sys(l.r) === 'njt'), p = nj.length ? NJ_AIR[nj[0].from] : 0; if (nj.length) f.more = f.more.filter(x => x !== 'NJ Transit'); out.push({ j, z, leave: j.dep - walk, walk, f, sum: f.total + A0.fee + (p || 0), open: f.more.length || nj.length && !p, nj: p, rail: j.legs.some(l => l.trip && isRail(l.r)) }); }
+    if (AIRP.a === 'JFK') { const sub = out.filter(x => !x.rail).sort((a, b) => b.leave - a.leave)[0], fast = out.filter(x => x.rail).sort((a, b) => b.leave - a.leave)[0]; return [sub, fast && (!sub || fast.leave > sub.leave + 480) ? fast : null].filter(Boolean); }
+  }
+  if (BUS && AIRP.a !== 'JFK') { MIX ||= new Mix(base, BUS); const z = A0.t ? A0.t[AIRP.t] : { y: 40.6905, x: -74.177 }, a = S.fromAt || { ...middle(S.from), stops: T.places[S.from].stops }, only = new Set(['sub', 'path']); let best = null;
+    for (let k = 40; k <= 300 && !best; k += 10) for (const o of MIX.find(T, day, a, z, Math.max(0, by - k * 60), HOL(), only)) if (o.last.bus && o.end <= by - A0.add * 60 * !!A0.t && (!best || o.start > best.start)) best = { ...o, a, b: z }; if (best) out.push({ mix: best, leave: best.start }); }
+  return out;
+}
+function airport() {
+  if (!BUS) loadBus().then(() => $('airr') && airport()); const c = clock(), p = AIRP; p.at ||= '17:00'; if (!(p.day >= c.day)) p.day = hhmm(p.at) * 60 - p.before * 60 - 7200 > c.s ? c.day : Timetable.shift(c.day, 1); keep('air', p); const L = AIR[p.a], fly = hhmm(p.at) * 60, name = `${L.n}${L.t ? ` Terminal ${p.t}` : ''}`; let day = p.day, by = fly - p.before * 60; if (by < 5400) { day = Timetable.shift(day, -1); by += 86400; }
+  const ways = day < c.day || day > T.meta.to ? [] : airWays(day, by), late_ = day === c.day, y = $('sb').scrollTop, open_ = $('airr') && $('sheet').open;
+  const way1 = (o, i) => {
+    let h, bill, st; if (o.mix) { h = [mixBadges(o.mix)]; bill = mixBill(o.mix) + '.'; st = airSteps(o); } else { h = o.j.legs.filter(l => l.trip).map(l => badge(l.r)); const ride = [[o.f.path, 'PATH'], [o.f.subway, 'subway'], [o.f.lirr, 'LIRR'], [o.f.mnr, 'Metro-North'], [o.nj, 'NJ Transit with AirTrain'], [L.fee, 'AirTrain']].filter(x => x[0]); bill = ride.map(([v, n]) => `${n} ${money(v)}`).join(' + ') + (o.open ? ' + your NJ Transit ticket (price not in this app)' : '') + (ride.length > 1 && !o.open ? `. ${money(o.sum)} in all.` : '.'); st = airSteps(o); }
+    const gone = late_ && o.leave < c.s; return `<div class="card air"><p class="${gone ? 'no_' : ''}"><small>${gone ? 'You should have left at' : 'Leave by'}</small><b class="big_">${tm(o.leave)}</b></p><p>${h.join('')}</p><p>Fare: ${bill}</p><details><summary>Show the steps</summary>${st}</details></div>`;
+  };
+  const note = p.a === 'LGA' ? p.t === 'A' ? 'The free Q70 bus does not stop at Terminal A.' : 'The Q70 bus is free. Get on at any door.' : p.a === 'EWR' ? `The Newark AirTrain is being replaced. On some weekdays buses run instead, so check before you go${ways.length && airOut(day, by) ? '. This plan has 15 more minutes for that' : ''}.` : 'Look at your ticket for the terminal. The AirTrain stops at all of them.';
+  sheet('Go to the airport', `<div class="ch a3" role="group" aria-label="Airport">${Object.entries(AIR).map(([k, v]) => `<button data-air="${k}" aria-pressed="${k === p.a}">${v.n}</button>`).join('')}</div>${L.t ? `<div class="ch a3" role="group" aria-label="Terminal">${Object.keys(L.t).map(k => `<button data-airt="${k}" aria-pressed="${k === p.t}">Terminal ${k}</button>`).join('')}</div>` : ''}
+<label class="wk">Flight date<input type="date" id="aday" value="${p.day}" min="${c.day}" max="${T.meta.to}"></label><label class="wk">Flight time<input type="time" id="atime" value="${p.at}"></label><label class="wk">Be at the airport before the flight<select id="abef">${[[90, '1 h 30 min'], [120, '2 hours'], [150, '2 h 30 min'], [180, '3 hours'], [240, '4 hours']].map(([v, n]) => `<option value="${v}"${v === p.before ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+<div id="airr"><p class="msg"><b>${esc(S.fromAt?.me ? Lang.tr('My location') : S.fromAs || plain(S.from))} → ${name}</b><br>There by ${tm(by % 86400)}.</p>${ways.length ? ways.map(way1).join('') : `<p class="msg">${!BUS && p.a !== 'JFK' ? 'Loading the buses…' : 'No way found that arrives in time.'}</p>`}</div><p class="msg">${note}</p>
+<p class="fine"><span>To start somewhere else, change From on the first screen. Airlines often ask for 2 hours, and 3 for a flight to another country. Take an earlier train if you have bags.</span> <a class="ext" href="${{ JFK: 'https://www.jfkairport.com', EWR: 'https://www.newarkairport.com', LGA: 'https://www.laguardiaairport.com' }[p.a]}" target="_blank" rel="noopener">Airport website</a></p>`); $('sb').scrollTop = open_ ? y : 0;
+  $('aday').onchange = e => { if (e.target.value) { p.day = e.target.value; airport(); } }; $('atime').onchange = e => { if (e.target.value) { p.at = e.target.value; airport(); } }; $('abef').onchange = e => { p.before = +e.target.value; airport(); };
+}
+function airSteps(o) {
+  const st = l => l.map((s, i) => `<div class="step"><i>${i + 1}</i><div><h3>${s.t}</h3><p>${s.d}</p>${s.leg ? `<details><summary>All stops</summary>${legHTML(s.leg)}</details>` : ''}</div></div>`).join('');
+  if (o.mix) return mixSteps(o.mix, AIRP.a === 'LGA' ? `Terminal ${AIRP.t}` : 'the terminal'); const l = o.walk ? [{ t: `Walk to ${stop(o.j.legs[0].from)}`, d: `About ${Math.round(o.walk / 60)} min.<br>${guide(S.fromAt, T.stops[o.j.legs[0].from])}` }] : []; l.push(...steps(o.j, true), { t: AIR[AIRP.a].last, d: AIR[AIRP.a].how }); return st(l);
+}
+
+// What a week costs. Prices from 3 January 2027 (panynj.gov/path fares) and the MTA's 7-day cap.
+const PRICE = { path: { one: 3.5, many: 3.35, half: 1.75, week: 46.25, month: 142 }, mta: { one: 3, half: 1.5, cap: 35, half_cap: 17.5 } };
+function fares_(o = fares_.o) {
+  if (!o) { o = { p: 10, m: 10, half: false }; if (USUAL) { const r = usualRuns(); o.p = r.filter(x => x.g.some(g => T.sys(g.r) === 'path')).length; o.m = r.filter(x => x.g.some(g => T.sys(g.r) === 'sub' && g.r !== 'SI')).length; if (!o.p && !o.m) o.p = o.m = 10; } } fares_.o = o;
+  const P = PRICE.path, M = PRICE.mta, w = [];
+  if (o.p) { w.push(o.half ? { n: 'Reduced fare', c: o.p * P.half, s: 'For 65 and over, or a disability, with the PATH reduced fare card.' } : { n: 'Pay each ride', c: o.p * P.one, s: 'Tap a bank card or phone, $3.50 a ride.' }); w.push({ n: '10, 20 or 40 trips', c: o.p * P.many, s: 'On a TAPP card, $3.35 a ride.' }, { n: '7-day pass', c: P.week, s: '$46.25, any number of rides.' }, { n: '30-day pass', c: P.month * 7 / 30, s: '$142 for 30 days, any number of rides.' }); w.sort((a, b) => a.c - b.c); }
+  const one = o.half ? M.half : M.one, cap = o.half ? M.half_cap : M.cap, sub = Math.min(o.m * one, cap), all = (w[0]?.c || 0) + sub, row = (n, k, v) => `<div class="wk cnt"><span id="c_${k}">${n}</span><span role="group" aria-labelledby="c_${k}"><button data-fh="${k}-" aria-label="Fewer"${v ? '' : ' disabled'}>−</button><b aria-live="polite">${v}</b><button data-fh="${k}+" aria-label="More">+</button></span></div>`;
+  const y = $('sheet').open && $('fh') ? $('sb').scrollTop : 0; sheet('What a week costs', `<div id="fh"></div><p>Count each way as one ride. A change inside the subway, or from subway to bus, is not a new ride.</p>${row('PATH rides in a week', 'p', o.p)}${row('Subway and bus rides in a week', 'm', o.m)}<button class="res al_" data-fh="half" role="switch" aria-checked="${o.half}"><span><b>I have a reduced fare</b><small>65 and over, or a disability.</small></span><i></i></button>
+<p class="msg"><b>The cheapest way: about ${money(all)} a week</b><br>About ${money(all * 30 / 7)} in 30 days.</p>${o.p ? `<h3 class="grp">PATH</h3><div class="rows fr">${w.map((x, i) => `<div${i ? '' : ' class="best"'}><b>${x.n}${i ? '' : ' <em>Cheapest</em>'}<small>${x.s}</small></b><span>${money(x.c)} a week</span></div>`).join('')}</div>` : ''}${o.m ? `<h3 class="grp">Subway and bus</h3><div class="rows fr"><div class="best"><b>Tap the same card or phone each time<small>${o.m * one >= cap ? `After ${money(cap)} in 7 days the rest is free. You save ${money(o.m * one - cap)}.` : `After ${money(cap)} in 7 days the rest is free. You reach that with ${Math.ceil(cap / one)} rides.`}</small></b><span>${money(sub)} a week</span></div></div>` : ''}
+<p class="fine"><span>PATH prices from 3 January 2027. PATH and the subway are paid apart. Express buses, LIRR, Metro-North and NJ Transit are not counted here.</span> <a class="ext" href="https://www.panynj.gov/path/en/fares.html" target="_blank" rel="noopener">PATH fares</a> <a class="ext" href="https://www.mta.info/fares-tolls" target="_blank" rel="noopener">MTA fares</a></p>`); $('sb').scrollTop = y;
+}
+function fareTap(k) { const o = fares_.o; if (k === 'half') o.half = !o.half; else o[k[0]] = Math.max(0, Math.min(60, o[k[0]] + (k[1] === '+' ? 1 : -1))); fares_(o); $('sb').querySelector(`[data-fh="${k}"]`)?.focus({ preventScroll: true }); }
+
+// I'm on my way. A link that family can open while this trip runs. The trip is locked on this phone (AES-GCM) and the key is only in the link,
+// after the #, which browsers never send. So the server holds something it cannot read. No position is sent: stations and times only.
+let TRIPS_ON = !!SERVER && load('trips', false); const b64 = b => url64(b), un64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const rand = n => b64(crypto.getRandomValues(new Uint8Array(n)));
+const shareURL = () => `${SITE}follow.html#${ride.share.id}.${ride.share.key}`;
+function shareBody(here) {
+  const zero = Date.now() / 1000 - now_(ride.day), leg = l => ({ b: T.routes[l.r].b, y: T.sys(l.r), c: T.routes[l.r].c, f: T.stops[l.from].n, t: T.stops[l.to].n, d: Math.round(zero + l.dep), a: Math.round(zero + l.arr) });
+  return { v: 1, to: ride.at?.me ? '' : ride.name, legs: trainsOf().map(leg), end: Math.round(zero + due() + (ride.tail || 0)), here: !!here };
+}
+// Sends only when a time or a train changed, or every four minutes. One at a time: a second call waits for the first
+function sendShare() {
+  const s = ride?.share; if (!s || !SERVER) return null; if (sendShare.on) return sendShare.on; const here = !!s.here, body = shareBody(here), now = Date.now(), k = JSON.stringify([body.to, body.here, body.legs.map(l => [l.b, l.f, l.t, Math.round(l.d / 60), Math.round(l.a / 60)])]); if (s.k === k && now - s.t < 240000 || s.bad && now - s.tried < 20000) return null; s.tried = now;
+  return sendShare.on = pushShare(s, body, k, here).finally(() => { sendShare.on = null; if (G.on === 'ride') rideNow(true); });
+}
+async function pushShare(s, body, k, here) {
+  const now = Date.now(); try {
+    const iv = crypto.getRandomValues(new Uint8Array(12)), key = await crypto.subtle.importKey('raw', un64(s.key), 'AES-GCM', false, ['encrypt']), box = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(body)))), all = new Uint8Array(12 + box.length); all.set(iv); all.set(box, 12);
+    const minutes = here ? 60 : Math.max(60, Math.min(480, Math.ceil((body.end - now / 1000) / 60) + 90)), r = await fetch(`${SERVER}/trip/${s.id}`, { method: 'PUT', headers: { Authorization: 'Bearer ' + s.pen, 'Content-Type': 'application/json' }, body: JSON.stringify({ body: b64(all), minutes }), signal: AbortSignal.timeout(12000) });
+    if (!r.ok) throw Error(r.status); if (ride?.share !== s) return; Object.assign(s, { k, t: now, bad: false }); keep('ride', ride);
+  } catch { s.bad = true; }
+}
+async function startShare() {
+  if (navigator.onLine === false) { startShare.note = 'This needs internet.'; return rideNow(true); } startShare.note = 'Making the link…'; ride.share = { id: rand(16), key: rand(16), pen: rand(32), t: 0 }; rideNow(true); await sendShare(); if (!ride?.share) return;
+  if (ride.share.bad) { ride.share = null; startShare.note = 'The link could not be made. Check your internet and try again.'; keep('ride', ride); return rideNow(true); } startShare.note = ''; rideNow(true); sendLink();
+}
+async function sendLink() {
+  const t = `${Lang.tr("I'm on my way")}. ${Lang.tr('Follow my trip here:')} ${shareURL()}`; if (window.Phone) return Phone.share(t); if (navigator.share) try { return await navigator.share({ text: t }); } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(t); startShare.note = 'Copied. Paste it into a message.'; } catch { startShare.note = shareURL(); } rideNow(true);
+}
+async function stopShare(quiet) {
+  const s = ride?.share || stopShare.late; if (!s || !SERVER) return; if (ride) { ride.share = null; keep('ride', ride); } if (!quiet) { startShare.note = 'Sharing has stopped. The link no longer shows your trip.'; rideNow(true); }
+  try { await fetch(`${SERVER}/trip/${s.id}`, { method: 'DELETE', headers: { Authorization: 'Bearer ' + s.pen }, signal: AbortSignal.timeout(12000), keepalive: true }); } catch { if (!quiet && ride) { startShare.note = 'There is no internet, so the link shows the old times until it ends by itself.'; rideNow(true); } }
+}
+function shareBox() {
+  if (!TRIPS_ON || !ride) return ''; const s = ride.share, note = startShare.note ? `<p class="msg" role="status">${esc(startShare.note)}</p>` : '';
+  return `<h3 class="grp">I'm on my way</h3>${note}` + (!s ? '<p>Family can follow this trip and see when you arrive. They see your stations and times, not where you are.</p><button class="act wide" data-sh="start">Share a link to this trip</button>' : `<p class="${s.bad ? 'dim' : 'ok'}">${s.bad ? 'The last change was not sent. It will try again.' : s.here ? 'They can see that you arrived.' : 'Your trip is being shared. Changes are sent while this app is open.'}</p><div class="two"><button data-sh="send">Send the link</button><button data-sh="stop">Stop sharing</button></div>${s.here ? '' : '<button class="act wide" data-sh="here">I have arrived</button>'}`);
+}
+document.addEventListener('click', e => {
+  const d = e.target.closest?.('[data-mt],[data-nt],[data-ny],[data-ug],[data-wc],[data-wcs],[data-air],[data-airt],[data-fh],[data-sh]')?.dataset; if (!d || !T) return;
+  if (d.mt) meetTap(d.mt); else if (d.nt) nightTap(d.nt); else if (d.ny) newTap(d.ny, e.target); else if (d.ug) ugTap(+d.ug); else if (d.wc) { const b = e.target; b.textContent = 'Finding you…'; findMe().then(at => toilets(at)).catch(() => { b.textContent = 'Location is off'; }); } else if (d.wcs) { put('stn', d.wcs); S.seg = 'rail'; $('sheet').close(); location.hash = 'stations'; board(); }
+  else if (d.air) { AIRP.a = d.air; airport(); } else if (d.airt) { AIRP.t = d.airt; airport(); } else if (d.fh) fareTap(d.fh); else if (d.sh === 'start') startShare(); else if (d.sh === 'send') sendLink(); else if (d.sh === 'stop') stopShare(); else if (d.sh === 'here') { ride.share.here = true; ride.share.k = ''; ride.share.bad = false; rideNow(true); }
+});
+// Meet in the middle: two people say where they are, and the app finds stations that both reach at about the same time
+let MEET = null; const LAND2 = new Set(['sub', 'path']);
+const whoAt = p => p.at ? { ...p.at } : middle(p.id), whoSays = p => p.at?.me ? 'My location' : p.at ? p.at.label : p.as || plain(p.id);
+const seedsOf = (p, t) => { const m = new Map(), add = (id, w) => { for (const s of T.places[id].stops) if (!(m.get(s) <= t + w)) m.set(s, t + w); }; if (p.at && A) for (const o of A.near(p.at, p.at.area, 4)) add(o.id, o.walk); else add(p.id, 0); return m; };
+function meetAt(a, b, day, t) {
+  const city = [a, b].every(p => ['sub', 'path'].includes(T.places[p.id].sys)), only = city ? LAND2 : Timetable.LAND, sides = [a, b].map(p => { const m = seedsOf(p, t), r = base.reach(day, m, only); return s => m.has(s) ? { t: m.get(s) } : r(s); });
+  const all = []; for (const P of Object.values(T.places)) { if (P.sys === 'fry') continue; const best = sides.map(f => P.stops.map(s => [s, f(s)]).filter(x => x[1]).sort((x, y) => x[1].t - y[1].t)[0]); if (!best[0] || !best[1]) continue; const [x, y] = best.map(q => (q[1].t - t) / 60); all.push({ id: P.id, x, y, score: Math.max(x, y) + .3 * Math.min(x, y) + .5 * Math.abs(x - y) }); }
+  all.sort((p, q) => p.score - q.score); const out = []; for (const o of all) { if (out.every(z => metres(middle(z.id), middle(o.id)) > 900)) out.push(o); if (out.length > 4) break; } return out;
+}
+async function meet() {
+  if (!A) await addresses(); MEET ||= { a: { id: S.from, as: S.fromAs, at: S.fromAt }, b: null, at: '' }; const m = MEET, c = clock(), t = m.at ? hhmm(m.at) * 60 : c.s, late = m.at && t < c.s, day = late ? Timetable.shift(c.day, 1) : c.day, l = m.b ? meetAt(m.a, m.b, day, t) : [];
+  const who = (k, p, t_) => `<button class="res mt" data-mt="${k}"><span><small>${t_}</small><b>${p ? esc(whoSays(p)) : 'Choose a station or an address'}</b></span></button>`, near = id => { const p = places.filter(x => T.stops[x.s].c === id).map(x => x.n); return p.length ? `<p>Near ${esc(p.slice(0, 2).join(', '))}</p>` : ''; };
+  sheet('Meet in the middle', `<p>Two people, two places. The app finds stations that both reach at about the same time.</p>${who('a', m.a, 'You start from')}${who('b', m.b, 'The other person starts from')}<label class="wk">You both leave at<input type="time" id="mtime" value="${m.at || `${String(Math.floor(c.s / 3600)).padStart(2, '0')}:${String(Math.floor(c.s / 60) % 60).padStart(2, '0')}`}"></label>${late ? '<p class="msg">That is tomorrow.</p>' : ''}` + (m.b ? l.length ? l.map((o, i) => `<div class="card air me2"><h3>${pn(o.id)}</h3><p>${badges(T.places[o.id].routes)}</p>${near(o.id)}<p><b>You: ${Math.round(o.x)} min</b><br><b>The other person: ${Math.round(o.y)} min</b></p><div class="two"><button data-mt="go${i}">Show my way</button><button data-mt="their${i}">Show their way</button></div><button class="lnk" data-mt="send${i}">Send this place</button></div>`).join('') + '<p class="fine"><span>The minutes include waiting for the train and use the printed timetable.</span></p>' : '<p class="msg">No station found that both can reach.</p>' : ''));
+  m.l = l; m.day = day; m.t = t; $('mtime').onchange = e => { if (e.target.value) { m.at = e.target.value; meet(); } };
+}
+function meetTap(k) {
+  if (k === 'a' || k === 'b') return pick('meet' + k); const m = MEET, o = m.l[+k.at(-1)], p = k.startsWith('their') ? m.b : m.a; if (!o) return;
+  if (k.startsWith('send')) return send_(`${Lang.tr('Let us meet at')} ${T.places[o.id].name}.\n${Lang.tr(whoSays(m.a))}: ${Math.round(o.x)} min\n${Lang.tr(whoSays(m.b))}: ${Math.round(o.y)} min\n${SITE}`, 'Send this place');
+  put('from', p.id, p.as, p.at); put('to', o.id); S.now = !m.at; if (m.at) { S.day = m.day; S.time = m.at; } count = 8; early = false; sel = null; remember(); $('sheet').close(); location.hash = 'trains'; trains();
+}
+async function send_(t, title) { if (window.Phone) return Phone.share(t); if (navigator.share) try { return await navigator.share({ text: t }); } catch (e) { if (e.name === 'AbortError') return; } let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch {} sheet(title, `<p class="msg">${ok ? 'Copied. Paste it into a message.' : 'Select the text and copy it into a message.'}</p><p class="words" data-raw>${esc(t)}</p>`); }
+
+// Night route: the trip with the least changing, walking outside and waiting on platforms, even when it is not the quickest
+const atNight = s => s >= 21.5 * 3600 || s < 5 * 3600;
+const waits = j => { let n = 0; const L = j.legs; L.forEach((l, i) => { if (!l.trip) return; let w = 0, k = i + 1; while (k < L.length && !L[k].trip) w += L[k++].walk; if (L[k]) n += Math.max(0, L[k].dep - l.arr - w); }); return n; };
+const outside = j => j.legs.reduce((n, l) => n + (!l.trip && l.outside && l.outside !== 2 ? l.walk : 0), 0);
+const calmCost = (j, t) => (j.arr - j.dep) / 60 + 8 * (j.trains - 1) + 2 * outside(j) / 60 + 1.5 * waits(j) / 60 + .35 * (j.dep - t) / 60;
+function calm(day, t) {
+  const list = T.journeys(day, S.from, S.to, t, 10).filter(j => j.dep < t + 4500); for (let k = 0; k < 4; k++) { const j = T.plan(day, S.from, S.to, t + k * 900, null, 4, 1500); if (j) list.push(j); } if (!list.length) return null;
+  for (const j of T.options(day, S.from, S.to, t, list[0])) list.push(j); return list.reduce((a, b) => calmCost(b, t) < calmCost(a, t) - .5 ? b : a);
+}
+const calmSays = j => { const w = Math.round(waits(j) / 60), o = Math.round(outside(j) / 60), n = j.trains - 1; return [n ? n === 1 ? '1 change' : `${n} changes` : 'No change', ...(n ? [`${w} min waiting on platforms`] : []), o ? `${o} min walk outside` : 'No walk outside between trains']; };
+function nightWay() {
+  const w = when(), c = clock(), now = S.now, go = !now || atNight(c.s), t = go ? w.s : 23 * 3600, day = w.day, j = S.from === S.to ? null : calm(day, t), q = j && T.plan(day, S.from, S.to, t, null, 4, 0), z = j && lastGood(day, S.from, S.to, now && go ? c.s : 72000), home = HOME && !HOME[2] && HOME[0] !== S.to && HOME[0] !== S.from; nightWay.j = j;
+  sheet('Night route', `<p>The trip with the fewest changes, the least walking outside and the shortest waits. It is not always the quickest.</p><p class="msg"><b>${esc(S.fromAs || plain(S.from))} → ${esc(S.toAs || plain(S.to))}</b>${go ? '' : '<br>For 11 pm tonight.'}</p>${home ? '<div class="more"><button data-nt="home">Go to my home instead</button></div>' : ''}` +
+    (j ? `<div class="card air"><p><small>Leave at</small><b class="big_">${tm(j.dep)}</b></p><p>${j.legs.filter(l => l.trip).map(l => badge(l.r)).join('')} Arrives ${tm(j.arr)}</p><ul class="fx">${calmSays(j).map(x => `<li>${x}</li>`).join('')}</ul>${q && q.arr < j.arr - 120 && !sameWay(q, j) ? `<p>The quickest way arrives ${Math.round((j.arr - q.arr) / 60)} min sooner, but it has ${calmSays(q)[0].toLowerCase()}.</p>` : ''}<div class="more"><button data-nt="steps">Show the steps</button></div></div>` : '<p class="msg">No trains found for this trip.</p>') +
+    `<h3 class="grp">Last good train tonight</h3>${z ? `<p class="msg"><b>The ${tm(z.dep)}.</b> ${esc(z.why)}</p>` : '<p class="msg">This trip has trains all night with no long gap.</p>'}${z ? '<div class="more"><button data-nt="warn">Warn me before the last train</button></div>' : ''}<h3 class="grp">At night</h3><ul class="fx"><li>Wait near the middle of the platform. The conductor rides in the middle of most subway trains.</li><li>Check the letter or number on the train. Many lines change after 10 pm.</li><li>If you feel unsafe, call 911 or use the Help Point on the platform.</li></ul><p class="fine"><span>The app compares changes, walks and waits. It does not know how safe a street or a station is.</span></p>`);
+}
+const nightNote = (w, j) => !atNight(w.s) || !j ? '' : '<button class="act wide nt" data-nt="open"><b>Night route</b><small>Fewer changes, less waiting, and the last good train</small></button>';
+function nightTap(k) { if (k === 'open') nightWay(); else if (k === 'home') { put('to', HOME[0], HOME[1]); remember(); trains(); nightWay(); } else if (k === 'steps' && nightWay.j) { if (S.now && !atNight(clock().s)) { S.now = false; S.day = clock().day; S.time = '23:00'; trains(); } open_([nightWay.j], 0); } else if (k === 'warn' && trains.opts[0]) { sel = { key: S.from + S.to, list: trains.opts, i: 0, auto: true }; alerts(inTime(trains.opts[0])); } }
+
+// New to New York: short lessons, and extra help inside the steps of every trip while it is on
+let NEW = load('new', false);
+const LESSONS = [
+  ['How to pay', ['Tap a bank card, a phone or a watch at the gate. You do not need to buy a ticket for the subway or the bus.', 'Use the same card or phone every time. After $35 in 7 days the rest of the week is free.', 'PATH is a separate railroad. You tap and pay again when you change between PATH and the subway.', 'For NJ Transit, LIRR and Metro-North, buy the ticket in their app or at a machine before you board.']],
+  ['Uptown and downtown', ['Uptown means north, where the street numbers get bigger. Downtown means south, where they get smaller.', 'In other parts of the city the sign names a place, such as Manhattan or Brooklyn.', 'Read the sign before you go in. Some entrances serve only one direction, and you would pay again to cross over.']],
+  ['Local and express', ['A local train stops at every station. An express skips some.', 'Check that your train stops where you get off. This app only shows trains that do.', 'On the subway map, a black dot is a local stop and a white dot is an express stop too.']],
+  ['Which train to take', ['Follow the letter or the number, not only the color. Lines with the same color go to different places.', 'Look at the front or side of the train. It shows the letter or number and the last station.', 'Two different trains can use the same platform, so read the sign on each one.']],
+  ['Changing trains', ['Follow the signs with the letter or number of your next train. If you stay inside the gates, you do not pay again.', 'On weekends and late at night many lines run differently. Look at Planned changes before you go.']],
+  ['On the platform and the train', ['Stand behind the yellow line, and let people get off first.', 'If the doors are closing, wait for the next train.', 'If you drop something on the tracks, never climb down. Ask a worker for help.']],
+  ['If you need help', ['Tap I\'m lost at the top. It shows where you are and the way home.', 'The Help Point on the platform calls a worker. In an emergency, call 911.', 'For questions about the subway, call 511.']],
+];
+function newbie() { sheet('New to New York', `<label class="sw"><span><b>Help me in every trip</b><small>Adds simple explanations to the steps of each trip.</small></span><input type="checkbox" role="switch" id="newon"${NEW ? ' checked' : ''}></label>${LESSONS.map(([h, l], i) => `<details class="acc ls"${newbie.o === i ? ' open' : ''}><summary><span>${h}</span></summary><ul class="fx">${l.map(x => `<li>${x}</li>`).join('')}</ul>${canSpeak() ? `<div class="more gb"><button data-ny="${i}">Read aloud</button></div>` : ''}</details>`).join('')}`); $('newon').onchange = e => { NEW = e.target.checked; keep('new', NEW); }; }
+// Reads what is on the screen, already in the rider's language
+const aloud = l => speak(l.map(x => x.replace(/\s+/g, ' ').trim().replace(/[^.!?।。:]$/, '$&.')).join(' ').replace(/\|/g, ' '), true);
+function newTap(k, el) { if (aloud.on === k) { aloud.on = ''; window.Phone?.hush?.(); window.speechSynthesis?.cancel(); el.textContent = 'Read aloud'; return; } for (const b of $('sb').querySelectorAll('[data-ny]')) b.textContent = 'Read aloud'; aloud.on = k; el.textContent = 'Stop reading'; aloud(k === 'steps' ? [...$('sb').querySelectorAll('.step')].flatMap(s => [s.querySelector('h3').innerText, ...[...s.querySelectorAll('p,.nw li')].filter(p => !p.closest('.leg')).map(p => p.innerText)]) : [el.closest('details').querySelector('summary').innerText, ...[...el.closest('details').querySelectorAll('li')].map(x => x.innerText)]); }
+// Does another line run on these tracks now? Then say which one not to take, and if this train is an express
+function sideLines(l) {
+  const net = T.net(when().day), near = i => net[i].some(t => Math.abs(t.b - l.trip.b) < 3600), mine = l.L.s.slice(l.i, l.j + 1), wrong = new Set(); let skip = 0;
+  for (const [li, a] of T.at[l.from] || []) { const L = T.lines[li]; if (L.r === l.r || L.d !== l.L.d || T.sys(L.r) !== T.sys(l.r)) continue; const z = L.s.indexOf(l.to, a); if (z < 0 && L.s[a + 1] && !near(li)) continue; if (z > 0) { if (near(li)) skip = Math.max(skip, z - a - (mine.length - 1)); } else if (a < L.s.length - 1) wrong.add(L.r); }
+  for (const [li, a] of T.at[l.from] || []) wrong.delete(T.lines[li].s.indexOf(l.to, a) > 0 ? T.lines[li].r : ''); return { skip, wrong: [...wrong].slice(0, 4) };
+}
+function newTips(j, l) {
+  if (!NEW) return ''; const i = j.legs.indexOf(l), sys = T.sys(l.r), before = j.legs.slice(0, i).filter(x => x.trip).at(-1), out = j.legs.slice(j.legs.indexOf(before) + 1, i).some(x => x.outside), t = [], day = when().day;
+  if (sys === 'sub') { if (before && T.sys(before.r) === 'sub' && !out) t.push('Stay inside the gates. You do not pay again.'); else if (before && T.sys(before.r) === 'sub') t.push('Tap the same card or phone again. The change is free within 2 hours.'); else t.push('Tap your bank card or phone at the gate. One ride costs $3.00.'); }
+  if (sys === 'path') t.push(before && T.sys(before.r) === 'path' ? 'Stay inside the gates. You do not pay again.' : `Tap your bank card or phone at the gate. One ride costs ${money(day >= '2027-01-03' ? 3.5 : 3.25)}.${j.legs.some(x => x.trip && T.sys(x.r) === 'sub') ? ' The subway is paid apart.' : ''}`);
+  const s = sys === 'sub' ? signOf(l.from, l.L.d) : ''; if (s) t.push(`Follow the sign ${s}.${s === 'Uptown' ? ' Uptown means north.' : s === 'Downtown' ? ' Downtown means south.' : ''}`); if (sys === 'path') t.push(`Look for the PATH sign for ${l.L.d ? 'New Jersey' : 'New York'}.`);
+  if (sys === 'sub') { const { skip, wrong } = sideLines(l); if (skip > 0) t.push(skip === 1 ? 'This train is faster: it skips 1 stop on the way.' : `This train is faster: it skips ${skip} stops on the way.`); if (wrong.length) t.push(`<span>Do not take</span> ${wrong.map(r => badge(r)).join('')} <span>here. It does not stop where you get off.</span>`); }
+  return t.length ? `<ul class="nw">${t.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
+}
+
+// Underground: the stops of this train, by the clock. When the train is late the rider taps the stop they are at, and the times move. No signal needed.
+function under_(p, now) {
+  if (p.at !== 'ride' && p.at !== 'wait') return ''; const l = p.l, z = l.s.indexOf(l.to), n = p.at === 'ride' ? Math.max(0, l.at.findIndex(x => x > now) - 1) : 0; under_.l = l;
+  return `<h3 class="grp" id="ug">Underground</h3>${navigator.onLine === false ? '<p class="msg">There is no signal. These are the last known times.</p>' : ''}<p class="tip">${p.at === 'ride' ? 'This works with no signal. If the train is late, tap the stop you are at, and the times move.' : 'These are the stops of your train. On the train this works with no signal.'}</p><div class="card ug">${l.s.slice(n, z + 1).map((s, i) => { const k = n + i; return `<button data-ug="${k}"${p.at === 'ride' ? '' : ' disabled'} class="${k === z ? 'z' : p.at === 'ride' && !i ? 'now' : ''}"><span>${tm(l.at[k])}</span><b>${stop(s)}</b>${k === z ? '<small>Get off here</small>' : p.at === 'ride' && !i ? '<small>Last stop passed</small>' : ''}</button>`; }).join('')}</div>`;
+}
+function ugTap(k) { const l = under_.l; if (!ride || !(l?.at[k] >= 0)) return; const d = now_(ride.day) - l.at[k]; l.at = l.at.map(x => x + d); l.arr = l.at[l.s.indexOf(l.to)]; l.fix = true; for (const x of [...G.said]) if (/^o/.test(x)) G.said.delete(x); storeRide(); rideNow(true); }
+
+// How late is it usually? GitHub checks the live trains every quarter of an hour and counts, for each line, kind of day and hour. Nothing about riders is in it.
+let LATE = null; const LATE_URL = 'https://raw.githubusercontent.com/CrunckCode/n-indicator/late-data/late.json';
+const loadLate = () => loadLate.on ||= fetch(LATE_URL).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { if (d?.v === 1 && d.c) { LATE = d; keep('late', d); } }).catch(() => { LATE ||= load('late', null); setTimeout(() => { loadLate.on = null; }, 6e5); });
+const lateKind = d => { const w = dow(d); return base.meta.hol[d] ? 'U' : w === 0 ? 'U' : w === 6 ? 'S' : 'W'; };
+function lateSays(r, day, s) { if (s >= 86400) { day = Timetable.shift(day, 1); s -= 86400; } const h = Math.floor(s / 3600), x = LATE?.c[`${r}|${lateKind(day)}|${h}`]; if (!x) return null; const n = x.n.reduce((a, b) => a + b, 0); return n < 30 || x.d < 3 ? null : { n, d: x.d, h, ok: Math.round((x.n[0] + x.n[1]) / n * 10), bad: Math.round((x.n[3] + x.n[4]) / n * 10) }; }
+function lateBox(j, day) {
+  loadLate(); if (!LATE) return ''; const seen = new Set(), l = j.legs.filter(x => x.trip && !seen.has(x.r) && seen.add(x.r)).map(x => [x, lateSays(x.r, day, x.dep)]); if (!l.some(x => x[1])) return '';
+  return `<details class="acc lt"><summary><span>How late is it usually?</span></summary>${l.map(([x, o]) => `<p>${badge(x.r)} ${o ? `<b>${o.ok} of 10 trains are less than 5 min late.</b> <span>${o.bad ? `${o.bad} of 10 are more than 10 min late.` : 'Almost none are more than 10 min late.'}</span><small>Between ${hourName(o.h * 60)} and ${hourName((o.h + 1) * 60)}, from ${o.n} checks on ${o.d} days.</small>` : '<small>Not enough checks yet for this hour.</small>'}</p>`).join('')}</details>`;
+}
+
 const views = ['trains', 'stations', 'map', 'more'];
 function show() {
   const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'trains';
@@ -1045,7 +1422,7 @@ $('list').onclick = e => {
   else if (a === 'map') { other = null; sel = { key: S.from + S.to, list: trains.opts, i: 0, auto: true }; plain_ = false; $('map').querySelector('#hl')?.remove(); location.hash = 'map'; }
   else if (a === 'alerts') { if (trains.opts[0]) { sel = { key: S.from + S.to, list: trains.opts, i: 0, auto: true }; alerts(inTime(trains.opts[0])); } }
   else if (a === 'next') { const b = e.target.closest('[data-act]'); S.now = false; S.day = b.dataset.d; S.time = [Math.floor(b.dataset.s / 3600) % 24, Math.floor(b.dataset.s / 60) % 60].map(x => String(x).padStart(2, '0')).join(':'); trains(); }
-  else if (a === 'share') share(trains.opts[0]); else if (a === 'guide') { if (trains.opts[0]) guideTo(trains.opts[0]); }
+  else if (a === 'works') works(e.target.closest('[data-act]').dataset.d); else if (a === 'share') share(trains.opts[0]); else if (a === 'guide') { if (trains.opts[0]) guideTo(trains.opts[0]); }
   else if (a) { if (a === 'later') count += 10; else if (a === 'day') { early = true; count = 999; } else { early = false; count = 8; } trains();
     if (a === 'day') { const n = when().s, i = shown.findIndex(x => x.dep >= n); document.querySelector(`[data-j="${i}"]`)?.scrollIntoView({ block: 'center' }); } }
 };
@@ -1057,6 +1434,7 @@ document.querySelector('.tools').onclick = e => { const b = e.target.closest('bu
   if (b.dataset.z) size(W * b.dataset.z, ...at(m.clientWidth / 2, m.clientHeight / 2)); else if (b.dataset.go === 'all') size(0, VB[0] + VB[2] / 2, VB[1] + VB[3] / 2); else size(Math.max(m.clientWidth * 2.6, 1500), ...(b.dataset.go === 'har' ? [420, 1870] : [1330, 1380]), 0, 0, true); };
 $('lost').onclick = () => T && lost(); $('homeb').onclick = () => T && pick('home'); $('workb').onclick = () => T && pick('work'); $('voice').onchange = e => { setVoice(!!e.target.value); if (voice) speak('Voice is on.'); };
 $('lang').onchange = e => { keep('lang', e.target.value); location.reload(); };
+$('size').onchange = e => { const z = e.target.value; keep('size', z); if (z) document.documentElement.dataset.size = z; else delete document.documentElement.dataset.size; };
 $('theme').onchange = e => { const v = e.target.value; keep('theme', v); if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme; window.Phone?.look?.(v); tint(); };
 // The phone's top bar takes the color of the header
 const night = matchMedia('(prefers-color-scheme: dark)'), tint = () => { const t = load('theme', ''); document.querySelector('meta[name=theme-color]').content = (t ? t === 'dark' : night.matches) ? '#0D1C36' : '#0F2C59'; };
@@ -1078,6 +1456,7 @@ async function start(d) {
     saved = saved.filter(t => T.places[t[0]] && T.places[t[1]]);
     if (d?.S) { Object.assign(S, d.S); count = d.count; early = d.early; ['mi', 'slow', 'tw', 'ta'].forEach((k, i) => $(k).value = d.t[i]); }
     if (HOME && !T.places[HOME[0]]) HOME = null; if (WORK && !T.places[WORK[0]]) WORK = null; { const r = load('ride', null); if (T.places[r?.to] && r.legs?.every(l => T.stops[l.from] && T.stops[l.to]) && now_(r.day) < Math.max(...r.legs.map(l => l.arr || 0)) + 5400) { ride = r; watchMe(true); } } setTimeout(loadSigns, 600);
+    if (USUAL && !(T.places[USUAL.t?.[0]] && T.places[USUAL.t?.[1]])) { USUAL = null; keep('usual', null); } setTimeout(tellUsual, 3000);
     show(); if (ride) loadExits().then(tick); poll(); freshMe(); if (APP) fromBrowser(); else signedIn(back_); setTimeout(loadBus, 1500); setTimeout(findServer, 900); setTimeout(loadExits, 300);
   } catch (e) { console.error(e); $('list').innerHTML = '<p class="msg">The timetable did not load. Check your connection and open the app again.</p>'; }
 }

@@ -1,0 +1,20 @@
+// Tests feedback and shared trips: npm install --no-save miniflare@4, then node test-more.mjs
+import { accountServer } from './fake.mjs';
+let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n, x); }, PAGE = 'https://crunckcode.github.io';
+const { m, db } = await accountServer({}), go = async (method, path, { body, key, ip = '1.1.1.1', origin = PAGE } = {}) => { const r = await m.dispatchFetch('http://x' + path, { method, headers: { ...(origin ? { Origin: origin } : {}), 'CF-Connecting-IP': ip, ...(key ? { Authorization: 'Bearer ' + key } : {}) }, ...(body !== undefined ? { body: typeof body === 'string' ? body : JSON.stringify(body) } : {}) }); return { s: r.status, b: await r.json() }; };
+const good = { kind: 'bug', text: "The map is empty at Harrison; DROP TABLE users; <script>'", app: '12.0 Android', lang: 'es' };
+ok('feedback is taken', (await go('POST', '/feedback', { body: good })).s === 200); let row = await db.prepare('SELECT * FROM feedback').first(); ok('kept word for word', row.text === good.text && row.app === '12.0 Android' && row.lang === 'es' && Object.keys(row).join() === 'id,at,kind,text,app,lang');
+for (const [n, b] of Object.entries({ words: 'hi', nul: 'null', kind: { ...good, kind: 'x' }, short: { ...good, text: ' a ' }, long: { ...good, text: 'x'.repeat(1501) }, number: { ...good, text: 5 } })) ok('refused: ' + n, (await go('POST', '/feedback', { body: b, ip: '2.2.2.2' })).s === 400);
+ok('other pages may not send', (await go('POST', '/feedback', { body: good, origin: 'https://example.com' })).s === 403); ok('nobody can read it', (await go('GET', '/feedback')).s === 404);
+let last; for (let i = 0; i < 6; i++) last = await go('POST', '/feedback', { body: good, ip: '3.3.3.3' }); ok('a flood is stopped', last.s === 429); ok('others still can', (await go('POST', '/feedback', { body: good, ip: '4.4.4.4' })).s === 200);
+await db.prepare('UPDATE feedback SET at = 5 WHERE id = 1').run(); await go('POST', '/feedback', { body: good, ip: '5.5.5.5' }); ok('old messages are deleted', !(await db.prepare('SELECT * FROM feedback WHERE id = 1').first()));
+const id = 'A'.repeat(22), key = 'k'.repeat(43), t = { body: 'c2VjcmV0', minutes: 60 }, P = '/trip/' + id;
+ok('a trip is kept', (await go('PUT', P, { body: t, key })).s === 200); let g = await go('GET', P, { ip: '9.9.9.9' }); ok('family can read it', g.s === 200 && g.b.body === t.body && g.b.ago < 5 && Object.keys(g.b).join() === 'body,ago');
+ok('it can be changed', (await go('PUT', P, { body: { ...t, body: 'bmV3' }, key })).s === 200 && (await go('GET', P)).b.body === 'bmV3');
+ok('not by someone else', (await go('PUT', P, { body: t, key: 'z'.repeat(43) })).s === 403 && (await go('DELETE', P, { key: 'z'.repeat(43) })).s === 404 && (await go('PUT', P, { body: t })).s === 401);
+for (const [n, b] of Object.entries({ words: 'hi', size: { ...t, body: 'x'.repeat(4001) }, html: { ...t, body: '<b>' }, time: { ...t, minutes: 9999 }, none: { minutes: 5 } })) ok('trip refused: ' + n, (await go('PUT', P, { body: b, key })).s === 400);
+ok('a wrong address', (await go('GET', '/trip/short')).s === 404 && (await go('GET', '/trip/' + 'B'.repeat(22))).s === 404); ok('other pages may not', (await go('GET', P, { origin: '' })).s === 403);
+ok('ended by the traveller', (await go('DELETE', P, { key })).s === 200 && (await go('GET', P)).s === 404);
+for (let i = 0; i < 21; i++) last = await go('PUT', '/trip/' + String(i).padStart(22, 'C'), { body: t, key, ip: '6.6.6.6' }); ok('a flood of trips is stopped', last.s === 429); await m.dispose();
+const q = await accountServer({}, { MINUTE_MS: '20' }), send = (method, o = {}) => q.m.dispatchFetch('http://x' + P, { method, headers: { Origin: PAGE, Authorization: 'Bearer ' + key }, ...o }); await send('PUT', { body: JSON.stringify({ ...t, minutes: 10 }) }); const a = (await send('GET')).status; await new Promise(r => setTimeout(r, 400)); ok('a trip ends by itself', a === 200 && (await send('GET')).status === 404); await q.m.dispose();
+console.log('bad', bad); process.exitCode = bad ? 1 : 0;

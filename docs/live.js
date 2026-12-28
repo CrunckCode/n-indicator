@@ -58,7 +58,9 @@ class Live {
       const a = e.alert; if (!a) continue; const m = a['transit_realtime.mercury_alert'] || {}, ents = a.informed_entity || [];
       const routes = [...new Set(ents.filter(x => pre || /^MTA ?(SBWY|NYCT)$|^MTASBWY$/.test(x.agency_id || 'MTASBWY')).map(x => x.route_id || x.trip?.route_id).filter(Boolean).map(x => pre ? pre + 'R' + x : x))], stops = [...new Set(ents.map(x => x.stop_id).filter(Boolean).map(s => pre ? pre + s : s.replace(/[NS]$/, '')))];
       const kind = m.alert_type || ''; if (!routes.length && !stops.length) continue;
-      out.push({ id: e.id, kind, plan: /planned_work/.test(e.id) || /^planned/i.test(kind), head: pick(a.header_text), text: pick(a.description_text), when: pick(m.human_readable_active_period), routes, stops, on: (a.active_period || []).map(p => [+p.start || 0, +p.end || Infinity]) });
+      // Line and station together: a notice about the A at one station is not about the C there
+      const pairs = ents.filter(x => pre || /^MTA ?(SBWY|NYCT)$|^MTASBWY$/.test(x.agency_id || 'MTASBWY')).map(x => [x.route_id || x.trip?.route_id, x.stop_id]).filter(x => x[0]).map(([r, s]) => [pre ? pre + 'R' + r : r, !s ? '' : pre ? pre + s : s.replace(/[NS]$/, '')]);
+      out.push({ id: e.id, kind, ents: pairs, plan: /planned_work/.test(e.id) || /^planned/i.test(kind), head: pick(a.header_text), text: pick(a.description_text), when: pick(m.human_readable_active_period), routes, stops, on: (a.active_period || []).map(p => [+p.start || 0, +p.end || Infinity]) });
     }
     return out;
   }

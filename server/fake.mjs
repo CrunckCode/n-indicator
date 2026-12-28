@@ -1,6 +1,6 @@
 // A pretend Google and a database for the tests. Nothing here runs on the real server.
 import { Miniflare, Response } from 'miniflare';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 const here = new URL('.', import.meta.url).pathname, b64 = s => Buffer.from(s).toString('base64url');
 /** The whole server with accounts on. g: what the pretend Google answers: { sub, email, and anything to spoil } */
 export const accountServer = async (g, more = {}, port) => {
@@ -13,7 +13,7 @@ export const accountServer = async (g, more = {}, port) => {
       const [sub, email, nonce] = JSON.parse(Buffer.from(q.get('code'), 'base64url')); return new Response(JSON.stringify({ id_token: ['h', b64(JSON.stringify({ iss: 'https://accounts.google.com', aud: 'our-app', exp: Date.now() / 1000 + 3600, sub, email, name: 'Rider ' + sub, nonce, ...g.spoil })), 's'].join('.') }));
     },
   });
-  const db = await m.getD1Database('DB'), sql = readFileSync(here + 'migrations/0001_accounts.sql', 'utf8').replace(/--.*$/gm, '');
+  const db = await m.getD1Database('DB'), sql = readdirSync(here + 'migrations').sort().map(f => readFileSync(here + 'migrations/' + f, 'utf8')).join('\n').replace(/--.*$/gm, '');
   for (const s of sql.split(';')) if (s.trim()) await db.prepare(s).run();
   return { m, db };
 };

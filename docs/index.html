@@ -22,6 +22,7 @@
 <header>
   <h1><svg viewBox="96 80 326 348" aria-hidden="true"><clipPath id="lg"><path d="M0 0H302V512H0Z"/></clipPath><path d="M134 390V158L344 390" fill="none" stroke="#fff" stroke-width="62" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#lg)"/><path d="M344 390V226" fill="none" stroke="#FF5A3C" stroke-width="62" stroke-linecap="round"/><path d="M344 88a70 70 0 1 0 0 140a70 70 0 1 0 0-140Zm0 43a27 27 0 1 1 0 54a27 27 0 1 1 0-54Z" fill="#FF5A3C" stroke="none" fill-rule="evenodd"/></svg>N-Indicator</h1>
   <button id="lost"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.300"/></svg>I'm lost</button>
+  <button id="me" hidden></button>
   <nav id="nav" aria-label="Sections">
     <a href="#trains"><svg viewBox="0 0 24 24"><path d="M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM4 11h16M8 18l-2 3M16 18l2 3M8 14.6h.1M16 14.6h.1"/></svg>Trains</a>
     <a href="#stations"><svg viewBox="0 0 24 24"><path d="M3 5h18v11H3ZM7 9h6M7 12h10M12 16v5"/></svg>Stations</a>
@@ -44,13 +45,16 @@
         <button id="save" aria-pressed="false" aria-label="Save this trip"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.2L12 17.1l-5.6 3.1L7.6 14 3 9.600l6.3-.8Z"/></svg></button>
       </div>
     </div>
+    <div id="hello"></div>
     <div id="onway"></div>
+    <div id="usual"></div>
     <div id="hs"></div>
     <div id="trips" class="chips"></div>
     <div id="bells"></div>
     <div id="live"></div>
     <div id="note"></div>
-    <div id="list" aria-live="polite"><p class="load">Loading the timetable…</p></div>
+    <p id="said" class="vh" role="status"></p>
+    <div id="list"><p class="load">Loading the timetable…</p></div>
   </section>
   <section id="v-stations" hidden>
     <div class="ask"><button id="stn" class="pick"><small>Station, address or bus</small><b></b></button></div>
@@ -63,12 +67,27 @@
     <div id="map" tabindex="0" aria-label="Rail map. Tap a station to see its trains."></div>
   </section>
   <section id="v-more" hidden>
-    <div class="chips jump" id="jump"><button data-to="h-acc" id="j-acc" hidden>Account</button><button data-to="h-set">Settings</button><button data-to="h-pl">Famous places</button><button data-to="h-fare">Fares</button><button data-to="h-taxi">Taxi</button><button data-to="h-help">Help</button><button data-to="h-about">About</button></div>
+    <div class="chips jump" id="jump"><button data-to="h-acc" id="j-acc" hidden>Account</button><button data-to="h-plan">Plan ahead</button><button data-to="h-set">Settings</button><button data-to="h-pl">Famous places</button><button data-to="h-fare">Fares</button><button data-to="h-taxi">Taxi</button><button data-to="h-help">Help</button><button data-to="h-about">About</button></div>
     <div id="acc" hidden><h2 id="h-acc">Account</h2><div id="acc-b"></div></div>
+    <div class="rows pa tour"><button data-pa="new"><b>New to New York</b><span>How it all works, step by step</span></button><a href="features.html"><b>What this app can do</b><span>Every feature in simple words</span></a></div>
+    <h2 id="h-plan">Plan ahead</h2>
+    <div class="rows pa">
+      <button data-pa="usual"><b>My usual trip</b><span>A warning before you leave</span></button>
+      <button data-pa="works"><b>Planned changes</b><span>Weekend work, or any date</span></button>
+      <button data-pa="air"><b>Go to the airport</b><span>JFK, Newark or LaGuardia</span></button>
+      <button data-pa="onway" id="owb" hidden><b>I'm on my way</b><span>A link family can follow</span></button>
+      <button data-pa="under"><b>Underground mode</b><span>Your stops, with no signal</span></button>
+      <button data-pa="night"><b>Night route</b><span>Fewer changes, less waiting</span></button>
+      <button data-pa="meet"><b>Meet in the middle</b><span>A fair place for two people</span></button>
+      <button data-pa="wc"><b>Toilets</b><span>In stations near you</span></button>
+      <button data-pa="week"><b>What a week costs</b><span>The cheapest way to pay</span></button>
+      <button data-pa="feedback" id="fbk" hidden><b>Send feedback</b><span>A problem or an idea</span></button>
+    </div>
     <h2 id="h-set">Settings</h2>
     <div class="taxi">
-      <label>Language<select id="lang"><option value="en">English</option><option value="es">Español</option><option value="hi">हिन्दी</option></select></label>
+      <label>Language<select id="lang"><option value="en">English</option><option value="es">Español</option><option value="hi">हिन्दी</option><option value="zh">简体中文</option></select></label>
       <label>Look<select id="theme"><option value="">Same as phone</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      <label>Text size<select id="size"><option value="">Normal</option><option value="1">Large</option><option value="2">Extra large</option></select></label>
       <label>Voice directions<select id="voice"><option value="">Off</option><option value="1">On</option></select></label>
     </div>
     <div class="rows sets"><div><b>Home, for the way back</b><button class="lnk" id="homeb">Set my home</button></div><div><b>Work</b><button class="lnk" id="workb">Set my work</button></div></div>
@@ -87,7 +106,7 @@
     <h2 id="h-help">Service changes and help</h2><div id="help" class="rows"></div>
     <div id="install"></div>
     <h2 id="h-about">About</h2>
-    <div class="credit"><span><svg viewBox="96 80 326 348" aria-hidden="true"><clipPath id="lg2"><path d="M0 0H302V512H0Z"/></clipPath><path d="M134 390V158L344 390" fill="none" stroke="#fff" stroke-width="62" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#lg2)"/><path d="M344 390V226" fill="none" stroke="#FF5A3C" stroke-width="62" stroke-linecap="round"/><path d="M344 88a70 70 0 1 0 0 140a70 70 0 1 0 0-140Zm0 43a27 27 0 1 1 0 54a27 27 0 1 1 0-54Z" fill="#FF5A3C" stroke="none" fill-rule="evenodd"/></svg></span><p><b>N-Indicator</b><br>Developed by <b>Deepak Chaudhary</b><br><small>Version 11.0</small></p></div>
+    <div class="credit"><span><svg viewBox="96 80 326 348" aria-hidden="true"><clipPath id="lg2"><path d="M0 0H302V512H0Z"/></clipPath><path d="M134 390V158L344 390" fill="none" stroke="#fff" stroke-width="62" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#lg2)"/><path d="M344 390V226" fill="none" stroke="#FF5A3C" stroke-width="62" stroke-linecap="round"/><path d="M344 88a70 70 0 1 0 0 140a70 70 0 1 0 0-140Zm0 43a27 27 0 1 1 0 54a27 27 0 1 1 0-54Z" fill="#FF5A3C" stroke="none" fill-rule="evenodd"/></svg></span><p><b>N-Indicator</b><br>Developed by <b>Deepak Chaudhary</b><br><small>Version 14.0</small></p></div>
     <p class="fine" id="about"></p>
   </section>
 </main>
@@ -97,6 +116,8 @@
 <script src="live.js"></script>
 <script src="addr.js"></script>
 <script src="bus.js"></script>
+<script src="mix.js"></script>
+<script src="watch.js"></script>
 <script src="guide.js"></script>
 <script src="account.js"></script>
 <script src="app.js"></script>

@@ -12,7 +12,7 @@ This guide has two parts: how to use the app, and how it was built.
 
 **Android**
 
-1. Copy `install/N-Indicator-version-11.apk` to the phone, or download it there.
+1. Copy `install/N-Indicator-version-14.apk` to the phone, or download it there.
 2. Tap the file. If the phone asks, allow installing from that app.
 3. On a Samsung phone, Auto Blocker may stop it. Turn it off in Settings, Security and privacy, Auto Blocker, install the app, then turn it on again.
 4. Open N-Indicator.
@@ -52,22 +52,45 @@ This guide has two parts: how to use the app, and how it was built.
 - The colored box says if you will make the train: **walk**, **hurry**, or **take the next one**.
 - **I'm lost** (top of the screen) says where you are, points to the nearest station and shows the way home. Set your home once.
 - **I am on the train** or **Start this trip** follows your trip. If you miss the train, pass your stop or a line has a problem, it offers a new way. You can also tell it yourself with the buttons under **Plans changed?**
-- **Turn on voice** reads the directions aloud in English, Spanish or Hindi. The phone needs a voice for that language.
+- **Turn on voice** reads the directions aloud in English, Spanish, Hindi or Chinese. The phone needs a voice for that language.
 
 - **Report a problem** (on a station page and under the arrow) tells other riders that it is crowded, an entrance is closed or an elevator is not working. Others see it when two people say the same. It shows only once the small server is turned on; `CLAUDE.md` part 14 explains how.
 
 Keep the app open for the arrow, the voice and the trip. The arrow is least accurate between tall buildings and does not work underground, so trust the street names and signs first.
 
+## Plan ahead
+
+Under **Fares & more**, Plan ahead:
+
+- **My usual trip.** Save the trip, the days and the time. Before you leave, the app checks your lines and warns you when there is a problem. On Android this works with the app closed. On iPhone it shows at the top of the first screen while the app is open.
+- **Planned changes.** The work the MTA has announced for the weekend or any date, first for your trip and then for all lines. "Find a way without" gives another route.
+- **Go to the airport.** Choose JFK, Newark or LaGuardia, and the date and time of the flight. The app says when to leave, each step, and the full fare with the AirTrain. It starts from the From station on the first screen.
+- **I'm on my way.** Start a trip, then tap **Share a link to this trip** and send the link to family. They see your trains and when you arrive, not where you are. Nothing is shared before you tap it, and it ends by itself. It appears once Deepak has turned it on.
+- **Toilets.** The stations with a toilet, nearest first, with the entrance and the hours. It is also on each station's page.
+- **What a week costs.** Count your PATH and subway rides, and the app shows the cheapest way to pay.
+- **Underground mode.** The stops of your train and where to get off, with no signal. If the train is late, tap the stop you are at, and the times move. The phone buzzes before your stop while the app is open.
+- **Night route.** The trip with fewer changes, less walking outside and shorter waits, and the last good train. From 9:30 pm it is also on the Trains screen.
+- **Meet in the middle.** Say where you both start. The app lists stations that both reach at about the same time.
+- **Send feedback.** Tell Deepak about a problem or an idea. It appears once Deepak has turned it on.
+
+**New to New York** is at the top of Fares & more: short lessons, and a switch that adds simple explanations to every trip. **Read aloud** on a trip reads its steps in your language.
+
+**How late is it usually?** appears on a trip after a few days of counting. GitHub does the counting for free, every quarter of an hour.
+
+When it helps, the Trains screen also offers **Bus and train together** in one trip.
+
+A page that describes every feature: https://crunckcode.github.io/n-indicator/features.html
+
 ## The other screens
 
 - **Stations:** the next trains at any station. It also has nearby buses and Citi Bike, elevators and street exits.
 - **Map:** the city map and a suburbs map. Tap a station to see its trains.
-- **Fares & more:** ticket prices, a taxi estimate, famous places, language (English, Spanish, Hindi), light or dark look, home and work, help numbers and the About section.
+- **Fares & more:** ticket prices, a taxi estimate, famous places, language (English, Spanish, Hindi, Chinese), light or dark look, text size, home and work, help numbers and the About section.
 - **Home and work:** set both under Fares & more. Two buttons, Home to Work and Work to Home, then come first on the Trains screen.
 
 ## An account, if you want one
 
-You never need one to find a train. If you tap Continue with Google under Fares & more, Account, your saved trips, home, work and settings are kept safe and come back when you sign in on another phone.
+You never need one to find a train. If you tap Continue with Google on the first screen, or under Fares & more, Account, your saved trips, home, work and settings are kept safe and come back when you sign in on another phone.
 
 - **Sign out** leaves your trips on the phone.
 - **Delete account** deletes your account and everything in it, for good. You can also do it on the web: https://crunckcode.github.io/n-indicator/delete-account.html
@@ -101,7 +124,7 @@ The Account section appears once Deepak has turned accounts on.
 
 ## Privacy
 
-Your location and the addresses you type stay on the phone. If you make an account, your name, email, saved trips, home, work and settings are also kept on our server until you delete it, but not where you have been. The other exceptions are the Google Maps and Street photo links, which send the place to Google, messages you choose to share, and rider reports. A report sends the station and your choice, not your name or location, and is deleted within a day. The full text is at https://crunckcode.github.io/n-indicator/privacy.html
+Your location and the addresses you type stay on the phone. If you make an account, your name, email, saved trips, home, work and settings are also kept on our server until you delete it, but not where you have been. The other exceptions are the Google Maps and Street photo links, which send the place to Google, messages you choose to share, feedback you send, and rider reports. Feedback sends your words, the app version, the kind of phone and the language, and is deleted after 180 days. A report sends the station and your choice, not your name or location, and is deleted within a day. The full text is at https://crunckcode.github.io/n-indicator/privacy.html
 
 ---
 
@@ -115,7 +138,7 @@ Deepak decided what the app should do, tried each version and asked for changes.
 
 ## Step by step
 
-Versions 1 to 9.2 were made on 26 December 2026, and versions 10 and 11 on 28 December. Each version was finished and tested before the next one began.
+Versions 1 to 9.2 were made on 26 December 2026, and versions 10 to 14 on 28 December. Each version was finished and tested before the next one began.
 
 | Version | What Deepak asked for | What was added |
 | --- | --- | --- |
@@ -134,6 +157,9 @@ Versions 1 to 9.2 were made on 26 December 2026, and versions 10 and 11 on 28 De
 | 10 | "Near the station we still cannot find the exact point" | Entrance finder, I'm lost, will I make it, new route when plans change, voice |
 | 10.1 | Rider reports | Reports through a small server, which can also give iPhones live PATH times |
 | 11 | Accounts and saved data | Sign in with Google, trips and settings that follow you to a new phone, home and work, account deletion, a privacy page |
+| 12 | All the ideas from the list, a page for every feature, and log in on the front page | Usual trip warning, planned changes, bus and train in one trip, feedback, the features page |
+| 13 | The rest of the first list | Airport mode, station toilets, what a week costs, I'm on my way, larger text, screen reader support, Chinese |
+| 14 | Things the official app does not have | New to New York, underground mode, night route, meet in the middle, how late it usually is |
 
 ## Where the information comes from
 
