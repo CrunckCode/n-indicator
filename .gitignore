@@ -31,3 +31,5 @@ server/node_modules/
 server/.wrangler/
 server/package*.json
 .dev.vars
+# Google client secret downloads
+client_secret*.json
