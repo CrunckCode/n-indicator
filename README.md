@@ -33,6 +33,35 @@ Some differences: the widget and alerts with the app closed are Android only, an
 
 Timetables and live times are published by the MTA, the Port Authority (PATH), NJ Transit, NYC Ferry and Citi Bike. Addresses come from the Overture Maps Foundation. Station entrances and streets: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). `docs/exits.json` and `docs/streets.json` contain OpenStreetMap data and are available under the [Open Database License](https://opendatacommons.org/licenses/odbl/). Subway entrances also use New York State open data. N-Indicator is not connected with any of them, or with m-Indicator.
 
+## APIs
+
+None of the transit feeds needs an API key.
+
+### Outside APIs
+
+| API | Used for | Format |
+| --- | --- | --- |
+| [MTA GTFS Realtime](https://www.mta.info/developers) | Live subway, LIRR and Metro-North times | Protocol Buffers |
+| [MTA service alerts and elevator feed](https://www.mta.info/developers) | Delays, planned work, elevators out of service | JSON |
+| Port Authority `ridepath.json` and PATH incidents | Live PATH times and notices | JSON |
+| NYC Ferry GTFS Realtime | Live ferry times (Android app only) | Protocol Buffers |
+| [Citi Bike GBFS](https://citibikenyc.com/system-data) | Bikes and docks at each station | JSON |
+| [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect) | Optional sign in | OAuth 2.0 |
+| [Google Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) | Opens walking directions in Google Maps | Link |
+
+### Our own server API
+
+Runs on Cloudflare Workers (`server/`).
+
+| Endpoint | What it does |
+| --- | --- |
+| `GET /path`, `GET /news` | Passes on the PATH feeds, so the website can read them |
+| `GET /reports`, `POST /report` | Rider reports |
+| `POST /feedback` | Sends a message to the developer |
+| `GET`, `PUT`, `DELETE /trip/<id>` | A shared trip, encrypted on the phone |
+| `GET /in`, `GET /back`, `POST /session`, `POST /out` | Sign in and sign out |
+| `GET /data`, `PUT /data`, `DELETE /account` | Saved trips and settings, and account deletion |
+
 ## What is in this repository
 
 | Folder | What it holds |
