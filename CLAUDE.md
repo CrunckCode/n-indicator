@@ -483,7 +483,7 @@ Deepak: toilets on maps are often hard to find, or closed. So the app says which
 - **Parks** close most toilets at 4 pm in winter and later in warm months; the city does not say how much later. Then the app says "It may still be open". Toilets marked seasonal count as closed from November to March. These months are our estimate.
 - **What a rider says** stays on the phone (`ni-wc-mine`: closed for 12 hours, not found for 90 days). Others see it when two networks agree, for 12 hours. The position is never sent.
 
-**Turn on sharing these reports** (Deepak, once): in `server/` run `npx wrangler@4 deploy`. Then add `"toilets": true` to `docs/server.json`, commit and push. Until then the buttons work on the phone only.
+**Sharing these reports** is on since 29 December 2026: the server was deployed, and `docs/server.json` has `"toilets": true`. Take that out to turn it off; the buttons then work on the phone only.
 
 ## 23. Version 19: search, and a Menu that fits on one screen
 
