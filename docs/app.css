@@ -302,6 +302,13 @@ dialog{border-radius:22px 22px 0 0}.bar{padding:18px 16px 10px}.bar h2{font-size
 @media(max-width:350px){.when #now,.when #later{font-size:14px;padding:0 4px}#step,#save{width:42px}}
 :root[data-size="2"] .taxi{grid-template-columns:1fr}#board h2+.acc{margin-top:10px}
 .in+.msg{margin-top:12px}.ext{text-decoration:none}
+/* Version 18: toilets near you */
+.wf{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.wf button{min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px;padding:0 14px}.wf button[aria-pressed=true]{background:var(--tint);color:var(--blue);border-color:var(--blue)}
+.un_{color:var(--dim)}.gv small{display:block;font-size:14px;color:var(--dim);margin-top:2px}.gv small span{display:inline;font-size:inherit;margin:0}.wb>small:first-child{margin:0 0 2px;font-weight:600}.gv .no_{color:var(--red)}.gv small b{display:inline;font-size:14px;letter-spacing:0}
+.go_{display:block;width:100%;min-height:50px;margin:12px 0 0;border:0;border-radius:12px;background:var(--blue);color:#fff;color:light-dark(#fff,#0B121E);font-weight:700;font-size:16px;padding:8px 14px}
+.wt{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}.wt i{font-style:normal;font-size:13px;font-weight:600;padding:2px 9px;border-radius:9px;background:var(--soft);color:var(--ink)}
+.wbk{margin:0 0 12px!important}.wh_ h3{margin:0;font-size:22px;line-height:1.25}.wh_ small{display:block;color:var(--dim);font-size:15px}.wh_ p{margin:6px 0 12px}.wh{list-style:none;margin:0;padding:0}.wh li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}.wh li[aria-current]{font-weight:700}
+.wd{margin-top:14px}
 
 /* Version 19: a search in the header and on top of the Menu, six tiles for what riders need most, and the rest folded away.
    The word N-Indicator leaves the header by itself when there is no room: it wraps to a second line that is cut off. */

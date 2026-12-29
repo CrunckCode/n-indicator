@@ -12,7 +12,7 @@ This guide has two parts: how to use the app, and how it was built.
 
 **Android**
 
-1. Copy `install/N-Indicator-version-17.apk` to the phone, or download it there.
+1. Copy `install/N-Indicator-version-19.apk` to the phone, or download it there.
 2. Tap the file. If the phone asks, allow installing from that app.
 3. On a Samsung phone, Auto Blocker may stop it. Turn it off in Settings, Security and privacy, Auto Blocker, install the app, then turn it on again.
 4. Open N-Indicator.
@@ -77,7 +77,7 @@ In **Menu**, On the way:
 
 - **I'm on my way.** Start a trip, then tap **Share a link to this trip** and send the link to family. They see your trains and when you arrive, not where you are. Nothing is shared before you tap it, and it ends by itself. It appears once Deepak has turned it on.
 - **Underground mode.** The stops of your train and where to get off, with no signal. If the train is late, tap the stop you are at, and the times move. The phone buzzes before your stop while the app is open.
-- **Toilets.** The stations with a toilet, nearest first, with the entrance and the hours. It is also on each station's page.
+- **Toilets.** The nearest toilet that should be open now, in parks, libraries, stations and public buildings, with an arrow that leads you there. Say "It is closed" or "I cannot find it", and the app shows the next one.
 
 In **Menu**, Money: **Fares**, **What a week costs** and **Yellow taxi estimate**.
 
@@ -152,7 +152,7 @@ Deepak decided what the app should do, tried each version and asked for changes.
 
 ## Step by step
 
-Versions 1 to 9.2 were made on 26 December 2026, versions 10 to 14 on 28 December, and versions 15 to 17 in the evening of the same day. Each version was finished and tested before the next one began.
+Versions 1 to 9.2 were made on 26 December 2026, versions 10 to 14 on 28 December, and versions 15 to 17 in the evening of the same day, and versions 18 and 19 on 29 December. Each version was finished and tested before the next one began.
 
 | Version | What Deepak asked for | What was added |
 | --- | --- | --- |
@@ -177,6 +177,7 @@ Versions 1 to 9.2 were made on 26 December 2026, versions 10 to 14 on 28 Decembe
 | 15 | A professional page to log in, with Google and email | The log in page, and a code by email instead of a password |
 | 16 | A very professional interface that is easy to understand | Clearer trip cards and steps, and a menu with short groups |
 | 17 | A login page from where everything starts | The log in page is the first screen, and you can go on without an account |
+| 18 | Toilets are hard to find in New York, and often closed | The nearest toilet that should be open, an arrow to it, and the next one when it is closed |
 | 19 | A simpler app, or a search for its features | A search that understands everyday words, and a Menu that fits on one screen |
 
 ## Where the information comes from
