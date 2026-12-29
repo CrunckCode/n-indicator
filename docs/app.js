@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('ni-' + k)) ?? d; } catch { return d; } };
 const keep = (k, v) => { try { localStorage.setItem('ni-' + k, JSON.stringify(v)); } catch {} if (k === 'saved' || Account.KEYS.includes(k)) keep.told?.(); };
 { const t = load('theme', ''); if (t) document.documentElement.dataset.theme = t; window.Phone?.look?.(t); const z = load('size', ''); if (z) document.documentElement.dataset.size = z; }
-const VERSION = '22.0';
+const VERSION = '22.1';
 let T, A, live, places = [], tracks, sel = null, plain_ = false, mapReady, count = 8, shown = [], early = false;
 const S = { from: 'PHAR', to: 'PWTC', fromAs: '', toAs: '', fromAt: null, toAt: null, fromPin: '', toPin: '', stn: 'PHAR', stnAt: null, seg: 'rail', now: true, day: '', time: '' };
 let ACC = null, stepOn = load('step', false);
@@ -112,7 +112,7 @@ const walking = j => j.legs.filter(l => l.outside === 1 || l.outside === 3).redu
 const changes = j => j.legs.slice(1).filter(l => l.trip).map(l => { const n = j.legs.indexOf(l), b = j.legs[n - 1]; return stop(b.trip ? b.to : b.from); });
 function way(o, i, day, on) {
   const w = walking(o), L = o.legs.filter(l => l.trip);
-  return `<button class="tr way" data-o="${i}"${on ? ' aria-current="true"' : ''}><span class="t">${tms(o.dep)}</span><span class="m">${L.map(l => badge(l.r)).join('')}${tags(o)}</span><span class="r">${tm(o.arr)}<small>${dur(o.arr - o.dep)}</small></span><span class="d">Via ${stop(o.legs.find(l => l.outside)?.[S_path(o)] || L.at(-1).from)}${w ? `, ${Math.round(w / 60)} min walk` : ''}</span><span class="r"><small>${mi(o)} · ${cost(T.fare(o, day))}</small></span></button>`;
+  return `<button class="tr way" data-o="${i}"${on ? ' aria-current="true"' : ''}><span class="t">${tms(o.dep)}</span><span class="m">${L.map(l => badge(l.r)).join('')}${tags(o)}</span><span class="r">${tm(o.arr)}<small>${dur(o.arr - o.dep)}</small></span><span class="d">Via ${stop(o.legs.find(l => l.outside)?.[S_path(o)] || L.at(-1).from)}${w ? `, ${Math.round(w / 60)} min walk` : ''}</span><span class="d">${mi(o)} · ${cost(T.fare(o, day))}</span></button>`;
 }
 const S_path = o => { const l = o.legs.find(x => x.outside); return l && T.stops[l.from].s === 'path' ? 'from' : 'to'; };
 // With an address, a way that ends in a walk to some other station first is left out: the station list covers it
@@ -125,14 +125,17 @@ function nextDay(w) {
 const sameWay = (a, b) => { const k = j => j.legs.filter(l => l.trip).map(l => l.from + '>' + l.to).join(); return k(a) === k(b); };
 const ground = o => T.distance(o) + (S.fromAt && ends?.pick ? ends.pick.from.m * 1.3 : 0) + (S.toAt && ends?.pick ? ends.pick.to.m * 1.3 : 0), mi = o => `${(ground(o) / 1609).toFixed(1)} mi`;
 // Every way worth showing, with the quickest and the shortest among them named
+const lineKey = o => [o.dep, o.arr, ...o.legs.filter(l => l.trip).map(l => l.r)].join();
 function ways(day, t, j) {
   const list = byDoor(day, t, j), fits = o => o && !((S.toAt && !o.legs.at(-1).trip) || (S.fromAt && !o.legs[0].trip)), add = o => { if (!list.some(x => sameWay(x, o))) list.push(o); };
   const q = T.plan(day, S.from, S.to, t, null, 4, 0), s = T.shortest(day, S.from, S.to, t, !!(S.fromAt || S.toAt)), least = () => Math.min(...list.map(ground));
   if (fits(q) && q.arr <= j.arr - 60) add(q); if (T.systems(S.from, S.to)) { const r = T.plan(day, S.from, S.to, t, null, 4, 240, true); if (fits(r) && r.arr <= Math.min(...list.map(o => o.arr)) - 300) add(r); } if (fits(s) && s.arr < j.arr + 3600 && ground(s) < least() - 80) add(s);
+  // The same trains at the same times with only another station to change at: keep the one with the shortest walk
+  for (let i = list.length - 1; i > 0; i--) { const n = list.findIndex((x, k) => k !== i && lineKey(x) === lineKey(list[i]) && (!k || walking(x) <= walking(list[i]))); if (n >= 0) list.splice(i, 1); }
   const a = Math.min(...list.map(o => o.arr)), m = least(), fast = list.find(o => o.arr < a + 60), short = list.filter(o => ground(o) < m + 80).sort((x, y) => x.arr - y.arr)[0];
   for (const o of list) { o.fast = o === fast; o.short = o === short; } return [list[0], ...list.slice(1).sort((x, y) => (y.fast * 2 + y.short) - (x.fast * 2 + x.short))];
 }
-const tags = o => (o.fast ? '<span class="tg f">Fastest</span>' : '') + (o.short ? '<span class="wt">Shortest</span>' : '');
+const tags = o => (o.fast ? '<span class="tg f">Fastest</span>' : '') + (o.short ? '<span class="tg">Shortest</span>' : '');
 const ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const ICON = { walk: ic('M12 2 20 21l-8-4-8 4Z'), steps: ic('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'), map: ic('m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15M15 6v15'), bell: ic('M6 9a6 6 0 0 1 12 0c0 6 2.500 7 2.500 7h-17S6 15 6 9M10 20a2.200 2.200 0 0 0 4 0'), share: ic('M12 15V3M8 7l4-4 4 4M5 12v8h14v-8'), say: ic('M4 9v6h4l5 4V5L8 9ZM16.500 8.500a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12') };
 // The trip at a glance: one bar for each train, as long as the ride, with dots for the walks between them
@@ -159,7 +162,7 @@ function trains() {
   const go = (k, i, n) => `<button data-act="${k}">${ICON[i]}<span>${n}</span></button>`;
   // The next train answers four questions in this order: when it goes, when I am there, which trains, and what it costs
   const hero = early ? '' : `<div class="next"><button class="hero" data-j="0"><span class="top"><span class="lv_"><small>${S.now && left < 5940 ? 'Leaves in' : 'Leaves at'}</small>${S.now && left < 5940 ? `<span class="big">${mins(left)}<small>min</small></span>` : `<span class="big">${tms(j.dep)}</span>`}</span><span class="ar_"><small>${tail() ? 'At the door' : 'Arrives'}</small><b>${tm(j.arr + tail())}</b></span></span><span class="fr_"><b>${tm(j.dep)} from ${stop(L[0].from)}</b>${mark(L[0])}</span>${lead() ? `<span class="by_">Leave by ${tm(j.dep - lead())}</span>` : ''}${strip_(j)}<span class="ft_"><span>${dur(j.arr + tail() - j.dep + lead())}</span><span>${L.length > 1 ? L.length === 2 ? '1 change' : `${L.length - 1} changes` : 'No change'}</span><span>${cost(f)}</span></span>${opts.length > 1 ? `<span class="tgs">${tags(j)}<span>${mi(j)}</span></span>` : ''}</button>${S.now ? `<div class="gos"><button data-act="guide">${ICON.walk}<span><b>Guide me to the train</b><small>The right entrance, and if you will make it</small></span></button></div>` : ''}<div class="acts"><button data-j="0">${ICON.steps}<span>Steps</span></button>${go('map', 'map', 'Map')}${go('alerts', 'bell', 'Alerts')}${go('share', 'share', 'Share')}</div></div>`;
-  const others = nightNote(w, j) + worksNote() + (!early && opts.length > 1 ? `<h2>Other ways to go</h2><div class="card">${opts.slice(1).map((o, i) => way(o, i + 1, w.day)).join('')}</div>` : ''), rows = shown.map((x, i) => (i || early) && (i < 5 || count > 8) ? row(x, i, w.s) : '').join(''); // the next one and four later ones; Later trains shows more
+  const others = nightNote(w, j) + worksNote() + (!early && opts.length > 1 ? `<h2>Other ways to go</h2><div class="card">${opts.slice(1).map((o, i) => way(o, i + 1, w.day)).join('')}</div>` : ''), above = new Set(opts.map(lineKey)), rows = shown.map((x, i) => [x, i]).filter(([x, i]) => early || i && !above.has(lineKey(x))).slice(0, count > 8 ? 1e3 : 4).map(([x, i]) => row(x, i, w.s)).join(''); // four later ones, without those already above; Later trains shows more
   bar();
   paint(door() + (stepOn ? liftNote(j) : '') + hero + others + (rows && !early ? '<h2>Later</h2>' : '') + (rows ? `<div class="card">${rows}</div>` : '') + `<div class="more">${early ? '<button data-act="now">Back to the next trains</button>' : '<button data-act="later">Later trains</button><button data-act="day">Whole day</button>'}</div>` + '<div id="alt"></div>'); alt(w, j); announce(S.from + S.to + w.day + (S.now ? '' : w.s), `${tm(j.dep)} from ${plain(S.from)}. Arrives ${tm(j.arr)}.`);
 }
@@ -190,7 +193,7 @@ function liftNote(j) {
   if (!ACC) return ''; const seen = [...new Set(j.legs.filter(l => l.trip).flatMap(l => [l.from, l.to]))], mta = seen.filter(s => ACC.at[s]), { on } = outs([]), rows = [], done = new Set(), names = seen.filter(s => !['sub'].includes(T.stops[s].s)).map(s => SYS[T.stops[s].s]);
   if (on && when().day === clock().day) for (const s of mta) for (const x of outs([s]).l) if (x.ada && x.out && !done.has(x.n)) { done.add(x.n); rows.push(`<p><b>${stop(s)}.</b> <span>Elevator out of service:</span> <span data-raw>${esc(x.serves)}.</span>${backAt(x.out)}</p>`); }
   const no = [...new Set(names)].filter(Boolean), tail_ = no.length ? ` Elevator news is not in this app for ${no.join(' and ')}.` : '';
-  return rows.length ? `<div class="lifts bad"><p><b>Check the elevators before you go.</b></p>${rows.join('')}</div>` : `<div class="lifts"><p>${on ? mta.length ? 'Step-free all the way. The MTA reports no subway elevator out of service on this trip.' : 'Step-free all the way.' : 'Step-free all the way when the elevators are working. Live elevator status shows in the Android app.'}${tail_}</p></div>`;
+  return rows.length ? `<div class="lifts bad"><p><b>Check the elevators before you go.</b></p>${rows.join('')}</div>` : `<div class="lifts"><p>${on ? mta.length ? 'Step-free all the way. The MTA reports no subway elevator out of service on this trip.' : 'Step-free all the way.' : 'Step-free all the way when the elevators are working. Live elevator status is not available right now.'}${tail_}</p></div>`;
 }
 // One line about a station, and its elevators
 function access(id) {
@@ -198,7 +201,7 @@ function access(id) {
   const lines = s => badges(T.stops[s].routes), say_ = !yes.length && !part.length ? 'Not step-free' : yes.length === P.stops.length ? 'Step-free station' : 'Step-free for some trains only';
   const which = yes.length === P.stops.length || !yes.length && !part.length ? '' : `<p>${[...yes.map(s => `${lines(s)} step-free`), ...part.map(s => `${lines(s)} ${half(s)} only`), ...P.stops.filter(s => !ACC.ok[s]).map(s => `${lines(s)} not step-free`)].join('<br>')}</p>`;
   if (!l.length && !which) return `<p class="acc${yes.length ? ' y' : ''}">${say_}</p>`;
-  return `<details class="acc${yes.length || part.length ? ' y' : ''}"${access.open === id ? ' open' : ''} data-acc="${id}"><summary><span>${say_}</span>${bad.length ? `<b>${bad.length === 1 ? '1 elevator out of service' : `${bad.length} elevators out of service`}</b>` : ''}</summary>${which}${l.length ? `<ul>${[...bad, ...l.filter(x => !x.out)].map(x => `<li><b class="${x.out ? 'no' : ''}">${x.out ? 'Out of service' : on ? 'Working' : 'Elevator'}</b> <span data-raw>${esc(x.serves)}</span>${x.out ? `<small>${backAt(x.out)}</small>` : ''}</li>`).join('')}</ul>${on ? '' : '<p>Live elevator status shows in the Android app.</p>'}` : ''}</details>`;
+  return `<details class="acc${yes.length || part.length ? ' y' : ''}"${access.open === id ? ' open' : ''} data-acc="${id}"><summary><span>${say_}</span>${bad.length ? `<b>${bad.length === 1 ? '1 elevator out of service' : `${bad.length} elevators out of service`}</b>` : ''}</summary>${which}${l.length ? `<ul>${[...bad, ...l.filter(x => !x.out)].map(x => `<li><b class="${x.out ? 'no' : ''}">${x.out ? 'Out of service' : on ? 'Working' : 'Elevator'}</b> <span data-raw>${esc(x.serves)}</span>${x.out ? `<small>${backAt(x.out)}</small>` : ''}</li>`).join('')}</ul>${on ? '' : '<p>Live elevator status is not available right now.</p>'}` : ''}</details>`;
 }
 // The street exit closest to where the rider is going, or the entrance closest to where they start. With Step-free on, only elevators and ramps count.
 let EXITS = null; const loadExits = () => fetch('exits.json').then(r => r.json()).then(d => { EXITS = d; }).catch(() => {});
@@ -512,7 +515,7 @@ async function askBus(stops) {
     for (const s of want) { const x = j?.[BUS.stops[s].id]; if (x && Array.isArray(x.l)) { at.set(s, { asked: now, t: x.t, l: x.l.filter(v => Array.isArray(v) && typeof v[0] === 'string' && v[3] > 0 && (!v[4] || x.t - v[4] < 300)) }); hit = true; } }
     askBus.bad = !hit;
   } catch { askBus.bad = true; } finally { askBus.on = false; }
-  layBus(); if (!$('sheet').open) redraw(); else if (busStop.on != null && $('sb').querySelector('[data-stop]')) busStop(busStop.on, true);
+  layBus(); if (!$('sheet').open) redraw(); else if (busStop.on != null && $('sb').querySelector('[data-busat]')) busStop(busStop.on, true);
 }
 askBus.at = new Map();
 // Times older than two minutes are not live any more: the printed ones come back
@@ -542,7 +545,7 @@ function busLine(r, dir) {
 }
 function busStop(s, again) {
   busStop.on = s; const down = again ? $('sb').scrollTop : 0; layBus(); askBus([s]); const c = clock(), l = BUS.board(s, c.day, nowMin(c), 180, HOL()), g = new Map(); for (const x of l) { const k = x.p.r.i + '|' + x.p.head; g.set(k, [...(g.get(k) || []), x]); }
-  sheet(BUS.stops[s].n, `<p class="msg" data-stop>Next buses at this stop, ${tm(c.s)}.${busFresh(s) ? '' : ' Printed times.'}</p>` + ([...g.values()].map(x => `<button class="tr" data-br="${x[0].p.r.i}" data-dir="${x[0].p.dir}"><span class="t">${x[0].dep - nowMin(c)}<small>min</small></span><span class="m">${bb(x[0].p.r)}<b>${esc(x[0].p.head)}</b>${busMark(x[0])}</span><span class="r">${bm(x[0].dep)}</span><span class="d">${x.length > 1 ? 'Then ' + x.slice(1, 5).map(d => bm(d.dep)).join(', ') : 'No other in the next 3 hours'}</span></button>`).join('') || '<p class="msg">No buses here in the next 3 hours.</p>'));
+  sheet(BUS.stops[s].n, `<p class="msg" data-busat>Next buses at this stop, ${tm(c.s)}.${busFresh(s) ? '' : ' Printed times.'}</p>` + ([...g.values()].map(x => `<button class="tr" data-br="${x[0].p.r.i}" data-dir="${x[0].p.dir}"><span class="t">${x[0].dep - nowMin(c)}<small>min</small></span><span class="m">${bb(x[0].p.r)}<b>${esc(x[0].p.head)}</b>${busMark(x[0])}</span><span class="r">${bm(x[0].dep)}</span><span class="d">${x.length > 1 ? 'Then ' + x.slice(1, 5).map(d => bm(d.dep)).join(', ') : 'No other in the next 3 hours'}</span></button>`).join('') || '<p class="msg">No buses here in the next 3 hours.</p>'));
   $('sb').scrollTop = down;
 }
 // Citi Bike: how many bikes and free docks each station has now
@@ -1747,7 +1750,7 @@ const night = matchMedia('(prefers-color-scheme: dark)'), tint = () => { const t
 tint(); night.addEventListener('change', tint);
 $('up').onclick = () => location.replace('#more');
 for (const id of ['mi', 'slow', 'tw', 'ta']) $(id).oninput = taxi;
-setInterval(poll, 10000); setInterval(() => { if (BUS_ON && busStop.on != null && $('sheet').open && !document.hidden && $('sb').querySelector('[data-stop]')) busStop(busStop.on, true); }, 15000); addEventListener('online', poll); addEventListener('online', () => sync(true)); addEventListener('offline', () => { polled = 0; poll(); });
+setInterval(poll, 10000); setInterval(() => { if (BUS_ON && busStop.on != null && $('sheet').open && !document.hidden && $('sb').querySelector('[data-busat]')) busStop(busStop.on, true); }, 15000); addEventListener('online', poll); addEventListener('online', () => sync(true)); addEventListener('offline', () => { polled = 0; poll(); });
 setInterval(() => { if (!T || $('sheet').open || document.hidden || early) return; if (!$('v-trains').hidden && S.now) trains(); if (!$('v-stations').hidden) board(); }, 20000);
 document.addEventListener('visibilitychange', () => { poll(); if (Date.now() - REPS.t > 60000) loadReps(); if (!document.hidden) { freshMe(); sync(true); } if (!document.hidden && T && !$('sheet').open) { if (!$('v-trains').hidden && S.now && !early) trains(); if (!$('v-stations').hidden) board(); } });
 

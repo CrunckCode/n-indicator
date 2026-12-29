@@ -12,9 +12,9 @@ One set of pages runs in three places:
 
 | Where | How | Version |
 | --- | --- | --- |
-| Website | GitHub Pages serves `docs/`: https://crunckcode.github.io/n-indicator/ | 22.0 |
-| iPhone | The same website, added to the Home Screen from Safari | 22.0 |
-| Android | The pages packed inside an app (`install/N-Indicator-version-22.apk`) | 22.0 |
+| Website | GitHub Pages serves `docs/`: https://crunckcode.github.io/n-indicator/ | 22.1 |
+| iPhone | The same website, added to the Home Screen from Safari | 22.1 |
+| Android | The pages packed inside an app (`install/N-Indicator-version-22.1.apk`) | 22.1 |
 
 It is plain HTML, CSS and JavaScript. There is no framework and no bundler. The only server is the small optional one in `server/` (parts 14 and 15); without it the app works as before. Keep it that way unless Deepak asks for a change.
 
@@ -165,7 +165,8 @@ Run everything from `tools/`. Start `node serve.js` in one terminal and the test
 | `node back.js` | Panels, Back button, dark mode | yes |
 | `node uil.js` | Live times | yes |
 | `node off.js` | Works with no internet | yes |
-| `node ovf.js` | Nothing cut off, in 4 languages and 4 widths | yes |
+| `node ovf.js` | Nothing cut off, in 4 languages and 4 widths, and the long rows in "Other ways to go" in every text size. `node ovf.js en,es,hi,zh rows` does only those rows, in under a minute | yes |
+| `node scan.js en 384 dark`, `node scan.js es 320 light 2` | Opens 92 screens and states: no text on other text, cut off, squeezed or broken. Saves a picture of each in `tools/K/`. **Look at the pictures too**: the checks miss what only looks odd | yes |
 | `node ui12.js es`, `node ui12.js hi dark`, `node ui12.js zh` | Text left in English. Station and place names are meant to stay English | yes |
 | `node ui5.js 0 2`, then `node ui5.js 1 2` | Every city station, through the screens. Slow | yes |
 | `node ui10.js 2 0` | Every second suburban station and dock | yes |
@@ -207,7 +208,7 @@ cd /mnt/d/N-Indicator/android
 ANDROID_JAR=~/android/android-all-14-robolectric-10818077.jar bash build.sh <folder with the signing key>
 ```
 
-- Raise `versionCode` (now 29) and `versionName` in `AndroidManifest.xml` first. Android refuses an update with a lower number.
+- Raise `versionCode` (now 30) and `versionName` in `AndroidManifest.xml` first. Android refuses an update with a lower number.
 - **The signing key is not here.** Deepak has it in the project files on claude.ai (`n-indicator/signing`). Keep it outside this repository. Without the same key, a new version cannot install over the old one.
 - Put the result in `install/` with its version in the name, and keep the last tested one.
 - Test the Android code with `JAVA_HOME=<java 8> bash test/run.sh`. It needs Maven and Java 8 (`openjdk-8-jdk`).

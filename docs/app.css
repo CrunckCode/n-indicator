@@ -332,3 +332,23 @@ h1{flex:1 1 0;min-width:34px;height:40px;flex-wrap:wrap;overflow:hidden;column-g
 .wf.tw{align-items:center}.wf.tw>span{font-size:14px;font-weight:600;color:var(--dim)}.wb>small:first-child{color:var(--ink)}#sh .near b,#wr .near b{overflow-wrap:anywhere}
 .new .two button:first-child{color:#fff!important;color:light-dark(#fff,#0B121E)!important}
 @media(max-width:380px){.ug button{grid-template-columns:78px minmax(0,1fr);gap:0 10px}.ug button small{grid-column:2;justify-self:start}}
+
+/* Version 22.1: long rows. Line labels keep their width and go to the next line; the text under them uses the whole row */
+.b,.tg,.sp{white-space:nowrap}.tr .m>:is(.b,.tg,.sp){flex:none}.tr.way .d{grid-column:2/-1}:root[data-size="2"] .tr.way .d{flex:1 1 100%}
+/* Larger text on a phone: the two times first, then the lines on a row of their own */
+@media(max-width:480px){:root[data-size="2"] :is(.tr.way,#list .tr){display:flex;flex-wrap:wrap}:root[data-size="2"] :is(.tr.way,#list .tr) .r{margin-left:auto}:root[data-size="2"] :is(.tr.way,#list .tr) .m{order:1;flex:1 1 100%}:root[data-size="2"] :is(.tr.way,#list .tr) .d{order:2;flex:1 1 100%}}
+@media(max-width:400px){:root[data-size="1"] :is(.tr.way,#list .tr){display:flex;flex-wrap:wrap}:root[data-size="1"] :is(.tr.way,#list .tr) .r{margin-left:auto}:root[data-size="1"] :is(.tr.way,#list .tr) .m{order:1;flex:1 1 100%}:root[data-size="1"] :is(.tr.way,#list .tr) .d{order:2;flex:1 1 100%}}
+/* The trip bar: every train keeps room for its name, and a long trip goes on in a second line */
+.jr{flex-wrap:wrap;row-gap:10px;margin-block:9px 4px}.jr .r{min-width:max-content;height:auto;background:none}.jr .r::before{content:"";position:absolute;inset:calc(50% - 4px) 0 auto;height:8px;border-radius:4px;background:var(--c)}.jr .r .b{position:relative;left:auto;top:auto;translate:none}
+/* Dots only between two facts, never at the end of a line */
+.ft_,.facts{margin-left:-22px;clip-path:inset(-4px 0 -4px 22px)}.ft_>span,.facts>span{position:relative;padding-left:22px}.ft_>span:not(:last-child)::after,.facts>span:not(:last-child)::after{content:none}:is(.ft_,.facts)>span::before{content:"";position:absolute;left:9px;top:.68em;width:4px;height:4px;border-radius:50%;background:var(--dim);opacity:.7}
+.page>#acc{padding-inline:0}#sb .chips.wd{margin-inline:-16px;padding-inline:16px}#sb .near:not([aria-current]){padding-inline:0}.ug{overflow:hidden}.ent small .b{margin:2px 3px 2px 0}.taxi label:has(#tw,#ta){grid-column:1/-1}
+/* Long words and larger text: buttons go to a second line before their words are cut */
+.b{flex:none}.when{flex-wrap:wrap}.when #now,.when #later{flex:1 0 auto}.who small,.lg-b b[data-raw],.lg-b small[data-raw]{overflow-wrap:anywhere}.leg span,.leg b,.leg li{overflow-wrap:anywhere}
+@media(max-width:440px){:root[data-size="1"] .page .taxi{grid-template-columns:1fr}}
+@media(max-width:350px){.page .taxi{grid-template-columns:1fr}:root[data-size="2"] .hero .big{font-size:34px}:root[data-size="2"] .hero .big small{font-size:15px}:root[data-size="2"] .acts{grid-template-columns:repeat(2,1fr)}:root[data-size="2"] .acts button:nth-child(3){border-left:0}:root[data-size="2"] .seg button{font-size:13px;padding:0 2px}:root[data-size="2"] .taxi select{font-size:14px;padding:0 4px}:root[data-size="2"] .dys button{font-size:12px;padding-inline:0}}
+/* Boards in larger text: the times that follow use the width under the line's name too */
+@media(max-width:480px){:root[data-size="2"] .tr.bd{align-items:start}:root[data-size="2"] .tr.bd .d{grid-column:1/3;grid-row:auto}:root[data-size="2"] .tr.bd .r{grid-column:3;align-self:start}:root[data-size="2"] .tr.bd>.b{grid-row:1}}
+@media(max-width:400px){:root[data-size="1"] .tr.bd{align-items:start}:root[data-size="1"] .tr.bd .d{grid-column:1/3;grid-row:auto}:root[data-size="1"] .tr.bd .r{grid-column:3;align-self:start}:root[data-size="1"] .tr.bd>.b{grid-row:1}}
+@media(max-width:480px){:root[data-size="2"] .tr.bd .m{grid-column:1/-1;grid-row:2}:root[data-size="2"] .tr.bd .t{grid-column:3;grid-row:1}}
+@media(max-width:350px){:root[data-size="2"] .seg button{font-size:12px;letter-spacing:-.03em}}
