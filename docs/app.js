@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('ni-' + k)) ?? d; } catch { return d; } };
 const keep = (k, v) => { try { localStorage.setItem('ni-' + k, JSON.stringify(v)); } catch {} if (k === 'saved' || Account.KEYS.includes(k)) keep.told?.(); };
 { const t = load('theme', ''); if (t) document.documentElement.dataset.theme = t; window.Phone?.look?.(t); const z = load('size', ''); if (z) document.documentElement.dataset.size = z; }
-const VERSION = '17.0';
+const VERSION = '19.0';
 let T, A, live, places = [], tracks, sel = null, plain_ = false, mapReady, count = 8, shown = [], early = false;
 const S = { from: 'PHAR', to: 'PWTC', fromAs: '', toAs: '', fromAt: null, toAt: null, fromPin: '', toPin: '', stn: 'PHAR', stnAt: null, seg: 'rail', now: true, day: '', time: '' };
 let ACC = null, stepOn = load('step', false);
@@ -158,8 +158,8 @@ function trains() {
   trains.opts = opts;
   const go = (k, i, n) => `<button data-act="${k}">${ICON[i]}<span>${n}</span></button>`;
   // The next train answers four questions in this order: when it goes, when I am there, which trains, and what it costs
-  const hero = early ? '' : `<div class="next"><button class="hero" data-j="0"><span class="top"><span class="lv_"><small>${S.now && left < 5940 ? 'Leaves in' : 'Leaves at'}</small>${S.now && left < 5940 ? `<span class="big">${mins(left)}<small>min</small></span>` : `<span class="big">${tms(j.dep)}</span>`}</span><span class="ar_"><small>${tail() ? 'At the door' : 'Arrives'}</small><b>${tm(j.arr + tail())}</b></span></span><span class="fr_"><b>${tm(j.dep)} from ${stop(L[0].from)}</b>${mark(L[0])}</span>${lead() ? `<span class="by_">Leave by ${tm(j.dep - lead())}</span>` : ''}${strip_(j)}<span class="ft_"><span>${dur(j.arr + tail() - j.dep + lead())}</span><span>${L.length > 1 ? L.length === 2 ? '1 change' : `${L.length - 1} changes` : 'No change'}</span><span>${cost(f)}</span></span>${opts.length ? `<span class="tgs">${tags(j)}<span>${mi(j)}</span></span>` : ''}</button>${S.now ? `<div class="gos"><button data-act="guide">${ICON.walk}<span><b>Guide me to the train</b><small>The right entrance, and if you will make it</small></span></button></div>` : ''}<div class="acts"><button data-j="0">${ICON.steps}<span>Steps</span></button>${go('map', 'map', 'Map')}${go('alerts', 'bell', 'Alerts')}${go('share', 'share', 'Share')}</div></div>`;
-  const others = nightNote(w, j) + worksNote() + (!early && opts.length > 1 ? `<h2>Other ways to go</h2><div class="card">${opts.slice(1).map((o, i) => way(o, i + 1, w.day)).join('')}</div>` : ''), rows = shown.map((x, i) => i || early ? row(x, i, w.s) : '').join('');
+  const hero = early ? '' : `<div class="next"><button class="hero" data-j="0"><span class="top"><span class="lv_"><small>${S.now && left < 5940 ? 'Leaves in' : 'Leaves at'}</small>${S.now && left < 5940 ? `<span class="big">${mins(left)}<small>min</small></span>` : `<span class="big">${tms(j.dep)}</span>`}</span><span class="ar_"><small>${tail() ? 'At the door' : 'Arrives'}</small><b>${tm(j.arr + tail())}</b></span></span><span class="fr_"><b>${tm(j.dep)} from ${stop(L[0].from)}</b>${mark(L[0])}</span>${lead() ? `<span class="by_">Leave by ${tm(j.dep - lead())}</span>` : ''}${strip_(j)}<span class="ft_"><span>${dur(j.arr + tail() - j.dep + lead())}</span><span>${L.length > 1 ? L.length === 2 ? '1 change' : `${L.length - 1} changes` : 'No change'}</span><span>${cost(f)}</span></span>${opts.length > 1 ? `<span class="tgs">${tags(j)}<span>${mi(j)}</span></span>` : ''}</button>${S.now ? `<div class="gos"><button data-act="guide">${ICON.walk}<span><b>Guide me to the train</b><small>The right entrance, and if you will make it</small></span></button></div>` : ''}<div class="acts"><button data-j="0">${ICON.steps}<span>Steps</span></button>${go('map', 'map', 'Map')}${go('alerts', 'bell', 'Alerts')}${go('share', 'share', 'Share')}</div></div>`;
+  const others = nightNote(w, j) + worksNote() + (!early && opts.length > 1 ? `<h2>Other ways to go</h2><div class="card">${opts.slice(1).map((o, i) => way(o, i + 1, w.day)).join('')}</div>` : ''), rows = shown.map((x, i) => (i || early) && (i < 5 || count > 8) ? row(x, i, w.s) : '').join(''); // the next one and four later ones; Later trains shows more
   bar();
   paint(door() + (stepOn ? liftNote(j) : '') + hero + others + (rows && !early ? '<h2>Later</h2>' : '') + (rows ? `<div class="card">${rows}</div>` : '') + `<div class="more">${early ? '<button data-act="now">Back to the next trains</button>' : '<button data-act="later">Later trains</button><button data-act="day">Whole day</button>'}</div>` + '<div id="alt"></div>'); alt(w, j); announce(S.from + S.to + w.day + (S.now ? '' : w.s), `${tm(j.dep)} from ${plain(S.from)}. Arrives ${tm(j.arr)}.`);
 }
@@ -214,7 +214,7 @@ const gate = (id, to, inward, dir = null) => { const e = to && doors(id, dir, to
 const gateSays = (g, inward) => g ? `<br>${inward ? 'Go in' : 'Leave'} by the ${{ s: 'stairs', e: 'elevator', c: 'escalator', r: 'ramp', o: inward ? 'entrance' : 'exit' }[g.k]} at <b>${esc(g.n)}</b>.` : '';
 const placeAt = (end, n) => { const p = S[end + 'As'] && !S[end + 'At'] && places.find(x => x.n === S[end + 'As']); return p?.g ? { y: p.g[0], x: p.g[1] } : null; };
 function setStep(on) { stepOn = on; keep('step', on); if (ACC) Timetable.step = on ? ACC.ok : null; if (T) (T.root || T).near_ = null; sel = null; other = null; ends = null; count = 8; trains(); }
-function sheet(title, body, search) { $('st').textContent = title; $('sq').hidden = !search; $('sb').innerHTML = body; if (!$('sheet').open) $('sheet').showModal(); $('sb').scrollTop = 0; }
+function sheet(title, body, search) { if (!search && picking === 'app') picking = ''; $('st').textContent = title; $('sq').hidden = !search; $('sb').innerHTML = body; if (!$('sheet').open) $('sheet').showModal(); $('sb').scrollTop = 0; }
 function legHTML(l, whole) {
   const L = l.L, r = T.routes[l.r], a = whole ? 0 : l.i, z = whole ? L.s.length - 1 : l.j;
   return `<div class="leg" style="--c:${r.c}"><h3>${badge(l.r)} ${esc(l.r[0] === 'P' || r.rail ? r.n : 'to ' + T.stops[L.s.at(-1)].n)}</h3>` + L.s.slice(a, z + 1).map((s, n) => { const k = a + n, e = k === l.i || k === l.j; return `<time class="${e ? 'e' : ''}">${tm(l.trip.b + l.trip.rel[k])}</time><i class="${n ? k === z ? 'z' : '' : 'a'}"></i><span class="${e ? 'e' : whole && k < l.i ? 'off' : ''}">${stop(s)}</span>`; }).join('') + '</div>';
@@ -251,19 +251,24 @@ function detail(j) {
 }
 let picking;
 function pick(which) {
-  picking = which; sheet({ from: 'Where from?', to: 'Where to?', stn: 'Station, address or bus', home: 'Where is home?', work: 'Where is work?', lost: 'Which station are you in?', meeta: 'Where do you start?', meetb: 'Where does the other person start?' }[which], '', true); $('q').value = ''; find(''); $('q').focus();
+  picking = which; $('q').placeholder = Lang.tr('Station, place or address'); sheet({ from: 'Where from?', to: 'Where to?', stn: 'Station, address or bus', home: 'Where is home?', work: 'Where is work?', lost: 'Which station are you in?', meeta: 'Where do you start?', meetb: 'Where does the other person start?', app: 'What do you need?' }[which], '', true); $('q').value = ''; find(''); $('q').focus();
+}
+const plainName = s => s.toLowerCase().replace(/street/g, 'st').replace(/avenue|ave\b/g, 'av').replace(/(\d)(st|nd|rd|th)\b/g, '$1').replace(/[^a-z0-9]+/g, ' ').trim();
+const placeLine = (id, extra) => { const p = T.places[id]; return `<button class="res" data-p="${id}" data-as="${esc(extra || '')}"><b>${extra ? esc(extra) : esc(p.name) + (SYS[p.sys] ? ` (${SYS[p.sys]})` : '')}</b>${extra || p.names.length > 1 ? `<small>${extra ? 'Get off at ' + esc(p.name) : 'also ' + esc(p.names.slice(1).join(', '))}</small>` : ''}${badges(p.routes)}</button>`; };
+// Stations whose name fits, best first: [how well, place]
+function stationsFor(k) {
+  const n = plainName; return Object.values(T.places).map(p => { const ns = p.names.map(n), s = Math.min(...ns.map((x, i) => x === k ? 0 : x.startsWith(k) ? 1 + i * .1 : (' ' + x).includes(' ' + k) ? 2 : k.split(' ').every(w => (' ' + x).includes(' ' + w)) ? 3 : 9)); return [s < 9 && p.sys === 'path' ? s - .5 : s < 9 && p.sys !== 'sub' ? s + .05 : s, p]; }).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name, 'en', { numeric: true })).slice(0, 40);
 }
 function find(q) {
-  const n = s => s.toLowerCase().replace(/street/g, 'st').replace(/avenue|ave\b/g, 'av').replace(/(\d)(st|nd|rd|th)\b/g, '$1').replace(/[^a-z0-9]+/g, ' ').trim(), k = n(q);
-  const line = (id, extra) => { const p = T.places[id]; return `<button class="res" data-p="${id}" data-as="${esc(extra || '')}"><b>${extra ? esc(extra) : esc(p.name) + (SYS[p.sys] ? ` (${SYS[p.sys]})` : '')}</b>${extra || p.names.length > 1 ? `<small>${extra ? 'Get off at ' + esc(p.name) : 'also ' + esc(p.names.slice(1).join(', '))}</small>` : ''}${badges(p.routes)}</button>`; };
+  if (picking === 'app') return lookUp(q); const k = plainName(q);
   let html;
   if (!k) { addresses(); find.at = recentAt; } if (picking === 'stn') loadBus();
   const home = recentAt.length ? '<h3 class="grp">Addresses you used</h3>' + recentAt.map((x, i) => `<button class="res" data-at="${i}"><b>${esc(x.label)}</b><small>${esc(x.area)}</small></button>`).join('') + '<h3 class="grp">Stations</h3>' : '';
   const me = '<button class="res me" data-me="1"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="5"/></svg><span><b>Use my location</b><small id="mesay">' + (picking === 'stn' ? 'Stations, buses and bikes near you' : 'Find the best station near you') + '</small></span></button>';
-  if (!k) html = (picking === 'lost' ? '' : me) + `<p class="tip">${picking === 'stn' ? 'Type a station, an address, or a bus such as M15 or 40.' : picking === 'lost' ? 'Type the name on the station wall.' : 'Type a station, a famous place, or an address such as 11 Wall Street.'}</p>` + (picking === 'lost' ? '' : home) + [...new Set([...recent, 'PHAR', 'PWTC', 'P33S', 'PJSQ', '127', '631', 'A28'].map(x => T.stops[x]?.c).filter(Boolean))].slice(0, 12).map(id => line(id)).join('');
+  if (!k) html = (picking === 'lost' ? '' : me) + `<p class="tip">${picking === 'stn' ? 'Type a station, an address, or a bus such as M15 or 40.' : picking === 'lost' ? 'Type the name on the station wall.' : 'Type a station, a famous place, or an address such as 11 Wall Street.'}</p>` + (picking === 'lost' ? '' : home) + [...new Set([...recent, 'PHAR', 'PWTC', 'P33S', 'PJSQ', '127', '631', 'A28'].map(x => T.stops[x]?.c).filter(Boolean))].slice(0, 12).map(id => placeLine(id)).join('');
   else {
-    const hit = Object.values(T.places).map(p => { const ns = p.names.map(n), s = Math.min(...ns.map((x, i) => x === k ? 0 : x.startsWith(k) ? 1 + i * .1 : (' ' + x).includes(' ' + k) ? 2 : k.split(' ').every(w => (' ' + x).includes(' ' + w)) ? 3 : 9)); return [s < 9 && p.sys === 'path' ? s - .5 : s < 9 && p.sys !== 'sub' ? s + .05 : s, p]; }).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name, 'en', { numeric: true })).slice(0, 40);
-    const pl = (['stn', 'lost'].includes(picking) ? [] : places).filter(p => n(p.n).includes(k)).map(p => line(T.stops[p.s].c, p.n)), st = hit.map(x => line(x[1].id)), exact = hit.filter(x => x[0] <= .05).length;
+    const n = plainName, hit = stationsFor(k);
+    const pl = (['stn', 'lost'].includes(picking) ? [] : places).filter(p => n(p.n).includes(k)).map(p => placeLine(T.stops[p.s].c, p.n)), st = hit.map(x => placeLine(x[1].id)), exact = hit.filter(x => x[0] <= .05).length;
     const list = [...st.slice(0, exact), ...pl, ...st.slice(exact)]; let ad = [];
     if (picking !== 'lost') {
       if (!A) addresses().then(a => a && $('sheet').open && $('q').value === q && find(q)); else ad = A.search(q);
@@ -975,15 +980,15 @@ function hello() {
   m.innerHTML = me_ ? `<span data-raw>${esc([...name][0].toUpperCase())}</span>` : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.500 3.800-7 8-7s7.400 2.500 8 7"/></svg>'; m.setAttribute('aria-label', Lang.tr(me_ ? 'Account' : 'Log in'));
 }
 function account() {
-  $('acc').hidden = !ACCOUNTS; hello(); if (!ACCOUNTS) return;
+  $('acc').hidden = $('accr').hidden = !ACCOUNTS; hello(); $('accs').textContent = me_ ? 'Your trips are saved' : 'Your trips on a new phone'; if (!ACCOUNTS) return;
   const note = account.note ? `<p class="msg" role="status">${account.note}</p>` : '', legal = `<p class="lk"><a class="ext" href="${SITE}privacy.html" target="_blank" rel="noopener">Privacy</a></p>`;
   const html = me_ ? `${note}<div class="card who"><p><small>Logged in as</small><b data-raw>${esc(me_.name || me_.email || 'Google')}</b>${me_.name && me_.email ? `<small data-raw>${esc(me_.email)}</small>` : ''}</p><p class="${sync.bad ? 'dim' : 'ok'}">${sync.bad ? 'Not saved yet. It will try again when you have internet.' : 'Your trips, home, work and settings are saved in your account.'}</p><div class="two"><button data-ac="out">Log out</button><button data-ac="del">Delete account</button></div></div>${legal}`
     : `${note}<p>Optional. The app works without an account. Log in to keep your saved trips, home, work and settings when you change phones.</p><button class="lg-go" data-ac="open">Log in or create an account</button>${legal}`;
-  if (account.html !== html) $('acc-b').innerHTML = account.html = html; if (toAcc && T) { toAcc = false; setTimeout(() => $('h-acc').scrollIntoView({ block: 'start' }), 60); }
+  if (account.html !== html) $('acc-b').innerHTML = account.html = html; if (toAcc && T) { toAcc = false; location.hash = 'more-acc'; }
 }
 hello();
 const call = (method, path, body, wait = 12000) => fetch(SERVER + path, { method, cache: 'no-store', headers: { ...(me_ ? { Authorization: 'Bearer ' + me_.token } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(wait) });
-const seeAcc = () => { if ($('sheet').open) $('sheet').close(); if (location.hash !== '#more') location.hash = 'more'; setTimeout(() => $('h-acc').scrollIntoView({ block: 'start' }), 60); };
+const seeAcc = () => { if ($('sheet').open) $('sheet').close(); location.hash = 'more-acc'; };
 $('me').onclick = () => me_ ? seeAcc() : logIn();
 // The log in page. step: start (Google or an email address), code (the six digits), done. The rest of the app waits behind it.
 // A code that is on its way is kept (ni-mail), so the page comes back at the same place when the phone closes the app meanwhile.
@@ -1225,7 +1230,7 @@ async function sendFeedback() {
     feedback.t = ''; sheet('Send feedback', '<p class="msg" role="status"><b>Thank you.</b> Your message was sent.</p><div class="more"><button data-fk="done">Close</button></div>');
   } catch { feedback.on = false; feedback('This could not be sent. Check your internet and try again.'); }
 }
-function planTap(k) { if (k === 'meet') return void meet(); if (k === 'night') return nightWay(); if (k === 'new') return newbie(); if (k === 'under') { planTap('onway'); $('ug')?.scrollIntoView({ block: 'start' }); return; } if (k === 'usual') { usual.d = null; usual(); } else if (k === 'works') works(); else if (k === 'feedback') feedback(); else if (k === 'air') airport(); else if (k === 'wc') toilets(); else if (k === 'week') fares_(); else if (k === 'onway') { if (ride) rideSheet(); else if (trains.opts?.[0]) startRide(trains.opts[0]); else { location.hash = 'trains'; return; } $('sb').querySelector('[data-sh]')?.scrollIntoView({ block: 'center' }); } }
+function planTap(k) { if (/^(under|onway)$/.test(k) && !ride && !trains.opts?.[0]) return at__('trains', () => { if (trains.opts?.[0]) planTap(k); }); if (k === 'meet') return void meet(); if (k === 'night') return nightWay(); if (k === 'new') return newbie(); if (k === 'under') { planTap('onway'); $('ug')?.scrollIntoView({ block: 'start' }); return; } if (k === 'usual') { usual.d = null; usual(); } else if (k === 'works') works(); else if (k === 'feedback') feedback(); else if (k === 'air') airport(); else if (k === 'wc') toilets(); else if (k === 'week') fares_(); else if (k === 'onway') { if (ride) rideSheet(); else startRide(trains.opts[0]); $('sb').querySelector('[data-sh]')?.scrollIntoView({ block: 'center' }); } }
 document.addEventListener('click', e => {
   const d = e.target.closest?.('[data-pa],[data-u],[data-wd],[data-shun],[data-shunok],[data-fk],[data-us]')?.dataset; if (!d || !T) return;
   if (d.pa) planTap(d.pa); else if (d.u) usualTap(d.u); else if (d.wd) works(d.wd); else if (d.shun) without(d.shun); else if (d.shunok) shunSteps(); else if (d.us) openUsual(+d.us);
@@ -1440,6 +1445,53 @@ function lateBox(j, day) {
   return `<details class="acc lt"><summary><span>How late is it usually?</span></summary>${l.map(([x, o]) => `<p>${badge(x.r)} ${o ? `<b>${o.ok} of 10 trains are less than 5 min late.</b> <span>${o.bad ? `${o.bad} of 10 are more than 10 min late.` : 'Almost none are more than 10 min late.'}</span><small>Between ${hourName(o.h * 60)} and ${hourName((o.h + 1) * 60)}, from ${o.n} checks on ${o.d} days.</small>` : '<small>Not enough checks yet for this hour.</small>'}</p>`).join('')}</details>`;
 }
 
+// Search the app: a feature by everyday words (find.js), or a station, a famous place or an address. Nothing typed here is sent.
+const at__ = (page, f) => { if ((location.hash.slice(1) || 'trains') === page) { show(); f?.(); } else { location.hash = page; if (f) setTimeout(f, 90); } };
+const showIt = e => { if (!e) return; e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); e.classList.add('flash'); setTimeout(() => e.classList.remove('flash'), 2400); };
+const press = sel => () => at__('trains', () => { if (early || !trains.opts?.length) { early = false; count = 8; trains(); } document.querySelector(sel)?.click(); }), setting = id => () => at__('more-set', () => showIt($(id))), seg = k => () => { S.seg = k; at__('stations'); };
+// How to open each feature. The names are the keys in find.js
+const FEATURES = {
+  wc: () => planTap('wc'), air: () => planTap('air'), usual: () => planTap('usual'), works: () => planTap('works'), night: () => planTap('night'), meet: () => planTap('meet'), onway: () => planTap('onway'), under: () => planTap('under'), week: () => planTap('week'), new: () => planTap('new'), feedback: () => planTap('feedback'),
+  lost: () => lost(), guide: press('#list [data-act=guide]'), alerts: press('#list [data-act=alerts]'), last: press('#list [data-act=alerts]'), share: press('#list [data-act=share]'), late: press('#list .hero'),
+  step: () => at__('trains', () => showIt($('step'))), save: () => at__('trains', () => showIt($('save'))), time: () => at__('trains', () => { $('later').click(); showIt($('time')); }), addr: () => at__('trains', () => pick('to')),
+  stn: seg('rail'), bus: seg('bus'), bike: seg('bike'), map: () => at__('map'), report: () => { S.seg = 'rail'; at__('stations', () => { const d = document.querySelector('#board details.rep'); if (d) { d.open = true; showIt(d.querySelector('summary')); } }); },
+  ferry: () => { pick('app'); $('sq').hidden = true; $('st').textContent = 'NYC Ferry'; $('sb').innerHTML = '<p class="tip">Tap a dock to see its boats or to plan a trip.</p>' + Object.values(T.places).filter(p => p.sys === 'fry').sort((a, b) => a.name.localeCompare(b.name)).map(p => placeLine(p.id)).join(''); },
+  pl: () => at__('more-pl'), fare: () => at__('more-fare'), taxi: () => at__('more-taxi'), help: () => at__('more-help'), install: () => at__('more-install'), about: () => at__('more-about'), set: () => at__('more-set'), acct: () => me_ ? seeAcc() : logIn(), all: () => { location.href = 'features.html'; },
+  homeset: () => pick('home'), workset: () => pick('work'), lang: setting('lang'), look: setting('theme'), size: setting('size'), voice: setting('voice'),
+  widget: () => sheet('Home screen widget', '<p>Hold a finger on an empty part of the home screen, tap Widgets, and choose N-Indicator. It shows the next trains from Harrison.</p>'),
+};
+const canOpen = k => k === 'onway' ? TRIPS_ON : k === 'feedback' ? FEEDBACK : k === 'acct' ? ACCOUNTS : k === 'report' ? !!SERVER : k === 'widget' ? APP : k === 'install' ? !APP && top_ && (IOS || !inApp) : true;
+const FEAT_ICON = { lost: 'M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21ZM12 7.200a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 1 0 0-4.600', guide: 'M12 2 20 21l-8-4-8 4Z', alerts: 'M6 9a6 6 0 0 1 12 0c0 6 2.500 7 2.500 7h-17S6 15 6 9M10 20a2.200 2.200 0 0 0 4 0', last: 'M4 13a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 9v4l2.500 2', time: 'M4 5h16v16H4ZM4 10h16M8 3v4M16 3v4', late: 'M4 13a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 9v4l2.500 2M9 2h6', share: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8', step: 'M11 2.500a1.500 1.500 0 1 0 0 3a1.500 1.500 0 1 0 0-3M11 8v6h5l2.500 5M11 10.500h4M8.500 11.300a5 5 0 1 0 6.200 6.500', save: 'm12 3 2.700 5.800 6.300.8-4.600 4.400 1.200 6.200L12 17.100l-5.600 3.100L7.600 14 3 9.600l6.300-.8Z', stn: 'M3 5h18v11H3ZM7 9h6M7 12h10M12 16v5', bus: 'M5 4h14v13H5ZM5 11h14M8 17v3M16 17v3M8 14h.01M16 14h.01', bike: 'M6 13a4 4 0 1 0 0 8a4 4 0 1 0 0-8M18 13a4 4 0 1 0 0 8a4 4 0 1 0 0-8M6 17l4-8h5l3 8M10 9l4 8M14 5h2l-1 4', ferry: 'M4 14h16l-2.500 5h-11ZM7 14V8h10v6M12 8V4M2 22c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1', map: 'm3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15M15 6v15', addr: 'M4 20V9l8-6 8 6v11ZM10 20v-6h4v6', report: 'M12 4 2.500 20h19ZM12 10v4M12 17h.01', homeset: 'M4 20V9l8-6 8 6v11ZM10 20v-6h4v6', workset: 'M3 8h18v12H3ZM9 8V4h6v4M3 13h18', lang: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18', look: 'M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500Z', size: 'M3 19 8.500 5 14 19M5 14h7M15 19l3-8 3 8M16 16.500h4', voice: 'M4 9v6h4l5 4V5L8 9ZM16.500 8.500a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12', widget: 'M4 4h7v7H4ZM14 4h6v7h-6ZM4 14h16v6H4Z' };
+const featIcon = k => FEAT_ICON[k] ? `<i class="ico">${ic(FEAT_ICON[k])}</i>` : document.querySelector(`#hub [data-pa="${k}"] .ico, #hub [data-to="h-${{ acct: 'acc' }[k] || k}"] .ico, #hub [href="${k === 'all' ? 'features.html' : '-'}"] .ico`)?.outerHTML || `<i class="ico">${ic(FEAT_ICON.save)}</i>`;
+const featRow = f => `<button class="res ft" data-f="${f.k}">${featIcon(f.k)}<span><b>${esc(f.t)}</b><small>${esc(f.s)}</small></span></button>`;
+function seek(q = '') { if (!T) return; pick('app'); $('q').placeholder = Lang.tr('Toilet, airport, a station…'); if (q) { $('q').value = q; find(q); } }
+function lookUp(q) {
+  const k = plainName(q), typed = q.trim(); addresses(); let html;
+  if (!typed) {
+    const used = load('feat', []).map(x => Finder.list.find(f => f.k === x && canOpen(x))).filter(Boolean);
+    html = `<p class="tip">Type what you need in your own words, or the name of a station.</p><div class="ch try">${['Toilet', 'Airport', 'Wheelchair', 'Last train', 'Fares', 'Dark mode'].map(x => `<button data-try>${x}</button>`).join('')}</div>${used.length ? `<h3 class="grp">Used lately</h3>${used.map(featRow).join('')}` : ''}<div class="more"><button data-f="all">See every feature</button></div>`;
+  } else {
+    const feats = Finder.search(typed, Lang.tr, canOpen), famous = k.length > 1 ? places.filter(p => (' ' + plainName(p.n)).includes(' ' + k)) : [], st = k.length > 1 ? stationsFor(k) : [], found = [...famous.map(p => placeLine(T.stops[p.s].c, p.n)), ...st.map(x => placeLine(x[1].id))];
+    let ad = []; if (A) ad = A.search(typed).slice(0, 3); else addresses().then(a => a && picking === 'app' && $('sheet').open && $('q').value === q && lookUp(q));
+    // A guess at a misspelled word never pushes away a station that really has that name
+    const sure = feats.filter(f => f.sure), list = sure.length ? sure : found.length || /\d/.test(typed) && ad.length ? [] : feats;
+    if (!/\d/.test(typed) && (found.length || list.length)) ad = []; find.at = ad.map(h => ({ label: h.label.trim(), area: h.area, y: +h.at.y.toFixed(5), x: +h.at.x.toFixed(5) }));
+    const F = list.length ? `<h3 class="grp">In this app</h3>${list.map(featRow).join('')}` : '', P = found.length ? `<h3 class="grp">Stations and places</h3>${found.slice(0, list.length ? 4 : 12).join('')}` : '', D = ad.length ? `<h3 class="grp">Trains to an address</h3>${find.at.map((x, i) => `<button class="res" data-at="${i}"><b>${esc(x.label)}</b><small>${esc(x.area)}</small></button>`).join('')}` : '';
+    // A house number and a street: the address first, unless a station really starts that way
+    html = F + (/^\d+\s+\S/.test(typed) && !(st[0]?.[0] < 2) ? D + P : P + D) || `<p class="msg">Nothing found. Try one short word, such as toilet or airport.</p><div class="more"><button data-f="all">See every feature</button>${FEEDBACK ? '<button data-ask="1">Ask for it</button>' : ''}</div>`;
+  }
+  $('sb').innerHTML = html; $('sb').scrollTop = 0;
+}
+function openFeature(k) { if (!FEATURES[k]) return; if (k !== 'all') keep('feat', [k, ...load('feat', []).filter(x => x !== k)].slice(0, 3)); $('sheet').close(); picking = ''; FEATURES[k](); }
+function seekTap(e) {
+  if (picking !== 'app') return false; const f = e.target.closest('[data-f]'), t = e.target.closest('[data-try]'), p = e.target.closest('[data-p]');
+  if (f) openFeature(f.dataset.f); else if (t) { $('q').value = t.textContent; lookUp(t.textContent); } else if (p) { picking = ''; $('sheet').close(); here(p.dataset.p, p.dataset.as); }
+  else if (e.target.closest('[data-ask]')) { feedback.k = 'idea'; feedback.t = $('q').value.trim(); $('sheet').close(); feedback(); }
+  else if (e.target.closest('[data-at]')) { picking = 'to'; if (location.hash.slice(1) !== 'trains') location.hash = 'trains'; return false; } else return false;
+  return true;
+}
+for (const id of ['seek', 'seek2']) $(id).onclick = () => seek();
+
 const views = ['trains', 'stations', 'map', 'more'];
 function show() {
   const [a, page = ''] = location.hash.slice(1).split('-'), v = views.includes(a) ? a : 'trains', pages = [...document.querySelectorAll('.page')], sub = pages.find(x => x.dataset.page === page);
@@ -1460,7 +1512,7 @@ $('close').onclick = () => $('sheet').close();
 $('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').close(); };
 $('q').oninput = e => find(e.target.value);
 $('sb').onclick = e => {
-  if (goTap(e)) return; if (e.target.closest('[data-me]')) return useMe();
+  if (goTap(e)) return; if (e.target.closest('[data-me]')) return useMe(); if (seekTap(e)) return;
   const bx = e.target.closest('[data-br],[data-bs],[data-omap]'); if (bx) return bx.dataset.br ? busLine(+bx.dataset.br, +(bx.dataset.dir || 0)) : bx.dataset.bs ? busStop(+bx.dataset.bs) : ($('sheet').close(), other = otherSheet.o, location.hash === '#map' ? map() : location.hash = 'map');
   if (e.target.dataset.alerts) return alerts(detail.j);
   if (e.target.dataset.share) return share(detail.j); if (e.target.dataset.guide) return guideTo(detail.j); if (e.target.dataset.start) return startRide(detail.j);
@@ -1469,7 +1521,7 @@ $('sb').onclick = e => {
   else if (fill) { $('q').value = ' ' + fill.dataset.fill; $('q').focus(); $('q').setSelectionRange(0, 0); $('sb').innerHTML = '<p class="msg">Type the house number in front of the street name.</p>'; }
   else if (b) choose(b.dataset.p, b.dataset.as);
   else if (e.target.dataset.map) { other = null; $('sheet').close(); $('map').querySelector('#hl')?.remove(); location.hash === '#map' ? map() : location.hash = 'map'; }
-  else if (h) { const [id, as] = here.at; if (h === 'stn') { S.stn = id; S.stnAt = null; S.seg = 'rail'; } else { put(h, id, as); const o = h === 'to' ? 'from' : 'to'; if (S.from === S.to) put(o, T.stops[id === T.stops.PHAR.c ? 'PWTC' : 'PHAR'].c); } S.now = h === 'stn' ? S.now : true; count = 8; early = false; remember(); $('sheet').close(); if (h === 'stn') location.hash = 'stations'; else { form(); map(); } }
+  else if (h) { const [id, as] = here.at; if (h === 'stn') { S.stn = id; S.stnAt = null; S.seg = 'rail'; } else { put(h, id, as); const o = h === 'to' ? 'from' : 'to'; if (S.from === S.to) put(o, T.stops[id === T.stops.PHAR.c ? 'PWTC' : 'PHAR'].c); } S.now = h === 'stn' ? S.now : true; count = 8; early = false; remember(); $('sheet').close(); if (h === 'stn') location.hash === '#stations' ? board() : location.hash = 'stations'; else if (location.hash === '#map') { form(); map(); } else at__('trains'); }
 };
 $('rbar').onclick = e => { const r = e.target.closest('[data-r]')?.dataset.r; if (!r) return; if (other) { if (r === 'steps') otherSheet(other); else { other = null; plain_ = true; route(); } return; } if (r === 'clear') { plain_ = true; route(); } else if (r === 'steps') detail(sel.list[sel.i]); else { sel.i = +r; sel.auto = false; route(); } };
 $('trips').onclick = e => { const b = e.target.closest('[data-trip]'); if (b) { const [a, c, x, y, p, q] = form.all[b.dataset.trip]; put('from', a, x, p); put('to', c, y, q); count = 8; early = false; remember(); trains(); freshMe(); } };

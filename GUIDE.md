@@ -58,9 +58,13 @@ This guide has two parts: how to use the app, and how it was built.
 
 Keep the app open for the arrow, the voice and the trip. The arrow is least accurate between tall buildings and does not work underground, so trust the street names and signs first.
 
+## Find anything
+
+Tap the magnifying glass at the top and type what you need in your own words, such as toilet, airport, wheelchair or dark mode. It finds features, stations, famous places and addresses, in English, Spanish, Hindi (also in English letters) and Chinese, and it forgives spelling mistakes.
+
 ## Plan ahead
 
-In **Menu**, Plan ahead:
+In the **Menu**. The six most needed things are large tiles; the others are in groups that open with a tap:
 
 - **My usual trip.** Save the trip, the days and the time. Before you leave, the app checks your lines and warns you when there is a problem. On Android this works with the app closed. On iPhone it shows at the top of the first screen while the app is open.
 - **Planned changes.** The work the MTA has announced for the weekend or any date, first for your trip and then for all lines. "Find a way without" gives another route.
@@ -79,11 +83,11 @@ In **Menu**, Money: **Fares**, **What a week costs** and **Yellow taxi estimate*
 
 - **What a week costs.** Count your PATH and subway rides, and the app shows the cheapest way to pay.
 
-In **Menu**, This app:
+In **Menu**, Help and about:
 
 - **Send feedback.** Tell Deepak about a problem or an idea. It appears once Deepak has turned it on.
 
-**New to New York** is at the top of the Menu: short lessons, and a switch that adds simple explanations to every trip. **Read aloud** on a trip reads its steps in your language.
+**New to New York** is a tile in the Menu: short lessons, and a switch that adds simple explanations to every trip. **Read aloud** on a trip reads its steps in your language.
 
 **How late is it usually?** appears on a trip after a few days of counting. GitHub does the counting for free, every quarter of an hour.
 
@@ -95,7 +99,7 @@ A page that describes every feature: https://crunckcode.github.io/n-indicator/fe
 
 - **Stations:** the next trains at any station. It also has nearby buses and Citi Bike, elevators and street exits.
 - **Map:** the city map and a suburbs map. Tap a station to see its trains.
-- **Menu:** everything else, in short groups. **Settings** has language (English, Spanish, Hindi, Chinese), light or dark look, text size, voice, home and work. **Service changes and help** has the official pages and phone numbers.
+- **Menu:** a search bar, six tiles, and everything else in groups that open with a tap. **Settings** has language (English, Spanish, Hindi, Chinese), light or dark look, text size, voice, home and work. **Service changes and help** has the official pages and phone numbers.
 - **Home and work:** set both in Menu, Settings. Two buttons, Home to Work and Work to Home, then come first on the Trip screen.
 
 ## An account, if you want one
@@ -173,6 +177,7 @@ Versions 1 to 9.2 were made on 26 December 2026, versions 10 to 14 on 28 Decembe
 | 15 | A professional page to log in, with Google and email | The log in page, and a code by email instead of a password |
 | 16 | A very professional interface that is easy to understand | Clearer trip cards and steps, and a menu with short groups |
 | 17 | A login page from where everything starts | The log in page is the first screen, and you can go on without an account |
+| 19 | A simpler app, or a search for its features | A search that understands everyday words, and a Menu that fits on one screen |
 
 ## Where the information comes from
 

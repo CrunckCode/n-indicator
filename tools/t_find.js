@@ -1,0 +1,14 @@
+// The feature search: what people type, and the feature that must come first. node t_find.js
+const F = require('../docs/find.js'), fs = require('fs'), Lang = require('../docs/i18n.js'); let bad = 0; const no = (...x) => { bad++; console.log('FAIL', ...x); };
+const T = `toilet wc;washroom wc;where is the nearest restroom wc;tolet wc;bathrom wc;baño wc;bano wc;donde hay un baño wc;shauchalay kahan hai wc;शौचालय wc;टॉयलेट कहाँ है wc;厕所在哪 wc;洗手间 wc;pee wc
+airport air;jfk air;how do i get to the airport air;aeropuerto air;हवाई अड्डा air;机场 air;airprot air;flight air
+lost lost;i am lost lost;im lost lost;I'm lost lost;where am i lost;kho gaya lost;estoy perdido lost;迷路 lost;lost bag help;emergency help
+wheelchair step;elevator step;lift step;stroller step;ascensor step;电梯 step;dark mode look;modo oscuro look;深色 look;bigger text size;font size;language lang;hindi lang;idioma lang;भाषा lang
+last train last;last train tonight last;末班车 last;alarm alerts;reminder alerts;how much is the ticket fare;kiraya fare;किराया fare;fare fare;price fare;多少钱 fare;taxi taxi;uber taxi;weekly pass week
+weekend works;planned changes works;delay late;meet a friend meet;night night;tunnel under;no signal under;offline under;bus bus;bike bike;cycle bike;ferry ferry;boat ferry;map map;map of subway map;tourist places pl;log in acct;login acct;delete account acct;home homeset;ghar homeset
+exit guide;entrance guide;gate guide;crowded report;share share;favourite save;star save;tomorrow time;voice voice;widget widget;install install;complaint feedback;feedback feedback;version about;settings set;first time in new york new;commute usual;next train stn;family onway`.split(/[;\n]/).map(x => { const i = x.lastIndexOf(' '); return [x.slice(0, i), x.slice(i + 1)]; });
+for (const [q, k] of T) { const r = F.search(q); if (r[0]?.k !== k) no(`"${q}" should give ${k}:`, r.slice(0, 4).map(x => x.k + ' ' + x.sum).join(', ') || 'nothing'); }
+for (const q of ['times square', 'harrison', 'wall street', 'penn station', 'canal st', 'grand central', 'hoboken', 'qwzx']) { const r = F.search(q).filter(x => x.sure); if (r.some(x => !['stn', 'addr'].includes(x.k))) no(`"${q}" is a place, not a feature:`, r.map(x => x.k).join()); }
+for (const l of ['es', 'hi', 'zh']) { Lang.now = l; Lang.build(); for (const f of F.list) { for (const x of [f.t, f.s]) if (!Lang.exact.has(x) && !/^(Citi Bike|NYC Ferry|About)$/.test(x)) no(l, 'no row in i18n.js for', x); const r = F.search(Lang.tr(f.t), Lang.tr); if (!r.some(x => x.k === f.k)) no(l, 'its own name does not find', f.k); } }
+const app = fs.readFileSync('../docs/app.js', 'utf8'); for (const f of F.list) if (!new RegExp(`\\b${f.k}: `).test(app.split('const FEATURES')[1] || '')) no('no way to open', f.k);
+console.log(T.length, 'searches,', F.list.length, 'features, bad', bad); process.exit(bad ? 1 : 0);
