@@ -7,6 +7,6 @@ await p.click('[data-act=alerts]');await p.waitForTimeout(300);ok('note',(await 
 await p.click('#sheet .fine [data-al=settings]');ok('settings',await p.evaluate(()=>L.includes('settings')));
 ok('closes',await p.evaluate(()=>closePanel()===true&&!document.querySelector('#sheet').open));await p.click('.hero');await p.waitForTimeout(200);ok('steps close',await p.evaluate(()=>closePanel()));
 await p.click('#nav a[href="#map"]');await p.waitForTimeout(500);if(w===384)await p.screenshot({path:`./P_${dark?'d':'l'}_map.png`});
-await p.click('#nav a[href="#more"]');await p.click('[data-to=h-set]');await p.selectOption('#theme','dark');ok('look',await p.evaluate(()=>L[L.length-1]==='dark'));
+await p.click('#nav a[href="#more"]');await p.evaluate(()=>document.querySelectorAll('#hub details').forEach(d=>{d.removeAttribute('name');d.open=true}));await p.click('[data-to=h-set]');await p.selectOption('#theme','dark');ok('look',await p.evaluate(()=>L[L.length-1]==='dark'));
 ok('width',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await c.close();}
 console.log('bad',bad);await b.close()})()

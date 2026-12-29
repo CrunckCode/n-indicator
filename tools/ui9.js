@@ -5,7 +5,7 @@ await p.addInitScript(()=>{window.calls=[];window.allow=true;const P=(...n)=>n.f
 let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n,x)},U='http://localhost:8124/index.html';
 const p=await mk(),txt=s=>p.$eval(s,e=>e.innerText.replace(/\n+/g,' / ')),shot=n=>p.screenshot({path:`N_${n}.png`});
 await p.clock.install({time:new Date('2026-12-28T22:10:00Z')});await p.route('**/live/**',r=>r.abort());await p.goto(U);await p.waitForSelector('.hero');
-ok('one way is both fastest and shortest',/Fastest/.test(await txt('.hero'))&&/mi/.test(await txt('.hero')),await txt('.hero'));
+ok('one way only: nothing to compare, so no labels',!/Fastest|Shortest/.test(await txt('.hero')),await txt('.hero'));
 await p.click('#from');await shot(1);await p.click('[data-me]');await p.waitForSelector('.door',{timeout:9000});ok('my location',/My location/.test(await txt('#from')),await txt('#from'));console.log('   ',await txt('.door'));
 await p.click('#to');await p.fill('#q','times squ');await p.click('.res[data-p]');await p.waitForTimeout(300);await shot(2);console.log('   ',(await txt('#list')).slice(0,700));
 ok('fastest named once',(await p.$$('#list .tg.f')).length===1);ok('shortest named once',(await p.$$('#list .tg:not(.f)')).length===1);
