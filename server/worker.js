@@ -170,7 +170,7 @@ export default {
       const ip = req.headers.get('CF-Connecting-IP') || '0.0.0.0';
       if (req.method === 'POST' && url.pathname === '/feedback') return known ? feedback(req, env, say, () => store().may('f', ip, FEEDBACK_HOUR)) : say(403, { error: 'page' });
       const trip = /^\/trip\/([A-Za-z0-9_-]{22})$/.exec(url.pathname)?.[1]; if (trip) return known ? shared(req, trip, store(), ip, say) : say(403, { error: 'page' });
-      const a = await accounts(req, url, env, say, known); if (a) return a;
+      const a = await accounts(req, url, env, say, known, max => store().may('m', ip, max)); if (a) return a;
       return say(404, { error: 'unknown' });
     } catch (e) {
       return say(502, { error: 'try later' });

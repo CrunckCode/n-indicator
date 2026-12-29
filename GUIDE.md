@@ -2,7 +2,7 @@
 
 This guide has two parts: how to use the app, and how it was built.
 
-![The app in light mode](design/version-9-light.png)
+![The app in light mode](design/version-16.png)
 
 ---
 
@@ -12,7 +12,7 @@ This guide has two parts: how to use the app, and how it was built.
 
 **Android**
 
-1. Copy `install/N-Indicator-version-14.apk` to the phone, or download it there.
+1. Copy `install/N-Indicator-version-16.apk` to the phone, or download it there.
 2. Tap the file. If the phone asks, allow installing from that app.
 3. On a Samsung phone, Auto Blocker may stop it. Turn it off in Settings, Security and privacy, Auto Blocker, install the app, then turn it on again.
 4. Open N-Indicator.
@@ -29,7 +29,7 @@ This guide has two parts: how to use the app, and how it was built.
 
 ## Find a train
 
-1. On **Trains**, tap **From** and choose a station, a famous place or a street address. **My location** works too.
+1. On **Trip**, tap **From** and choose a station, a famous place or a street address. **My location** works too.
 2. Tap **To** and do the same. The round button with arrows swaps them.
 3. The next train is at the top, with the minutes until it leaves. Other routes and later trains are below.
 
@@ -60,24 +60,34 @@ Keep the app open for the arrow, the voice and the trip. The arrow is least accu
 
 ## Plan ahead
 
-Under **Fares & more**, Plan ahead:
+In **Menu**, Plan ahead:
 
 - **My usual trip.** Save the trip, the days and the time. Before you leave, the app checks your lines and warns you when there is a problem. On Android this works with the app closed. On iPhone it shows at the top of the first screen while the app is open.
 - **Planned changes.** The work the MTA has announced for the weekend or any date, first for your trip and then for all lines. "Find a way without" gives another route.
 - **Go to the airport.** Choose JFK, Newark or LaGuardia, and the date and time of the flight. The app says when to leave, each step, and the full fare with the AirTrain. It starts from the From station on the first screen.
-- **I'm on my way.** Start a trip, then tap **Share a link to this trip** and send the link to family. They see your trains and when you arrive, not where you are. Nothing is shared before you tap it, and it ends by itself. It appears once Deepak has turned it on.
-- **Toilets.** The stations with a toilet, nearest first, with the entrance and the hours. It is also on each station's page.
-- **What a week costs.** Count your PATH and subway rides, and the app shows the cheapest way to pay.
-- **Underground mode.** The stops of your train and where to get off, with no signal. If the train is late, tap the stop you are at, and the times move. The phone buzzes before your stop while the app is open.
-- **Night route.** The trip with fewer changes, less walking outside and shorter waits, and the last good train. From 9:30 pm it is also on the Trains screen.
+- **Night route.** The trip with fewer changes, less walking outside and shorter waits, and the last good train. From 9:30 pm it is also on the Trip screen.
 - **Meet in the middle.** Say where you both start. The app lists stations that both reach at about the same time.
+- **Famous places.** Trains to the sights, from your starting station.
+
+In **Menu**, On the way:
+
+- **I'm on my way.** Start a trip, then tap **Share a link to this trip** and send the link to family. They see your trains and when you arrive, not where you are. Nothing is shared before you tap it, and it ends by itself. It appears once Deepak has turned it on.
+- **Underground mode.** The stops of your train and where to get off, with no signal. If the train is late, tap the stop you are at, and the times move. The phone buzzes before your stop while the app is open.
+- **Toilets.** The stations with a toilet, nearest first, with the entrance and the hours. It is also on each station's page.
+
+In **Menu**, Money: **Fares**, **What a week costs** and **Yellow taxi estimate**.
+
+- **What a week costs.** Count your PATH and subway rides, and the app shows the cheapest way to pay.
+
+In **Menu**, This app:
+
 - **Send feedback.** Tell Deepak about a problem or an idea. It appears once Deepak has turned it on.
 
-**New to New York** is at the top of Fares & more: short lessons, and a switch that adds simple explanations to every trip. **Read aloud** on a trip reads its steps in your language.
+**New to New York** is at the top of the Menu: short lessons, and a switch that adds simple explanations to every trip. **Read aloud** on a trip reads its steps in your language.
 
 **How late is it usually?** appears on a trip after a few days of counting. GitHub does the counting for free, every quarter of an hour.
 
-When it helps, the Trains screen also offers **Bus and train together** in one trip.
+When it helps, the Trip screen also offers **Bus and train together** in one trip.
 
 A page that describes every feature: https://crunckcode.github.io/n-indicator/features.html
 
@@ -85,17 +95,17 @@ A page that describes every feature: https://crunckcode.github.io/n-indicator/fe
 
 - **Stations:** the next trains at any station. It also has nearby buses and Citi Bike, elevators and street exits.
 - **Map:** the city map and a suburbs map. Tap a station to see its trains.
-- **Fares & more:** ticket prices, a taxi estimate, famous places, language (English, Spanish, Hindi, Chinese), light or dark look, text size, home and work, help numbers and the About section.
-- **Home and work:** set both under Fares & more. Two buttons, Home to Work and Work to Home, then come first on the Trains screen.
+- **Menu:** everything else, in short groups. **Settings** has language (English, Spanish, Hindi, Chinese), light or dark look, text size, voice, home and work. **Service changes and help** has the official pages and phone numbers.
+- **Home and work:** set both in Menu, Settings. Two buttons, Home to Work and Work to Home, then come first on the Trip screen.
 
 ## An account, if you want one
 
-You never need one to find a train. If you tap Continue with Google on the first screen, or under Fares & more, Account, your saved trips, home, work and settings are kept safe and come back when you sign in on another phone.
+You never need one to find a train. Tap **Log in** on the first screen, or the round button at the top. You can continue with Google, or type your email address and get a code of 6 digits. There is no password, and your account is made the first time. Your saved trips, home, work and settings are then kept safe and come back when you log in on another phone. The same email address opens the same account both ways.
 
-- **Sign out** leaves your trips on the phone.
+- **Log out** leaves your trips on the phone.
 - **Delete account** deletes your account and everything in it, for good. You can also do it on the web: https://crunckcode.github.io/n-indicator/delete-account.html
 
-The Account section appears once Deepak has turned accounts on.
+Email appears once Deepak has turned it on.
 
 ## What the times mean
 
@@ -138,7 +148,7 @@ Deepak decided what the app should do, tried each version and asked for changes.
 
 ## Step by step
 
-Versions 1 to 9.2 were made on 26 December 2026, and versions 10 to 14 on 28 December. Each version was finished and tested before the next one began.
+Versions 1 to 9.2 were made on 26 December 2026, versions 10 to 14 on 28 December, and version 15 in the evening of the same day. Each version was finished and tested before the next one began.
 
 | Version | What Deepak asked for | What was added |
 | --- | --- | --- |
@@ -160,6 +170,7 @@ Versions 1 to 9.2 were made on 26 December 2026, and versions 10 to 14 on 28 Dec
 | 12 | All the ideas from the list, a page for every feature, and log in on the front page | Usual trip warning, planned changes, bus and train in one trip, feedback, the features page |
 | 13 | The rest of the first list | Airport mode, station toilets, what a week costs, I'm on my way, larger text, screen reader support, Chinese |
 | 14 | Things the official app does not have | New to New York, underground mode, night route, meet in the middle, how late it usually is |
+| 15 | A professional page to log in, with Google and email | The log in page, and a code by email instead of a password |
 
 ## Where the information comes from
 

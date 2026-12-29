@@ -12,9 +12,9 @@ One set of pages runs in three places:
 
 | Where | How | Version |
 | --- | --- | --- |
-| Website | GitHub Pages serves `docs/`: https://crunckcode.github.io/n-indicator/ | 14.0 |
-| iPhone | The same website, added to the Home Screen from Safari | 14.0 |
-| Android | The pages packed inside an app (`install/N-Indicator-version-14.apk`) | 14.0 |
+| Website | GitHub Pages serves `docs/`: https://crunckcode.github.io/n-indicator/ | 16.0 |
+| iPhone | The same website, added to the Home Screen from Safari | 16.0 |
+| Android | The pages packed inside an app (`install/N-Indicator-version-16.apk`) | 16.0 |
 
 It is plain HTML, CSS and JavaScript. There is no framework and no bundler. The only server is the small optional one in `server/` (parts 14 and 15); without it the app works as before. Keep it that way unless Deepak asks for a change.
 
@@ -32,8 +32,8 @@ Do not undo these without asking.
 - **Look:** professional. Navy `#0F2C59` header, blue `#1552A8` for things to tap, coral `#FF5A3C` only for the destination dot and the logo, green for live and step-free, red only for delays and problems. Official line colors are never changed. The next train comes first on the screen.
 - **Logo:** a white N whose right stem is a coral map pin, on a navy tile with soft corners.
 - **Credit:** "Developed by Deepak Chaudhary" stays in the About section of every version.
-- **Accounts** (28 December 2026): optional, Google sign in only. Keep only the name and email, saved trips, home and work, language and settings. Never keep where people have been. Deleting an account deletes everything of that person.
-- **Log in on the front page** (28 December 2026), but still optional: "Not now" hides the offer, and a small round button at the top stays.
+- **Accounts** (28 December 2026): optional. Log in with Google or by email, on a page of its own that looks professional (29 December 2026; before that Google only). Keep only the name and email, saved trips, home and work, language and settings. Never keep where people have been. Deleting an account deletes everything of that person.
+- **Log in on the front page** (28 December 2026), but still optional: one slim row with a button to the log in page. Its cross hides the offer, and a small round button at the top stays.
 - **One page describes every feature:** `docs/features.html`. It lists only what works in that version, so add to it with every new feature.
 - **Keep every version.** Never delete an old file in `install/`.
 - **Never show a guess as live.** A time is marked Live only when a live feed gave it.
@@ -42,7 +42,7 @@ Do not undo these without asking.
 
 1. Never commit the Android signing key (`n-indicator.keystore`, `password.txt`) or any API key or Google's client secret. `.gitignore` covers the first two. Never print their contents.
 2. Commit with the GitHub no-reply email. Never put a personal email in the repository.
-3. After changing any file in `docs/`, raise the number in `NAME` in `docs/sw.js`, for example `n-indicator-14` to `n-indicator-15`. Otherwise phones keep the old copy. Raise the version in `docs/index.html` too.
+3. After changing any file in `docs/`, raise the number in `NAME` in `docs/sw.js`, for example `n-indicator-33` to `n-indicator-34`. Otherwise phones keep the old copy. Raise `VERSION` in `docs/app.js` too.
 4. Every text people see needs a row in `docs/i18n.js`: English | Spanish | Hindi | Chinese (Simplified). No native speaker has checked the Chinese yet.
 5. Ask Deepak before anything that is hard to undo: deleting a repository, rewriting history, making something public, or spending money.
 6. Deepak's messages are short. If one can be read two ways, take the likely meaning, say which one you took, and go on.
@@ -67,7 +67,7 @@ logo/       the logo in several forms
 
 | File | What it does |
 | --- | --- |
-| `index.html` | The page: four sections (Trains, Stations, Map, Fares & more) and one panel that slides up |
+| `index.html` | The page: four sections (Trip, Stations, Map, Menu), the pages behind the Menu, and one panel that slides up |
 | `app.js` | Everything on screen: search, trips, steps, boards, map, fares, alerts, settings |
 | `router.js` | `Timetable`: finds trips between stations, fares, walking changes, step-free routes |
 | `live.js` | `Live`: reads the live feeds and lays them over the timetable |
@@ -143,6 +143,7 @@ Run everything from `tools/`. Start `node serve.js` in one terminal and the test
 | `node ui18.js es 360` | Accounts: two phones, website and Android, with the real server code and a pretend Google. Needs miniflare, as above | yes |
 | `node ui19.js es`, `node ui19.js hi 360 dark` | Usual trip, planned changes, bus and train together, feedback. Needs miniflare, as above | yes |
 | `node ui20.js` | Log in on the front page, and the features page, in every language | yes |
+| `node ui23.js` | The log in page: Google, the code by email, mistakes, in every language, width and look. Needs miniflare, as above | yes |
 | `node ui21.js es`, `node ui21.js zh 360 dark 1` | Airports, toilets, what a week costs, a shared trip with the real server code. The last number is the text size (1 or 2). Needs miniflare, as above | yes |
 | `node ui22.js es`, `node ui22.js hi 320 '' 2` | Meet in the middle, night route, New to New York, underground mode, how late it usually is | yes |
 | `node axe.js en`, `node axe.js zh dark 2` | Screen reader labels and contrast on every main screen. Needs `npm install --no-save axe-core` | yes |
@@ -174,7 +175,7 @@ Pick the tests that fit the change. A text change needs `ovf.js` and `ui12.js`. 
 ## 8. Put a new version online
 
 1. Make the change in `docs/` and test it.
-2. Raise the number in `docs/sw.js` and the version in `docs/index.html`.
+2. Raise the number in `docs/sw.js` and `VERSION` in `docs/app.js`.
 3. Commit and push to `main`. GitHub Pages (branch `main`, folder `/docs`) updates by itself in a few minutes.
 4. Open the address and check it. A phone that already has the app downloads the new copy in the background, so it shows the next time the app is opened.
 
@@ -192,7 +193,7 @@ cd /mnt/d/N-Indicator/android
 ANDROID_JAR=~/android/android-all-14-robolectric-10818077.jar bash build.sh <folder with the signing key>
 ```
 
-- Raise `versionCode` (now 20) and `versionName` in `AndroidManifest.xml` first. Android refuses an update with a lower number.
+- Raise `versionCode` (now 23) and `versionName` in `AndroidManifest.xml` first. Android refuses an update with a lower number.
 - **The signing key is not here.** Deepak has it in the project files on claude.ai (`n-indicator/signing`). Keep it outside this repository. Without the same key, a new version cannot install over the old one.
 - Put the result in `install/` with its version in the name, and keep the last tested one.
 - Test the Android code with `JAVA_HOME=<java 8> bash test/run.sh`. It needs Maven and Java 8 (`openjdk-8-jdk`).
@@ -300,7 +301,7 @@ node exitgen.js ../raw/exits/exits.json ../raw/exits/stations.json ../raw/osm-en
 2. Refresh the MTA bus times in the first days of January 2027.
 3. Optional: live NJ Transit times. Only Deepak can register for the free developer account.
 4. Optional: live buses. Only Deepak can request the free MTA key.
-5. Turn on accounts (part 15). They are built and tested against a pretend Google, but not yet with the real one. The server for reports and PATH times is online since 28 December 2026.
+5. Turn on log in by email (part 19). It is built and tested against a pretend Gmail, not yet with a real email. Accounts with Google are on since 28 December 2026.
 6. Later: the Play Store. Known needs: a developer account, an `.aab` file, a newer `targetSdk`, 12 testers for 14 days if the account is new and personal, the data safety form, and a decision about the name, which is close to m-Indicator.
 
 ## 14. The server: rider reports and PATH times
@@ -332,7 +333,7 @@ node exitgen.js ../raw/exits/exits.json ../raw/exits/stations.json ../raw/osm-en
 
 ## 15. Accounts
 
-A person can tap **Continue with Google** under Fares & more, Account. Then their saved trips, home, work and settings are kept in a database, and come back on any phone where they sign in. Without an account everything works as before.
+A person can log in with Google or by email (part 19). Then their saved trips, home, work and settings are kept in a database, and come back on any phone where they sign in. Without an account everything works as before.
 
 **How it is built**
 
@@ -360,10 +361,10 @@ The consent screen may stay in "Testing". Google's 100 tester limit does not app
 
 - **See how many people:** `npx wrangler@4 d1 execute n-indicator-accounts --remote --command "SELECT COUNT(*) FROM users"`. Do not print names, emails or saved data without a reason.
 - **Go back in time after a mistake:** Cloudflare keeps 7 days on the free plan. `npx wrangler@4 d1 time-travel restore n-indicator-accounts --timestamp=<time>`. This replaces the whole database, so ask Deepak first. Accounts deleted since then come back, so delete them again.
-- **Change the database:** add a new file `migrations/0003_….sql`. Never edit one that has run.
+- **Change the database:** add a new file `migrations/0004_….sql`. Never edit one that has run.
 - **If the Google secret leaks:** make a new one in the Google console, run step 6 again, then delete the old one.
 - **Turn it off:** take `"accounts": true` out of `docs/server.json` and push. The data stays until the database is deleted; ask Deepak before that.
-- **Test:** in `server/`, `node test-accounts.mjs`; in `tools/`, `node t_account.js` and `node ui18.js`.
+- **Test:** in `server/`, `node test-accounts.mjs` and `node test-mail.mjs`; in `tools/`, `node t_account.js`, `node ui18.js` and `node ui23.js`.
 
 ## 16. Version 12: usual trip, planned changes, feedback
 
@@ -397,3 +398,47 @@ All of it is in one part of `app.js`, from "Meet in the middle" to "How late is 
 - **How late is it usually.** `.github/workflows/late.yml` runs `tools/late.js` every quarter of an hour. It compares the live trains with the timetable and keeps counts in `late.json`, in a branch of its own, `late-data`, which always holds one commit. Do not merge that branch. The app reads the file from raw.githubusercontent.com. It starts by itself after the push. The same file is kept as `tools/late.yml`, because Claude's remote tools may not write in `.github`. If `.github/workflows/late.yml` is missing, Deepak copies it there. To start it by hand: GitHub, Actions, "How late are the trains", Run workflow.
 - GitHub stops scheduled runs in a public repository after 60 days without activity. If that happens, press Enable on the same page.
 - **Last good train.** `nextAfter` looks into the next day's timetable before the app calls a train the last one. Before version 14 it could say so wrongly near 4 am.
+
+## 19. Version 15: the log in page, and log in by email
+
+The page is `<dialog id="login">` in `index.html`, the part "The log in page" in `app.js`, and the last block of `app.css` (names start with `lg-`). It opens from the front page row, the round button, the Account section and the address `#login`. It has four steps: start, code, done, and wait (back from Google).
+
+**How email works.** The person types an address and gets a code of 6 digits. There is no password, so there is nothing to forget, to reset or to steal. The same address through Google and by email is the same account.
+
+- `POST /mail` makes the code and hands it to `server/mail.gs`, a small Google Apps Script in Deepak's Google account. It sends the email from Deepak's Gmail. This is free and needs no domain, but **Gmail stops at 100 emails a day**. Our server stops at 95. After that the page says to use Google or try tomorrow.
+- `POST /mail/check` checks the code. It works 10 minutes, once, for 5 tries, and only on the phone that asked. The database holds fingerprints, not the address or the code (`mails`, emptied after a day). One address gets at most 6 codes a day, one network 8 an hour.
+- `users.mail` is the address a person has proved to own. It joins both ways. Google counts only when it says the address is verified.
+- `mail.gs` can send only this one message, so a leaked key cannot be used to write anything else.
+
+**Turn it on**
+
+1. In `server/`: `npx wrangler@4 d1 migrations apply n-indicator-accounts --remote`, then `npx wrangler@4 deploy`. **Do this before the push**, in this order.
+2. Commit and push version 16 (it contains version 15). The new page shows at once, with Google only.
+3. Deepak, signed in to Google as the account that should send the emails (people see its address), at https://script.google.com : New project, name it N-Indicator, delete what is in the editor, paste all of `server/mail.gs`, save.
+4. Choose `setup` above the editor and press Run. Google asks for permission to send email. It may warn that it has not checked this app, because Deepak wrote it for themselves: Advanced, then Go to N-Indicator. The Execution log then shows `MAIL_KEY`.
+5. Deploy, New deployment, type Web app, Execute as **Me**, Who has access **Anyone**, Deploy. Copy the Web app URL. It ends in `/exec`.
+6. In `server/`, Deepak pastes both into the terminal, never in a chat or a file: `npx wrangler@4 secret put MAIL_URL`, then `npx wrangler@4 secret put MAIL_KEY`.
+7. Add `"email": true` to `docs/server.json`, commit and push. The Android app needs no new file for this.
+8. Try it: log in by email on the website. If the email lands in spam, mark it as not spam. Then log in with Google using the same address: it must be the same account.
+
+**Look after it**
+
+- Changed `mail.gs`? Paste it again, then Deploy, Manage deployments, edit, New version. The address stays the same.
+- Key leaked: run `setup` again and repeat step 6 for `MAIL_KEY`.
+- The emails stay in the sent mail of that Gmail account. Delete them now and then; the privacy page says they stay until deleted.
+- Emails do not arrive: look at Executions on script.google.com, then at the sent mail.
+- More than 100 a day, or a sender such as login@yourdomain: buy a domain and use a mail service. Then only the `fetch` in `sendCode` in `server/accounts.js` changes.
+- Turn it off: take `"email": true` out of `docs/server.json`. People who used email can log in with Google when the address is the same.
+
+## 20. Version 16: the whole interface, simpler
+
+Deepak asked on 28 December 2026 for an interface that looks very professional and is easy to understand. No feature was removed.
+
+- **Tabs:** Trip, Stations, Map, Menu. The addresses stay `#trains`, `#stations`, `#map` and `#more`.
+- **The next train** is one card: Leaves in, Arrives, the lines, then time, changes and fare. One blue button under it: Guide me to the train. Then Steps, Map, Alerts, Share.
+- **Trip steps:** a short summary, four small actions, the steps, and two buttons that stay at the bottom.
+- **Stations:** the next trains first, facts about the station below.
+- **Menu:** rows in groups (Start here, Plan ahead, On the way, Money, This app). Settings, Famous places, Fares, Taxi, Help, Install and About are pages of their own: `<div class="page" data-page="set">` opens at `#more-set`. A new feature gets a row in the group where a rider would look for it, with an icon and one short line.
+- **Buttons:** the main button is filled blue, and a screen has one. The second kind is white with a thin border and blue words. A chosen option is light blue with a blue border, so it is never taken for the main button.
+- **Styles** are the last block of `app.css`, "Version 16". Colors come only from the variables at the top of that file.
+- **Pictures of every screen:** `node look.js <folder> [light|dark] [width] [language] [text size]` in `tools/`, with `serve.js` running.

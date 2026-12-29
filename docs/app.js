@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('ni-' + k)) ?? d; } catch { return d; } };
 const keep = (k, v) => { try { localStorage.setItem('ni-' + k, JSON.stringify(v)); } catch {} if (k === 'saved' || Account.KEYS.includes(k)) keep.told?.(); };
 { const t = load('theme', ''); if (t) document.documentElement.dataset.theme = t; window.Phone?.look?.(t); const z = load('size', ''); if (z) document.documentElement.dataset.size = z; }
-const VERSION = '14.0';
+const VERSION = '16.0';
 let T, A, live, places = [], tracks, sel = null, plain_ = false, mapReady, count = 8, shown = [], early = false;
 const S = { from: 'PHAR', to: 'PWTC', fromAs: '', toAs: '', fromAt: null, toAt: null, fromPin: '', toPin: '', stn: 'PHAR', stnAt: null, seg: 'rail', now: true, day: '', time: '' };
 let ACC = null, stepOn = load('step', false);
@@ -87,7 +87,7 @@ function form() {
   $('from').lastElementChild.innerHTML = nameOf(S.from, S.fromAs, S.fromAt); $('to').lastElementChild.innerHTML = nameOf(S.to, S.toAs, S.toAt); $('stn').lastElementChild.innerHTML = nameOf(S.stn, '', S.stnAt);
   $('step').setAttribute('aria-checked', stepOn);
   const c = clock(); if (S.now) { S.day = c.day; S.time = `${String(Math.floor(c.s / 3600)).padStart(2, '0')}:${String(Math.floor(c.s / 60) % 60).padStart(2, '0')}`; }
-  $('day').value = S.day; $('time').value = S.time; $('day').min = T.meta.from_; $('day').max = T.meta.to; $('now').setAttribute('aria-pressed', S.now); $('now').textContent = S.now ? 'Leave now' : 'Now'; $('day').hidden = $('time').hidden = S.now; $('later').hidden = !S.now;
+  $('day').value = S.day; $('time').value = S.time; $('day').min = T.meta.from_; $('day').max = T.meta.to; $('now').setAttribute('aria-pressed', S.now); $('later').setAttribute('aria-pressed', !S.now); $('dt').hidden = S.now;
   $('save').setAttribute('aria-pressed', saved.some(t => tripKey(t) === tripKey(trip())));
   // Home and work, both ways, once both are set
   const daily = HOME && WORK && spotKey(HOME[0], HOME[2]) !== spotKey(WORK[0], WORK[2]) ? [[HOME, WORK, 'Home → Work'], [WORK, HOME, 'Work → Home']].map(([a, b, n]) => Object.assign([a[0], b[0], a[1], b[1], a[2], b[2]], { n })) : [];
@@ -105,8 +105,8 @@ function notes(day) {
 }
 function row(j, i, now) {
   const L = j.legs.filter(l => l.trip), left = j.dep - now;
-  const d = j.trains === 1 ? `${L[0].j - L[0].i} stops · to ${esc(T.stops[L[0].L.s.at(-1)].n)}` : `Change at ${changes(j).join(', ')}`;
-  return `<button class="tr" data-j="${i}"><span class="t">${tms(j.dep)}</span><span class="m">${L.map(l => badge(l.r)).join('')}${j.speed ? `<span class="sp ${j.speed}">${j.speed}</span>` : ''}${mark(L[0])}</span><span class="r">${tm(j.arr)}<small>${dur(j.arr - j.dep)}</small></span><span class="d">${d}</span>${S.now && left < 5400 && left >= 0 ? `<span class="r"><small><i>in ${mins(left)} min</i></small></span>` : ''}</button>`;
+  const soon = S.now && left < 5400 && left >= 0, d = (soon ? `in ${mins(left)} min · ` : '') + (j.trains === 1 ? 'No change' : `Change at ${changes(j).join(', ')}`);
+  return `<button class="tr" data-j="${i}"><span class="t">${tms(j.dep)}</span><span class="m">${L.map(l => badge(l.r)).join('')}${j.speed ? `<span class="sp ${j.speed}">${j.speed}</span>` : ''}${mark(L[0])}</span><span class="r">${tm(j.arr)}<small>${dur(j.arr - j.dep)}</small></span><span class="d">${d}</span></button>`;
 }
 const walking = j => j.legs.filter(l => l.outside === 1 || l.outside === 3).reduce((n, l) => n + l.walk, 0);
 const changes = j => j.legs.slice(1).filter(l => l.trip).map(l => { const n = j.legs.indexOf(l), b = j.legs[n - 1]; return stop(b.trip ? b.to : b.from); });
@@ -134,7 +134,7 @@ function ways(day, t, j) {
 }
 const tags = o => (o.fast ? '<span class="tg f">Fastest</span>' : '') + (o.short ? '<span class="tg">Shortest</span>' : '');
 const ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const ICON = { walk: ic('M12 2 20 21l-8-4-8 4Z'), steps: ic('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'), map: ic('m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15M15 6v15'), bell: ic('M6 9a6 6 0 0 1 12 0c0 6 2.500 7 2.500 7h-17S6 15 6 9M10 20a2.200 2.200 0 0 0 4 0'), share: ic('M12 15V3M8 7l4-4 4 4M5 12v8h14v-8') };
+const ICON = { walk: ic('M12 2 20 21l-8-4-8 4Z'), steps: ic('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'), map: ic('m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15M15 6v15'), bell: ic('M6 9a6 6 0 0 1 12 0c0 6 2.500 7 2.500 7h-17S6 15 6 9M10 20a2.200 2.200 0 0 0 4 0'), share: ic('M12 15V3M8 7l4-4 4 4M5 12v8h14v-8'), say: ic('M4 9v6h4l5 4V5L8 9ZM16.500 8.500a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12') };
 // The trip at a glance: one bar for each train, as long as the ride, with dots for the walks between them
 function strip_(j) {
   const w = (s, c, x = '') => `<i class="${c}" style="flex-grow:${Math.max(2, Math.round(s / 60))}${x}">`, foot = s => s > 0 ? w(s, 'f') + '</i>' : '';
@@ -156,7 +156,9 @@ function trains() {
   if (!sel || sel.key !== S.from + S.to) sel = { key: S.from + S.to, list: early ? [j] : opts, i: 0, auto: true };
   else if (sel.auto && !early) { sel.list = opts; sel.i = 0; }
   trains.opts = opts;
-  const hero = early ? '' : `<button class="hero" data-j="0"><div class="top">${S.now && left < 5940 ? `<span class="big">${mins(left)}<small>min</small></span>` : `<span class="big">${tms(j.dep)}</span>`}<div><b>${tm(j.dep)} from ${stop(L[0].from)}</b>${mark(L[0])}</div></div>${strip_(j)}<span>${ends ? `${lead() ? `Leave by ${tm(j.dep - lead())} · ` : ''}At the door ${tm(j.arr + tail())} · ${cost(f)}`.replace('At the door', tail() ? 'At the door' : 'Arrives') : `Arrives ${tm(j.arr)} · ${dur(j.arr - j.dep)} · ${cost(f)}`}</span>${opts.length ? `<div class="tgs">${tags(j)}<span>${mi(j)}</span></div>` : ''}</button><div class="acts"><button data-j="0">${ICON.steps}<span>Steps</span></button><button data-act="map">${ICON.map}<span>Map</span></button><button data-act="alerts">${ICON.bell}<span>Alerts</span></button><button data-act="share">${ICON.share}<span>Share</span></button></div>${S.now ? `<div class="gos"><button data-act="guide">${ICON.walk}<span><b>Guide me to the train</b><small>The right entrance, and if you will make it</small></span></button></div>` : ''}`;
+  const go = (k, i, n) => `<button data-act="${k}">${ICON[i]}<span>${n}</span></button>`;
+  // The next train answers four questions in this order: when it goes, when I am there, which trains, and what it costs
+  const hero = early ? '' : `<div class="next"><button class="hero" data-j="0"><span class="top"><span class="lv_"><small>${S.now && left < 5940 ? 'Leaves in' : 'Leaves at'}</small>${S.now && left < 5940 ? `<span class="big">${mins(left)}<small>min</small></span>` : `<span class="big">${tms(j.dep)}</span>`}</span><span class="ar_"><small>${tail() ? 'At the door' : 'Arrives'}</small><b>${tm(j.arr + tail())}</b></span></span><span class="fr_"><b>${tm(j.dep)} from ${stop(L[0].from)}</b>${mark(L[0])}</span>${lead() ? `<span class="by_">Leave by ${tm(j.dep - lead())}</span>` : ''}${strip_(j)}<span class="ft_"><span>${dur(j.arr + tail() - j.dep + lead())}</span><span>${L.length > 1 ? L.length === 2 ? '1 change' : `${L.length - 1} changes` : 'No change'}</span><span>${cost(f)}</span></span>${opts.length ? `<span class="tgs">${tags(j)}<span>${mi(j)}</span></span>` : ''}</button>${S.now ? `<div class="gos"><button data-act="guide">${ICON.walk}<span><b>Guide me to the train</b><small>The right entrance, and if you will make it</small></span></button></div>` : ''}<div class="acts"><button data-j="0">${ICON.steps}<span>Steps</span></button>${go('map', 'map', 'Map')}${go('alerts', 'bell', 'Alerts')}${go('share', 'share', 'Share')}</div></div>`;
   const others = nightNote(w, j) + worksNote() + (!early && opts.length > 1 ? `<h2>Other ways to go</h2><div class="card">${opts.slice(1).map((o, i) => way(o, i + 1, w.day)).join('')}</div>` : ''), rows = shown.map((x, i) => i || early ? row(x, i, w.s) : '').join('');
   bar();
   paint(door() + (stepOn ? liftNote(j) : '') + hero + others + (rows && !early ? '<h2>Later</h2>' : '') + (rows ? `<div class="card">${rows}</div>` : '') + `<div class="more">${early ? '<button data-act="now">Back to the next trains</button>' : '<button data-act="later">Later trains</button><button data-act="day">Whole day</button>'}</div>` + '<div id="alt"></div>'); alt(w, j); announce(S.from + S.to + w.day + (S.now ? '' : w.s), `${tm(j.dep)} from ${plain(S.from)}. Arrives ${tm(j.arr)}.`);
@@ -167,7 +169,7 @@ function board() {
   for (const d of list) (g[d.r + '|' + d.to] ||= []).push(d);
   const rows = Object.values(g).sort((a, b) => a[0].r.localeCompare(b[0].r) || a[0].dep - b[0].dep);
   const by = S.stnAt && A ? `<h2>Stations near ${S.stnAt.me ? 'you' : esc(S.stnAt.label)}</h2>` + A.near(S.stnAt, S.stnAt.area).map(o => `<button class="near" data-ns="${o.id}"${o.id === S.stn ? ' aria-current="true"' : ''}><b>${sname(o)}</b><span>${min(o.walk)} walk</span><small>${badges(T.places[o.id].routes)}</small></button>`).join('') : ''; if (S.stnAt && !A) addresses().then(a => a && board());
-  $('board').innerHTML = by + access(S.stn) + wcLine(S.stn) + said_([S.stn]) + tellBox(S.stn) + `<h2>Next ${boat ? 'ferries' : 'trains'}${S.stnAt ? ` at ${esc(T.places[S.stn].name)}` : ''}, ${tm(c.s)}</h2>` + notes(c.day) + (rows.length ? '<div class="card">' + rows.map(x => `<button class="tr bd" data-b="${list.indexOf(x[0])}">${badge(x[0].r)}<span class="m"><b>${stop(x[0].to)}</b>${mark(x[0])}${x[0].trip.track?.[x[0].from] ? `<span class="tk">Track ${esc(x[0].trip.track[x[0].from])}</span>` : ''}</span><span class="t">${mins(x[0].dep - c.s)}<small>min</small></span><span class="d">${x.length > 1 ? 'Then ' + x.slice(1, 4).map((d, n, a) => n < a.length - 1 ? parts(d.dep)[0] : tm(d.dep)).join(', ') : `No other in the next ${span}`}</span><span class="r">${tm(x[0].dep)}</span></button>`).join('') + '</div>' : `<p class="msg">No ${boat ? 'ferries' : 'trains'} in the next ${span}.</p>`) + '<div class="more"><button data-act="fromhere">Plan a trip from here</button></div>';
+  $('board').innerHTML = by + said_([S.stn]) + `<h2>Next ${boat ? 'ferries' : 'trains'}${S.stnAt ? ` at ${esc(T.places[S.stn].name)}` : ''}, ${tm(c.s)}</h2>` + notes(c.day) + (rows.length ? '<div class="card">' + rows.map(x => `<button class="tr bd" data-b="${list.indexOf(x[0])}">${badge(x[0].r)}<span class="m"><b>${stop(x[0].to)}</b>${mark(x[0])}${x[0].trip.track?.[x[0].from] ? `<span class="tk">Track ${esc(x[0].trip.track[x[0].from])}</span>` : ''}</span><span class="t">${mins(x[0].dep - c.s)}<small>min</small></span><span class="d">${x.length > 1 ? 'Then ' + x.slice(1, 4).map((d, n, a) => n < a.length - 1 ? parts(d.dep)[0] : tm(d.dep)).join(', ') : `No other in the next ${span}`}</span><span class="r">${tm(x[0].dep)}</span></button>`).join('') + '</div>' : `<p class="msg">No ${boat ? 'ferries' : 'trains'} in the next ${span}.</p>`) + '<div class="more"><button data-act="fromhere" class="go">Plan a trip from here</button></div><h2>About this station</h2>' + access(S.stn) + wcLine(S.stn) + tellBox(S.stn);
   board.list = list; bar();
 }
 // Step-free trips. acc.json says which platforms have an elevator, a ramp or a level way in, and lists the MTA's elevators.
@@ -242,9 +244,10 @@ function bill(f, j) {
 function detail(j) {
   detail.j = j;
   const day = when().day, f = T.fare(j, day), st = steps(j), w = walking(j) + lead() + tail(), t0 = j.dep - lead(), t1 = j.arr + tail();
-  sheet(`${S.fromAs || plain(S.from)} → ${S.toAs || plain(S.to)}`, `<p class="msg"><b>${tm(t0)} to ${tm(t1)}</b>, ${dur(t1 - t0)}. Distance ${mi(j)}. Fare: ${bill(f, j)}.${w ? ` Includes ${Math.round(w / 60)} minutes of walking.` : ''}</p>${stepOn ? liftNote(j) : ''}${S.now ? said_([...new Set(j.legs.filter(l => l.trip).flatMap(l => [T.stops[l.from].c, T.stops[l.to].c]))], true) : ''}<button class="act map" data-map="1">Show this route on the map</button><div class="two"><button data-alerts="1">Alerts</button><button data-share="1">Share this trip</button></div>${S.now ? '<div class="two"><button data-guide="1">Guide me to the train</button><button data-start="1">Start this trip</button></div>' : ''}${lateBox(j, day)}${canSpeak() ? '<div class="more gb"><button data-ny="steps">Read aloud</button></div>' : ''}` +
+  const n = j.legs.filter(l => l.trip).length - 1, go = (k, i, t) => `<button ${k}>${ICON[i]}<span>${t}</span></button>`;
+  sheet(`${S.fromAs || plain(S.from)} → ${S.toAs || plain(S.to)}`, `<div class="sum"><p class="tt"><b>${tm(t0)} to ${tm(t1)}</b></p><div class="facts"><span>${dur(t1 - t0)}</span><span>${n ? n === 1 ? '1 change' : `${n} changes` : 'No change'}</span>${w ? `<span>${Math.round(w / 60)} min walk</span>` : ''}</div>${strip_(j)}<p class="bill">Fare: ${bill(f, j)}.</p><p class="bill">Distance ${mi(j)}.</p></div><div class="acts in_">${go('data-map="1"', 'map', 'Map')}${go('data-alerts="1"', 'bell', 'Alerts')}${go('data-share="1"', 'share', 'Share')}${canSpeak() ? go('data-ny="steps"', 'say', 'Read aloud') : ''}</div>${stepOn ? liftNote(j) : ''}${S.now ? said_([...new Set(j.legs.filter(l => l.trip).flatMap(l => [T.stops[l.from].c, T.stops[l.to].c]))], true) : ''}` +
     st.map(s => `<div class="step"><i>${s.n}</i><div><h3>${s.t}</h3><p>${s.d}</p>${s.leg ? newTips(j, s.leg) + `<details><summary>All stops</summary>${legHTML(s.leg)}</details>` : ''}</div></div>`).join('') +
-    `<div class="step"><i class="end">✓</i><div><h3>Arrive ${tm(t1)}</h3><p>${S.toAt ? `${esc(S.toAs)}, ${esc(S.toAt.area)}` : S.toAs ? `${esc(S.toAs)} is by ${stop(j.legs.at(-1).to)}.${gateSays(gate(j.legs.at(-1).to, placeAt('to'), false, dirOut(j.legs.at(-1))))}` : stop(j.legs.at(-1).to)}</p></div></div>`);
+    `<div class="step"><i class="end">✓</i><div><h3>Arrive ${tm(t1)}</h3><p>${S.toAt ? `${esc(S.toAs)}, ${esc(S.toAt.area)}` : S.toAs ? `${esc(S.toAs)} is by ${stop(j.legs.at(-1).to)}.${gateSays(gate(j.legs.at(-1).to, placeAt('to'), false, dirOut(j.legs.at(-1))))}` : stop(j.legs.at(-1).to)}</p></div></div>${lateBox(j, day)}` + (S.now ? '<div class="foot"><button data-start="1">Start this trip</button><button class="go" data-guide="1">Guide me to the train</button></div>' : ''));
 }
 let picking;
 function pick(which) {
@@ -391,8 +394,8 @@ function more() {
   $('places').innerHTML = places.map((x, i) => `<button data-pl="${i}"><svg viewBox="-17 -17 34 34" aria-hidden="true"><g>${x.v}</g></svg><span><b>${esc(x.n)}</b><small>${stop(x.s)}</small></span></button>`).join('');
   $('fares').innerHTML = [['PATH, one ride', money(p)], ...(d < '2027-01-03' ? [['PATH, from 3 January 2027', '$3.50']] : []), ['PATH, 65 and over or disability', 'half fare'], ['Subway, one ride', '$3.00'], ['Subway, most you pay in 7 days with the same card', '$35.00'], ['Subway, reduced fare', '$1.50'], ['LIRR or Metro-North inside the city', '$5.25, or $7.25 peak'], ['LIRR and Metro-North farther out', 'shown with each trip'], ['City bus, one ride', '$3.00'], ['City express bus', '$7.25'], ['NYC Ferry, one ride', '$5.00'], ['Citi Bike without a membership', '$4.99 to unlock, e-bikes $0.41 a minute'], ['NJ Transit trains, buses and light rail', 'see njtransit.com'], ['Harrison to a subway station', `${money(p + 3)}, PATH plus subway`]].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
   $('help').innerHTML = [['PATH live alerts', 'https://www.panynj.gov/path/en/alerts.html', 'panynj.gov'], ['Subway service status', 'https://www.mta.info/', 'mta.info'], ['PATH phone', '', '(800) 234-7284'], ['MTA phone', '', '511, or 718-330-1234'], ['Emergency', '', '911'], ['New York City services', '', '311']].map(([a, u, b]) => u ? `<a href="${u}" target="_blank" rel="noopener"><b>${a}</b><span>${b}</span></a>` : `<div><b>${a}</b><span>${b}</span></div>`).join('');
-  $('about').textContent = `${canLive ? 'Live times come from the MTA and PATH live feeds and are marked Live. Other times are printed timetables.' : 'Times are printed timetables, not live positions.'} Subway: MTA timetable for 1 November 2026 to 15 May 2027. LIRR: to 28 February 2027. Metro-North: to 22 May 2027. NJ Transit: to 1 May 2027. NYC Ferry: its timetable of 26 December 2026. City buses: MTA timetable to 2 January 2027, used here for later dates too. NJ Transit buses: the ones that stop near Harrison or a PATH station in New Jersey. Citi Bike: its station list of December 2026. Railroad fares: MTA tables of January and July 2026. PATH: its timetable for 22 December 2026 to 26 March 2027, used here for later dates too. Step-free stations and elevators: MTA and NJ Transit lists. Subway entrances: MTA list on data.ny.gov. Other entrances, one-direction stairs and the small street map: © OpenStreetMap contributors, December 2026, under the Open Database License. Walking times are estimates. Addresses: Overture Maps Foundation, December 2026, from New York City open data and the US National Address Database. They are stored in the app, so what you type, and your location, stay on your phone unless you tap a Google Maps link.${SERVER ? ' A rider report sends only the station and your choice. It has no name and is deleted within a day.' : ''}${ACCOUNTS ? ' If you sign in, your name, email, saved trips, home, work and settings are also kept in your account, with any address in them, until you delete it.' : ''} N-Indicator is not connected to the MTA, PATH, NJ Transit or m-Indicator.`;
-  if (ABOUT[Lang.now]) $('about').textContent = ABOUT[Lang.now] + (SERVER ? { es: ' Un aviso de pasajero envía solo la estación y su elección. No lleva nombre y se borra en un día.', hi: ' यात्री की सूचना में सिर्फ़ स्टेशन और आपकी पसंद भेजी जाती है। उसमें नाम नहीं होता और वह एक दिन में मिटा दी जाती है।', zh: '乘客报告只发送车站和您的选择，不含姓名，一天内删除。' }[Lang.now] : '') + (ACCOUNTS ? { es: ' Si inicia sesión, su nombre, su correo, sus viajes guardados, su casa, su trabajo y sus ajustes también se guardan en su cuenta, con las direcciones que tengan, hasta que la elimine.', hi: ' साइन इन करने पर आपका नाम, ईमेल, सेव की गई यात्राएँ, घर, काम की जगह और सेटिंग, उनमें दिए पतों के साथ, आपके खाते में भी रहती हैं, जब तक आप खाता न मिटाएँ।', zh: '如果您登录，您的姓名、邮箱、已存行程、家、工作地点和设置（包括其中的地址）也会保存在账户中，直到您删除账户。' }[Lang.now] : ''); for (const [b, h, t] of [['homeb', HOME, 'Set my home'], ['workb', WORK, 'Set my work']]) $(b).textContent = h ? h[2]?.label || h[1] || plain(h[0]) : t; $('voice').value = voice ? '1' : ''; $('lang').value = Lang.now; $('theme').value = load('theme', ''); $('lnote').hidden = Lang.now === 'en';
+  $('about').textContent = `${canLive ? 'Live times come from the MTA and PATH live feeds and are marked Live. Other times are printed timetables.' : 'Times are printed timetables, not live positions.'} Subway: MTA timetable for 1 November 2026 to 15 May 2027. LIRR: to 28 February 2027. Metro-North: to 22 May 2027. NJ Transit: to 1 May 2027. NYC Ferry: its timetable of 26 December 2026. City buses: MTA timetable to 2 January 2027, used here for later dates too. NJ Transit buses: the ones that stop near Harrison or a PATH station in New Jersey. Citi Bike: its station list of December 2026. Railroad fares: MTA tables of January and July 2026. PATH: its timetable for 22 December 2026 to 26 March 2027, used here for later dates too. Step-free stations and elevators: MTA and NJ Transit lists. Subway entrances: MTA list on data.ny.gov. Other entrances, one-direction stairs and the small street map: © OpenStreetMap contributors, December 2026, under the Open Database License. Walking times are estimates. Addresses: Overture Maps Foundation, December 2026, from New York City open data and the US National Address Database. They are stored in the app, so what you type, and your location, stay on your phone unless you tap a Google Maps link.${SERVER ? ' A rider report sends only the station and your choice. It has no name and is deleted within a day.' : ''}${ACCOUNTS ? ' If you log in, your name, email, saved trips, home, work and settings are also kept in your account, with any address in them, until you delete it.' : ''} N-Indicator is not connected to the MTA, PATH, NJ Transit or m-Indicator.`;
+  if (ABOUT[Lang.now]) $('about').textContent = ABOUT[Lang.now] + (SERVER ? { es: ' Un aviso de pasajero envía solo la estación y su elección. No lleva nombre y se borra en un día.', hi: ' यात्री की सूचना में सिर्फ़ स्टेशन और आपकी पसंद भेजी जाती है। उसमें नाम नहीं होता और वह एक दिन में मिटा दी जाती है।', zh: '乘客报告只发送车站和您的选择，不含姓名，一天内删除。' }[Lang.now] : '') + (ACCOUNTS ? { es: ' Si inicia sesión, su nombre, su correo, sus viajes guardados, su casa, su trabajo y sus ajustes también se guardan en su cuenta, con las direcciones que tengan, hasta que la elimine.', hi: ' लॉग इन करने पर आपका नाम, ईमेल, सेव की गई यात्राएँ, घर, काम की जगह और सेटिंग, उनमें दिए पतों के साथ, आपके खाते में भी रहती हैं, जब तक आप खाता न मिटाएँ।', zh: '如果您登录，您的姓名、邮箱、已存行程、家、工作地点和设置（包括其中的地址）也会保存在账户中，直到您删除账户。' }[Lang.now] : ''); for (const [b, h, t] of [['homeb', HOME, 'Set my home'], ['workb', WORK, 'Set my work']]) $(b).textContent = h ? h[2]?.label || h[1] || plain(h[0]) : t; $('voice').value = voice ? '1' : ''; $('lang').value = Lang.now; $('theme').value = load('theme', ''); $('lnote').hidden = Lang.now === 'en';
   taxi(); install(); account(); $('fbk').hidden = !FEEDBACK; $('owb').hidden = !TRIPS_ON; $('size').value = load('size', '');
 }
 const ABOUT = {
@@ -411,12 +414,12 @@ const IPHONE = `<ol class="how"><li>Tap the menu at the left end of the address 
 const DIFF = () => `<p class="fine"><span>On iPhone there is no widget, alerts cannot ring while the app is closed, and ${SERVER ? 'NYC Ferry shows' : 'PATH and NYC Ferry show'} timetable times instead of live times.</span></p>`;
 let kept = false;
 function install() {
-  if (APP || !top_ || location.hostname.includes('claude')) return;
+  if (APP || !top_ || location.hostname.includes('claude')) return; $('insb').hidden = inApp && !IOS;
   const here = kept ? '<p class="ok">Saved on this phone. It opens without internet.</p>' : '';
   $('hs').innerHTML = IOS && !inApp && !load('hs', 0) ? '<div class="msg hs"><b>Put N-Indicator on your Home Screen</b><button class="lnk" data-hs="how">Show me how</button><button class="lnk" data-hs="no">Not now</button></div>' : '';
-  if (inApp) { $('install').innerHTML = IOS || here ? `<h2>On this phone</h2>${here}${IOS ? DIFF() : ''}` : ''; return; }
+  if (inApp) { $('install').innerHTML = IOS || here ? `<p><b>On this phone</b></p>${here}${IOS ? DIFF() : ''}` : ''; return; }
   const ios = IOS;
-  $('install').innerHTML = `<h2>Install on this phone</h2>${here}${prompt ? '<button class="act" id="inst" style="width:100%">Install N-Indicator</button>' : ios ? IPHONE + DIFF() : '<p>Open the browser menu and choose Install app or Add to Home screen.</p>'}`;
+  $('install').innerHTML = `${here}${prompt ? '<button class="act" id="inst" style="width:100%">Install N-Indicator</button>' : ios ? IPHONE + DIFF() : '<p>Open the browser menu and choose Install app or Add to Home screen.</p>'}`;
   const b = $('inst'); if (b) b.onclick = () => { prompt.prompt(); prompt = null; install(); };
 }
 $('hs').onclick = e => { const k = e.target.dataset.hs; if (k === 'how') sheet('Put it on your Home Screen', IPHONE + DIFF()); if (k === 'no') { keep('hs', 1); install(); } };
@@ -647,7 +650,7 @@ function tapAlert(k) {
 }
 // The Android app reports back here once the rider has answered its permission question
 // The phone's Back button: close the open panel, if there is one
-window.closePanel = () => { if (!$('sheet').open) return false; $('sheet').close(); return true; };
+window.closePanel = () => { if ($('login').open) { lgShut(); return true; } if (!$('sheet').open) return false; $('sheet').close(); return true; };
 window.fromPhone = (what, ok) => { if (what === 'signin') return T && fromBrowser(); if (what === 'voice') return noTongue(); if (what !== 'notify') return; const k = alerts.want; alerts.want = null; alerts.off = !ok; if (k === 'usual') return ok ? saveUsual() : usual(); if (ok && k) add(build(k, alerts.j)); if ($('sheet').open && alerts.j) alerts(alerts.j); };
 // While the app is open, alerts move with the live times
 function retime() {
@@ -920,7 +923,7 @@ const SAYS = { crowd: 'Riders say it is crowded', closed: 'Riders say an entranc
 const redrawReps = () => { if (G.on === 'guide') { if (T && $('gv')) doorSay(); } else if (T && !$('v-stations').hidden && !$('sheet').open) board(); };
 async function findServer() {
   if (!canLive || navigator.onLine === false) return;
-  try { const r = await fetch((APP ? SITE : '') + 'server.json', { cache: 'no-store' }); if (r.ok) { const j = await r.json(), u = okServer(j.url), a = !!u && j.accounts === true, fb = !!u && j.feedback === true, tr = !!u && j.trips === true; if (tr !== TRIPS_ON) { TRIPS_ON = tr; keep('trips', tr); more(); } if (fb !== FEEDBACK) { FEEDBACK = fb; keep('feedback', fb); more(); } if (a !== ACCOUNTS) { ACCOUNTS = a; keep('accounts', a); more(); } if (u !== SERVER) { SERVER = u; keep('server', u); if (live && !APP) { live.at.path = live.at.news = 0; setTimeout(poll, 300); } more(); redrawReps(); } } } catch { /* no internet: keep the last address */ }
+  try { const r = await fetch((APP ? SITE : '') + 'server.json', { cache: 'no-store' }); if (r.ok) { const j = await r.json(), u = okServer(j.url), a = !!u && j.accounts === true, fb = !!u && j.feedback === true, tr = !!u && j.trips === true, em = a && j.email === true; if (em !== EMAIL) { EMAIL = em; keep('email', em); if ($('login').open && LG.step === 'start' && !LG.busy) logIn(); } if (tr !== TRIPS_ON) { TRIPS_ON = tr; keep('trips', tr); more(); } if (fb !== FEEDBACK) { FEEDBACK = fb; keep('feedback', fb); more(); } if (a !== ACCOUNTS) { ACCOUNTS = a; keep('accounts', a); more(); } if (u !== SERVER) { SERVER = u; keep('server', u); if (live && !APP) { live.at.path = live.at.news = 0; setTimeout(poll, 300); } more(); redrawReps(); } } } catch { /* no internet: keep the last address */ }
   loadReps(); sync(true);
 }
 async function loadReps() {
@@ -961,8 +964,8 @@ document.addEventListener('click', e => { const d = e.target.closest?.('[data-re
 document.addEventListener('toggle', e => { const c = e.target.dataset?.tell; if (c) tellBox.open = e.target.open ? c : tellBox.open === c ? '' : tellBox.open; }, true);
 // Accounts: optional, off until server.json says "accounts": true. The server is in /server/accounts.js, joining is in account.js.
 // me_: the account on this phone. met_: what the phone and the account both had when they last met, and whose account it was.
-let ACCOUNTS = !!SERVER && load('accounts', false), me_ = load('acct', null), met_ = load('acct-met', null);
-const back_ = /^#signin=([\w-]{2,64})$/.exec(location.hash)?.[1] || ''; if (back_) history.replaceState(null, '', '#more'); let toAcc = location.hash === '#account'; if (toAcc) history.replaceState(null, '', '#more');
+let ACCOUNTS = !!SERVER && load('accounts', false), EMAIL = ACCOUNTS && load('email', false), me_ = load('acct', null), met_ = load('acct-met', null);
+const back_ = /^#signin=([\w-]{2,64})$/.exec(location.hash)?.[1] || ''; if (back_) history.replaceState(null, '', '#trains'); let toAcc = location.hash === '#account', toLog = toAcc || location.hash === '#login'; if (toLog) history.replaceState(null, '', toAcc ? '#more' : '#trains');
 const G_LOGO = '<svg class="gl" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.920 16.460 0 20.120 0 24c0 3.880.920 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
 const url64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const tellMe = t => { account.note = t; account(); };
@@ -970,35 +973,82 @@ const tellMe = t => { account.note = t; account(); };
 function hello() {
   const m = $('me'), off = !ACCOUNTS || me_ || load('later', false), name = me_ && (me_.name || me_.email || 'G'); m.hidden = !ACCOUNTS;
   m.innerHTML = me_ ? `<span data-raw>${esc([...name][0].toUpperCase())}</span>` : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.500 3.800-7 8-7s7.400 2.500 8 7"/></svg>'; m.setAttribute('aria-label', Lang.tr(me_ ? 'Account' : 'Log in'));
-  const html = off ? '' : `<div class="hi">${account.note ? `<p class="msg" role="status">${account.note}</p>` : ''}<p><b>Log in or create an account</b><small>Optional. It keeps your trips when you change phones.</small></p><div><button class="google" data-ac="in">${G_LOGO}<span>Continue with Google</span></button><button class="lnk" data-ac="later">Not now</button></div></div>`;
+  const html = off ? '' : `<div class="hi"><p><b>${account.note || 'Keep your trips on every phone'}</b></p><button class="lg-s" data-ac="open">Log in</button><button class="lg-n" data-ac="later" aria-label="Not now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>`;
   if (hello.html !== html) $('hello').innerHTML = hello.html = html;
 }
 function account() {
-  $('acc').hidden = $('j-acc').hidden = !ACCOUNTS; hello(); if (!ACCOUNTS) return;
+  $('acc').hidden = !ACCOUNTS; hello(); if (!ACCOUNTS) return;
   const note = account.note ? `<p class="msg" role="status">${account.note}</p>` : '', legal = `<p class="lk"><a class="ext" href="${SITE}privacy.html" target="_blank" rel="noopener">Privacy</a></p>`;
-  const html = me_ ? `${note}<div class="card who"><p><small>Signed in as</small><b data-raw>${esc(me_.name || me_.email || 'Google')}</b>${me_.name && me_.email ? `<small data-raw>${esc(me_.email)}</small>` : ''}</p><p class="${sync.bad ? 'dim' : 'ok'}">${sync.bad ? 'Not saved yet. It will try again when you have internet.' : 'Your trips, home, work and settings are saved in your account.'}</p><div class="two"><button data-ac="out">Sign out</button><button data-ac="del">Delete account</button></div></div>${legal}`
-    : `${note}<p>Optional. The app works without an account. Sign in to keep your saved trips, home, work and settings when you change phones.</p><button class="google" data-ac="in"${account.busy ? ' disabled' : ''}>${G_LOGO}<span>${account.busy ? 'Signing in…' : 'Continue with Google'}</span></button>${legal}`;
+  const html = me_ ? `${note}<div class="card who"><p><small>Logged in as</small><b data-raw>${esc(me_.name || me_.email || 'Google')}</b>${me_.name && me_.email ? `<small data-raw>${esc(me_.email)}</small>` : ''}</p><p class="${sync.bad ? 'dim' : 'ok'}">${sync.bad ? 'Not saved yet. It will try again when you have internet.' : 'Your trips, home, work and settings are saved in your account.'}</p><div class="two"><button data-ac="out">Log out</button><button data-ac="del">Delete account</button></div></div>${legal}`
+    : `${note}<p>Optional. The app works without an account. Log in to keep your saved trips, home, work and settings when you change phones.</p><button class="lg-go" data-ac="open">Log in or create an account</button>${legal}`;
   if (account.html !== html) $('acc-b').innerHTML = account.html = html; if (toAcc && T) { toAcc = false; setTimeout(() => $('h-acc').scrollIntoView({ block: 'start' }), 60); }
 }
 hello();
-const call = (method, path, body) => fetch(SERVER + path, { method, cache: 'no-store', headers: { ...(me_ ? { Authorization: 'Bearer ' + me_.token } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(12000) });
-$('me').onclick = () => { if ($('sheet').open) $('sheet').close(); location.hash = 'more'; setTimeout(() => $('h-acc').scrollIntoView({ block: 'start' }), 60); };
+const call = (method, path, body, wait = 12000) => fetch(SERVER + path, { method, cache: 'no-store', headers: { ...(me_ ? { Authorization: 'Bearer ' + me_.token } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(wait) });
+const seeAcc = () => { if ($('sheet').open) $('sheet').close(); if (location.hash !== '#more') location.hash = 'more'; setTimeout(() => $('h-acc').scrollIntoView({ block: 'start' }), 60); };
+$('me').onclick = () => me_ ? seeAcc() : logIn();
+// The log in page. step: start (Google or an email address), code (the six digits), done. The rest of the app waits behind it.
+// A code that is on its way is kept (ni-mail), so the page comes back at the same place when the phone closes the app meanwhile.
+const LG = { step: 'start', note: '', busy: '', typed: '' }, CODE_LIFE = 10 * 6e4, WAIT = 30;
+const waiting = () => { const m = load('mail', null); return EMAIL && m && Date.now() - m.t < CODE_LIFE && m.t <= Date.now() ? m : null; };
+function logIn(step, note = '') {
+  if (!ACCOUNTS) return; if ($('sheet').open) $('sheet').close(); const m = waiting(); step ||= m ? 'code' : 'start'; if (step === 'code' && !m) step = 'start';
+  if (m?.shut) keep('mail', { ...m, shut: false }); LG.step = step; LG.note = note; LG.busy = '';
+  const h = t => `<h2 id="lg-t" tabindex="-1">${t}</h2>`, msg = '<p class="lg-msg" id="lg-m" role="alert"></p>';
+  const html = {
+    start: () => `${h('Log in or create an account')}<p>New here? Your account is made the first time you log in.</p>${msg}<button class="google" type="button" id="lg-g" data-ac="in">${G_LOGO}<span>Continue with Google</span></button>${EMAIL ? `<p class="lg-or"><span>or</span></p><form id="lg-f" novalidate><label for="lg-e">Email address</label><input id="lg-e" type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="190" aria-describedby="lg-m"><button class="lg-go" id="lg-b1">Continue with email</button></form><p class="lg-fine">We send you a code. There is no password to remember.</p>` : ''}<p class="lg-fine lg-foot"><span>We keep your name, email, saved trips and settings. Never where you have been.</span> <a href="${SITE}privacy.html" target="_blank" rel="noopener">Privacy</a></p><button class="lnk lg-not" type="button" data-ac="shut">Continue without an account</button>`,
+    code: () => `${h('Check your email')}<p><span>We sent a code of 6 digits to</span> <b data-raw>${esc(m.to)}</b></p>${msg}<form id="lg-f" novalidate><label for="lg-c">Your code</label><input id="lg-c" type="text" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]*" placeholder="000000" aria-describedby="lg-m"><button class="lg-go" id="lg-b1">Log in</button></form><p class="lg-fine">The code works for 10 minutes. If you cannot find the email, look in spam.</p><div class="lg-two"><button class="lnk" type="button" id="lg-a" data-ac="again">Send a new code</button><button class="lnk" type="button" data-ac="other">Use another email</button></div>`,
+    done: () => `<div class="lg-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></div>${h('You are logged in')}<p><b data-raw>${esc(me_?.name || me_?.email || '')}</b>${me_?.name && me_.email ? `<small data-raw>${esc(me_.email)}</small>` : ''}</p><p>${sync.bad ? 'Not saved yet. It will try again when you have internet.' : 'Your trips, home, work and settings are saved in your account.'}</p>${msg}<button class="lg-go" type="button" data-ac="shut">Continue</button><button class="lnk lg-not" type="button" data-ac="mine">See my account</button>`,
+    wait: () => `<div class="lg-spin" aria-hidden="true"></div>${h('Logging in…')}<p>One moment.</p>${msg}`,
+  }[step]();
+  $('lg-b').innerHTML = html; $('lg-b').className = 'lg-b lg-' + step; if (!$('login').open) $('login').showModal(); $('login').scrollTop = 0; tag_();
+  const e = $('lg-e'), c = $('lg-c'), f = $('lg-f'); if (e) { e.value = LG.typed; e.oninput = () => { LG.typed = e.value; if (LG.note) lgSay(''); }; } if (f) f.onsubmit = x => { x.preventDefault(); if (e) mailCode(e.value); else tryCode(c.value); };
+  if (c) c.oninput = () => { const v = c.value.replace(/\D/g, '').slice(0, 6); if (v !== c.value) c.value = v; if (LG.note) lgSay(''); if (v.length === 6) tryCode(v); };
+  (c || $('lg-t')).focus({ preventScroll: true });
+}
+const lgSay = (note, busy = '') => { LG.note = note; LG.busy = busy; tag_(); };
+// Puts the message, the busy words and the seconds until a new code in place, without touching what the rider types
+function tag_() {
+  const set = (e, t) => { if (e && e.dataset.t !== t) { e.dataset.t = t; e.textContent = t; } }, b = !!LG.busy, m = $('lg-m'), a = $('lg-a'), left = Math.ceil(WAIT - (Date.now() - (load('mail', null)?.t || 0)) / 1000); clearTimeout(tag_.t);
+  set(m, LG.note); if (m) m.hidden = !LG.note; for (const i of ['lg-e', 'lg-c']) $(i)?.setAttribute('aria-invalid', String(!!LG.note)); for (const e of $('lg-b').querySelectorAll('button,input')) if (e !== a) { if (e.tagName === 'INPUT') e.readOnly = b; else e.disabled = b && e.dataset.ac !== 'shut'; }
+  set($('lg-b1'), LG.busy === 'mail' ? 'Sending the code…' : LG.busy === 'code' ? 'Logging in…' : LG.step === 'code' ? 'Log in' : 'Continue with email');
+  if (a) { a.disabled = b || left > 0; set(a, LG.busy === 'mail' ? 'Sending the code…' : left > 0 ? `New code in ${left} s` : 'Send a new code'); if (left > 0 && $('login').open) tag_.t = setTimeout(tag_, 500); }
+}
+async function lock_() { const key = url64(crypto.getRandomValues(new Uint8Array(32))); return { key, lock: url64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key))) }; }
+async function mailCode(to) {
+  if (LG.busy) return; to = to.trim(); if (!/^[^\s@,;<>"'()\\]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(to)) { lgSay(to ? 'This email address does not look right.' : 'Type your email address.'); $('lg-e')?.focus(); return; }
+  if (navigator.onLine === false) return lgSay('Logging in needs internet.'); lgSay('', 'mail'); let why = '';
+  try { const { key, lock } = await lock_(), r = await call('POST', '/mail', { email: to, lock, lang: Lang.now }, 25000); if (r.ok) keep('mail', { to, key, t: Date.now() }); else why = (await r.json().catch(() => ({}))).error || 'mail'; } catch { why = 'net'; }
+  if (!why) { LG.typed = to; LG.busy = ''; if ($('login').open) logIn('code'); return; }
+  lgSay({ email: 'This email address does not look right.', many: 'That is many codes in a short time. Try again later, or continue with Google.', full: 'No more emails can be sent today. Continue with Google, or try again tomorrow.', net: 'This did not work. Check your internet and try again.' }[why] || 'The email could not be sent. Try again later, or continue with Google.');
+}
+async function tryCode(v) {
+  if (LG.busy) return; const m = waiting(), code = v.replace(/\D/g, ''); if (!m) return logIn('start', 'This code has ended. Ask for a new one.'); if (code.length !== 6) return lgSay('Type the 6 digits from the email.');
+  if (navigator.onLine === false) return lgSay('Logging in needs internet.'); lgSay('', 'code'); const no = t => { lgSay(t); const c = $('lg-c'); if (c) { c.value = ''; c.focus(); } };
+  try {
+    const r = await call('POST', '/mail/check', { email: m.to, code, key: m.key }); if (r.ok) return await welcome(await r.json()); const why = (await r.json().catch(() => ({}))).error;
+    if (why === 'code') no('That code is not right. Check it and try again.'); else if (why === 'old') { no('This code has ended. Ask for a new one.'); keep('mail', { ...m, t: Math.min(m.t, Date.now() - WAIT * 1000) }); tag_(); } else throw Error(why);
+  } catch { if (!me_) lgSay('This did not work. Check your internet and try again.'); }
+}
+// Logged in, by Google or by email
+async function welcome(j) {
+  keep('signin', null); keep('mail', null); LG.typed = ''; me_ = { token: j.token, id: j.id, name: j.name, email: j.email, rev: j.rev }; keep('acct', me_); account.note = ''; joinIn(j); await sync(); account();
+  if (Lang.now !== load('lang', 'en')) { keep('hi', Date.now()); return location.reload(); } logIn('done');
+}
+// Opens the page again after a new start: a code on its way, or logged in just before a change of language
+function lgStart() { const hi = load('hi', 0); if (hi) keep('hi', null); if (me_) { if (Date.now() - hi < 60000) logIn('done'); } else if (ACCOUNTS && (toLog || waiting() && !waiting().shut)) logIn(); toLog = false; }
+const lgPark = () => { clearTimeout(tag_.t); const m = load('mail', null); if (m && !me_) keep('mail', { ...m, shut: true }); }, lgShut = () => { if ($('login').open) { lgPark(); $('login').close(); } };
+$('login').addEventListener('close', () => { if (!$('login').open) lgPark(); }); $('lg-x').onclick = lgShut;
 async function signIn() {
-  if (navigator.onLine === false) return tellMe('Sign in needs internet.');
+  if (navigator.onLine === false) return lgSay('Logging in needs internet.');
   // The key stays on this phone. Only its fingerprint goes along, so the answer is of use to this phone alone.
-  const key = url64(crypto.getRandomValues(new Uint8Array(32))), lock = url64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)));
-  keep('signin', { key, t: Date.now() }); account.note = ''; location.href = `${SERVER}/in?app=${APP ? 'android' : 'web'}&lock=${lock}`;
+  const { key, lock } = await lock_(); keep('signin', { key, t: Date.now() }); account.note = ''; lgSay(''); location.href = `${SERVER}/in?app=${APP ? 'android' : 'web'}&lock=${lock}`;
 }
 async function signedIn(code) {
-  if (!ACCOUNTS || !code) return; const k = load('signin', null), show_ = () => { if (location.hash !== '#more') location.hash = 'more'; setTimeout(() => $('h-acc').scrollIntoView({ block: 'start' }), 60); };
-  show_(); if (code === 'no') return tellMe('You are not signed in. Nothing was changed.');
-  if (!k || Date.now() - k.t > 18e5) return tellMe('Sign in did not finish. Open N-Indicator where you started and try again there.');
-  account.busy = true; tellMe('');
-  try {
-    const r = await call('POST', '/session', { code, key: k.key }); if (!r.ok) throw Error(r.status); const j = await r.json();
-    keep('signin', null); me_ = { token: j.token, id: j.id, name: j.name, email: j.email, rev: j.rev }; keep('acct', me_); account.busy = false; joinIn(j); await sync(); show_();
-    if (Lang.now !== load('lang', 'en')) location.reload();
-  } catch { account.busy = false; tellMe('Sign in did not finish. Try again.'); }
+  if (!ACCOUNTS || !code) return; const k = load('signin', null); if (code === 'no') return logIn('start', 'You are not logged in. Nothing was changed.');
+  if (!k || Date.now() - k.t > 18e5) return logIn('start', 'Log in did not finish. Open N-Indicator where you started and try again there.');
+  logIn('wait');
+  try { const r = await call('POST', '/session', { code, key: k.key }); if (!r.ok) throw Error(r.status); await welcome(await r.json()); } catch { if (!me_) logIn('start', 'Log in did not finish. Try again.'); }
 }
 // A trip from "My location" holds where the person was, so it stays on the phone
 const placed = t => !t[4]?.me && !t[5]?.me;
@@ -1022,7 +1072,7 @@ async function sync(pull) {
       for (let i = 0; i < 5 && me_; i++) {
         const mine = packed(); if (!pull && Account.same(mine, met_?.data)) break;
         const r = await (pull ? call('GET', '/data') : call('PUT', '/data', { rev: me_.rev, data: mine })); if (!me_) break;
-        if (r.status === 401) { me_ = null; keep('acct', null); sync.bad = false; tellMe('You were signed out. Your trips are still on this phone.'); break; }
+        if (r.status === 401) { me_ = null; keep('acct', null); sync.bad = false; tellMe('You were logged out. Your trips are still on this phone.'); break; }
         if (!r.ok && r.status !== 409) throw Error(r.status); const j = await r.json();
         if (pull || r.status === 409) { joinIn(j); sync.t = Date.now(); pull = false; } else { me_.rev = j.rev; keep('acct', me_); met_ = { id: me_.id, data: mine }; keep('acct-met', met_); }
       }
@@ -1033,14 +1083,14 @@ async function sync(pull) {
 sync.t = 0;
 const edited = () => { if (!me_) return; clearTimeout(edited.t); edited.t = setTimeout(sync, 1500); };
 keep.told = edited;
-async function signOut() { await sync(); try { await call('POST', '/out'); } catch { /* no internet: the phone forgets its key anyway */ } me_ = null; keep('acct', null); sync.bad = false; tellMe('You are signed out. Your trips are still on this phone.'); }
+async function signOut() { await sync(); try { await call('POST', '/out'); } catch { /* no internet: the phone forgets its key anyway */ } me_ = null; keep('acct', null); sync.bad = false; tellMe('You are logged out. Your trips are still on this phone.'); }
 function askDelete(t = '') { sheet('Delete your account?', `${t ? `<p class="msg" role="status">${t}</p>` : ''}<p>This deletes your account and everything saved in it, for good. What is on this phone stays here.</p><div class="more"><button data-ac="keep">Keep my account</button><button class="bad" data-ac="gone">Delete for good</button></div>`); }
 async function deleteMe() {
   if (deleteMe.on || !me_) return; deleteMe.on = true; clearTimeout(edited.t);
-  try { await sync.on; const r = await call('DELETE', '/account'); if (!r.ok && r.status !== 401) throw Error(r.status); me_ = met_ = null; keep('acct', null); keep('acct-met', null); sync.bad = false; $('sheet').close(); tellMe(r.ok ? 'Your account is deleted.' : 'Please sign in again.'); }
+  try { await sync.on; const r = await call('DELETE', '/account'); if (!r.ok && r.status !== 401) throw Error(r.status); me_ = met_ = null; keep('acct', null); keep('acct-met', null); sync.bad = false; $('sheet').close(); tellMe(r.ok ? 'Your account is deleted.' : 'Please log in again.'); }
   catch { askDelete('This did not work. Check your internet and try again.'); } finally { deleteMe.on = false; }
 }
-document.addEventListener('click', e => { const k = e.target.closest?.('[data-ac]')?.dataset.ac; if (k) ({ in: signIn, later: () => { keep('later', true); account.note = ''; account(); }, out: signOut, del: () => askDelete(), keep: () => $('sheet').close(), gone: deleteMe })[k](); });
+document.addEventListener('click', e => { const k = e.target.closest?.('[data-ac]')?.dataset.ac; if (k) ({ in: signIn, open: () => logIn(), shut: lgShut, mine: () => { lgShut(); seeAcc(); }, again: () => mailCode(waiting()?.to || LG.typed), other: () => { LG.typed = ''; keep('mail', null); logIn('start'); $('lg-e')?.focus(); }, later: () => { keep('later', true); account.note = ''; account(); }, out: signOut, del: () => askDelete(), keep: () => $('sheet').close(), gone: deleteMe })[k](); });
 // The Android app gets the code from the browser and holds it until the page asks
 const fromBrowser = () => signedIn(window.Phone?.signin?.() || '');
 setInterval(loadReps, 120000); setInterval(findServer, 1800000);
@@ -1343,7 +1393,8 @@ const LESSONS = [
 function newbie() { sheet('New to New York', `<label class="sw"><span><b>Help me in every trip</b><small>Adds simple explanations to the steps of each trip.</small></span><input type="checkbox" role="switch" id="newon"${NEW ? ' checked' : ''}></label>${LESSONS.map(([h, l], i) => `<details class="acc ls"${newbie.o === i ? ' open' : ''}><summary><span>${h}</span></summary><ul class="fx">${l.map(x => `<li>${x}</li>`).join('')}</ul>${canSpeak() ? `<div class="more gb"><button data-ny="${i}">Read aloud</button></div>` : ''}</details>`).join('')}`); $('newon').onchange = e => { NEW = e.target.checked; keep('new', NEW); }; }
 // Reads what is on the screen, already in the rider's language
 const aloud = l => speak(l.map(x => x.replace(/\s+/g, ' ').trim().replace(/[^.!?।。:]$/, '$&.')).join(' ').replace(/\|/g, ' '), true);
-function newTap(k, el) { if (aloud.on === k) { aloud.on = ''; window.Phone?.hush?.(); window.speechSynthesis?.cancel(); el.textContent = 'Read aloud'; return; } for (const b of $('sb').querySelectorAll('[data-ny]')) b.textContent = 'Read aloud'; aloud.on = k; el.textContent = 'Stop reading'; aloud(k === 'steps' ? [...$('sb').querySelectorAll('.step')].flatMap(s => [s.querySelector('h3').innerText, ...[...s.querySelectorAll('p,.nw li')].filter(p => !p.closest('.leg')).map(p => p.innerText)]) : [el.closest('details').querySelector('summary').innerText, ...[...el.closest('details').querySelectorAll('li')].map(x => x.innerText)]); }
+const word_ = (b, t) => { (b.querySelector('span') || b).textContent = t; };
+function newTap(k, el) { if (aloud.on === k) { aloud.on = ''; window.Phone?.hush?.(); window.speechSynthesis?.cancel(); word_(el, 'Read aloud'); return; } for (const b of $('sb').querySelectorAll('[data-ny]')) word_(b, 'Read aloud'); aloud.on = k; word_(el, 'Stop reading'); aloud(k === 'steps' ? [...$('sb').querySelectorAll('.step')].flatMap(s => [s.querySelector('h3').innerText, ...[...s.querySelectorAll('p,.nw li')].filter(p => !p.closest('.leg')).map(p => p.innerText)]) : [el.closest('details').querySelector('summary').innerText, ...[...el.closest('details').querySelectorAll('li')].map(x => x.innerText)]); }
 // Does another line run on these tracks now? Then say which one not to take, and if this train is an express
 function sideLines(l) {
   const net = T.net(when().day), near = i => net[i].some(t => Math.abs(t.b - l.trip.b) < 3600), mine = l.L.s.slice(l.i, l.j + 1), wrong = new Set(); let skip = 0;
@@ -1378,7 +1429,8 @@ function lateBox(j, day) {
 
 const views = ['trains', 'stations', 'map', 'more'];
 function show() {
-  const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'trains';
+  const [a, page = ''] = location.hash.slice(1).split('-'), v = views.includes(a) ? a : 'trains', pages = [...document.querySelectorAll('.page')], sub = pages.find(x => x.dataset.page === page);
+  for (const x of pages) x.hidden = x !== sub; $('hub').hidden = !!sub; $('up').hidden = !sub;
   for (const x of views) $('v-' + x).hidden = x !== v;
   for (const a of $('nav').children) a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   if (!T) return; ({ trains, stations: board, map, more })[v](); if (v !== 'map') document.querySelector('main').scrollTop = 0;
@@ -1387,7 +1439,7 @@ addEventListener('hashchange', show);
 for (const id of ['from', 'to', 'stn']) $(id).onclick = () => T && pick(id);
 $('swap').onclick = () => { const [a, b, c, d, e, f] = trip(); [S.from, S.to, S.fromAs, S.toAs, S.fromAt, S.toAt] = [b, a, d, c, f, e]; S.fromPin = S.toPin = ''; count = 8; early = false; remember(); trains(); };
 $('now').onclick = () => { S.now = true; count = 8; early = false; trains(); };
-$('later').onclick = () => { S.now = false; early = false; trains(); $('time').focus(); };
+$('later').onclick = () => { S.now = false; early = false; trains(); };
 $('day').onchange = e => { if (e.target.value) { S.day = e.target.value; S.now = false; early = false; trains(); } };
 $('time').onchange = e => { if (e.target.value) { S.time = e.target.value; S.now = false; early = false; trains(); } };
 $('save').onclick = () => { const i = saved.findIndex(t => tripKey(t) === tripKey(trip())); i < 0 ? saved.unshift(trip()) : saved.splice(i, 1); keep('saved', saved); form(); };
@@ -1439,7 +1491,7 @@ $('theme').onchange = e => { const v = e.target.value; keep('theme', v); if (v) 
 // The phone's top bar takes the color of the header
 const night = matchMedia('(prefers-color-scheme: dark)'), tint = () => { const t = load('theme', ''); document.querySelector('meta[name=theme-color]').content = (t ? t === 'dark' : night.matches) ? '#0D1C36' : '#0F2C59'; };
 tint(); night.addEventListener('change', tint);
-$('jump').onclick = e => { const t = e.target.closest('[data-to]'); if (t) $(t.dataset.to).scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+$('up').onclick = () => location.replace('#more');
 for (const id of ['mi', 'slow', 'tw', 'ta']) $(id).oninput = taxi;
 setInterval(poll, 10000); addEventListener('online', poll); addEventListener('online', () => sync(true)); addEventListener('offline', () => { polled = 0; poll(); });
 setInterval(() => { if (!T || $('sheet').open || document.hidden || early) return; if (!$('v-trains').hidden && S.now) trains(); if (!$('v-stations').hidden) board(); }, 20000);
@@ -1457,7 +1509,7 @@ async function start(d) {
     if (d?.S) { Object.assign(S, d.S); count = d.count; early = d.early; ['mi', 'slow', 'tw', 'ta'].forEach((k, i) => $(k).value = d.t[i]); }
     if (HOME && !T.places[HOME[0]]) HOME = null; if (WORK && !T.places[WORK[0]]) WORK = null; { const r = load('ride', null); if (T.places[r?.to] && r.legs?.every(l => T.stops[l.from] && T.stops[l.to]) && now_(r.day) < Math.max(...r.legs.map(l => l.arr || 0)) + 5400) { ride = r; watchMe(true); } } setTimeout(loadSigns, 600);
     if (USUAL && !(T.places[USUAL.t?.[0]] && T.places[USUAL.t?.[1]])) { USUAL = null; keep('usual', null); } setTimeout(tellUsual, 3000);
-    show(); if (ride) loadExits().then(tick); poll(); freshMe(); if (APP) fromBrowser(); else signedIn(back_); setTimeout(loadBus, 1500); setTimeout(findServer, 900); setTimeout(loadExits, 300);
+    show(); if (ride) loadExits().then(tick); poll(); freshMe(); if (APP) fromBrowser(); else signedIn(back_); if (!$('login').open) lgStart(); setTimeout(loadBus, 1500); setTimeout(findServer, 900); setTimeout(loadExits, 300);
   } catch (e) { console.error(e); $('list').innerHTML = '<p class="msg">The timetable did not load. Check your connection and open the app again.</p>'; }
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start();

@@ -1,8 +1,10 @@
-// Accounts for N-Indicator: "Continue with Google", and one row of saved things for each person.
+// Accounts for N-Indicator: "Continue with Google" or a code by email, and one row of saved things for each person.
 //
 //   GET  /in?app=web|android&lock=…   sends the browser to Google
 //   GET  /back                        Google sends the browser here; we send it on to the app with a code that works once
 //   POST /session {code, key}         the app trades the code for its own key ("token")
+//   POST /mail {email, lock, lang}    sends a code of six digits by email, through mail.gs
+//   POST /mail/check {email, code, key}   the right code logs in, like /session
 //   GET  /data, PUT /data             reads and saves the person's things
 //   POST /out                         signs this phone out
 //   DELETE /account                   deletes the person and everything saved
@@ -10,6 +12,7 @@
 // The app makes a secret (key) before it opens the browser and sends only its fingerprint (lock). A code stolen on
 // the way is useless without the key, and nobody can be signed in to another person's account by a link.
 // Passwords never come here. We keep the name and email Google gives, the saved things, and nothing about where people have been.
+// One person has one account, whichever way they log in: both ways prove the same email address.
 // Rider reports know nothing of accounts: the app never sends the token with them.
 
 const DAY = 864e5, STAY = 180 * DAY, CODE = 5 * 6e4, STATE = 15 * 6e4, MOST = 20000, SAVES = 400;
@@ -18,13 +21,18 @@ const text = new TextEncoder(), b64 = b => btoa(String.fromCharCode(...new Uint8
 const open = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const random = () => b64(crypto.getRandomValues(new Uint8Array(32)));
 export const hash = async s => b64(await crypto.subtle.digest('SHA-256', text.encode(s)));
-const TOKEN = /^[A-Za-z0-9_-]{43}$/;
+const TOKEN = /^[A-Za-z0-9_-]{43}$/, MAIL = /^[^\s@,;<>"'()\\]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+// A code lives 10 minutes and allows 5 tries. In a day: 6 codes to one address, and 95 in all, because Gmail stops at 100.
+const MAIL_LIFE = 10 * 6e4, MAIL_TRIES = 5, MAIL_EACH = 6, MAIL_ALL = 95, MAIL_NET = 8;
+export const mailReady = env => ready(env) && /^https:\/\/script\.google\.com\//.test(env.MAIL_URL || '') && !!env.MAIL_KEY;
 
 export const ready = env => !!(env.DB && env.GOOGLE_ID && env.GOOGLE_SECRET);
 
 // What we remember while the person is at Google travels with them, signed, so an unfinished sign in leaves nothing here
-const signer = env => crypto.subtle.importKey('raw', text.encode('n-indicator state ' + env.GOOGLE_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+const signer = (env, use = 'state') => crypto.subtle.importKey('raw', text.encode(`n-indicator ${use} ` + env.GOOGLE_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
 const seal = async (env, v) => { const p = b64(text.encode(JSON.stringify(v))); return p + '.' + b64(await crypto.subtle.sign('HMAC', await signer(env), text.encode(p))); };
+// A fingerprint that nobody can work out by trying all codes or addresses, without our secret
+const print = async (env, s) => b64(await crypto.subtle.sign('HMAC', await signer(env, 'mail'), text.encode(s)));
 const unseal = async (env, s) => {
   try {
     const [p, m] = s.split('.'); if (!await crypto.subtle.verify('HMAC', await signer(env), open(m), text.encode(p))) return null;
@@ -48,7 +56,7 @@ const home = (env, app, code) => {
   if (app !== 'android') return new Response(null, { status: 302, headers: { Location: (env.SITE || 'https://crunckcode.github.io/n-indicator/') + '#signin=' + code, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
   // The package name in the link makes sure that only N-Indicator can receive the code
   const link = `intent://signin?code=${code}#Intent;scheme=nindicator;package=app.nindicator;end`, n = random();
-  return page(code === 'no' ? 'You are not signed in' : 'You are signed in', `<p>Go back to the app to continue.</p><a href="${link}">Open N-Indicator</a>`,
+  return page(code === 'no' ? 'You are not logged in' : 'You are logged in', `<p>Go back to the app to continue.</p><a href="${link}">Open N-Indicator</a>`,
     { 'Content-Security-Policy': `default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${n}'; frame-ancestors 'none'` }, `<script nonce="${n}">location.href=${JSON.stringify(link)}</script>`);
 };
 
@@ -77,7 +85,7 @@ async function back(url, env) {
   const short = x => typeof x === 'string' ? x.slice(0, 200) : '', mine = random(), now = Date.now();
   await env.DB.batch([
     env.DB.prepare('DELETE FROM codes WHERE till < ?').bind(now), env.DB.prepare('DELETE FROM sessions WHERE till < ?').bind(now),
-    env.DB.prepare('INSERT INTO codes VALUES (?, ?, ?, ?, ?, ?)').bind(await hash(mine), who.sub, short(who.name), short(who.email), s.lock, now + CODE),
+    env.DB.prepare('INSERT INTO codes VALUES (?, ?, ?, ?, ?, ?)').bind(await hash(mine), who.sub, short(who.name), who.email_verified === false ? '' : short(who.email), s.lock, now + CODE),
   ]);
   return home(env, s.app, mine);
 }
@@ -86,25 +94,63 @@ async function session(b, env, say) {
   if (!b || typeof b.code !== 'string' || !TOKEN.test(b.code) || typeof b.key !== 'string' || !TOKEN.test(b.key)) return say(400, { error: 'code' });
   const now = Date.now(), c = await env.DB.prepare('DELETE FROM codes WHERE code = ? RETURNING *').bind(await hash(b.code)).first();
   if (!c || c.till < now || c.lock !== await hash(b.key)) return say(403, { error: 'code' });
-  const token = random();
+  const mail = c.email.toLowerCase() || null;
+  // Someone who logged in by email before, with the same address, gets that account and not a second one
+  if (mail) await env.DB.prepare("UPDATE users SET google = ?1 WHERE mail = ?2 AND google = 'mail:' || ?2 AND NOT EXISTS (SELECT 1 FROM users WHERE google = ?1)").bind(c.google, mail).run();
   await env.DB.prepare('INSERT INTO users (id, google, name, email, made) VALUES (?, ?, ?, ?, ?) ON CONFLICT (google) DO UPDATE SET name = excluded.name, email = excluded.email').bind(crypto.randomUUID(), c.google, c.name, c.email, now).run();
-  const u = await env.DB.prepare('SELECT id, data, rev FROM users WHERE google = ?').bind(c.google).first();
+  if (mail) await env.DB.prepare('UPDATE users SET mail = ?1 WHERE google = ?2 AND mail IS NOT ?1 AND NOT EXISTS (SELECT 1 FROM users WHERE mail = ?1)').bind(mail, c.google).run();
+  return enter(env, say, await env.DB.prepare('SELECT * FROM users WHERE google = ?').bind(c.google).first(), now);
+}
+
+/** Logs one phone in to this account */
+async function enter(env, say, u, now) {
+  const token = random();
   await env.DB.prepare('INSERT INTO sessions VALUES (?, ?, ?)').bind(await hash(token), u.id, now + STAY).run();
   // The app uses this number only to notice that another person signed in on the same phone
-  return say(200, { token, id: (await hash('person ' + c.google)).slice(0, 22), name: c.name, email: c.email, rev: u.rev, data: u.data ? JSON.parse(u.data) : null });
+  return say(200, { token, id: (await hash('person ' + u.google)).slice(0, 22), name: u.name, email: u.email, rev: u.rev, data: u.data ? JSON.parse(u.data) : null });
+}
+
+const address = x => { const m = typeof x === 'string' ? x.trim().toLowerCase() : ''; return m.length < 200 && MAIL.test(m) ? m : ''; };
+async function sendCode(b, env, say, may) {
+  if (!mailReady(env)) return say(503, { error: 'off' }); const mail = address(b.email), now = Date.now(); if (!mail || typeof b.lock !== 'string' || !TOKEN.test(b.lock)) return say(400, { error: 'email' });
+  if (!await may(MAIL_NET)) return say(429, { error: 'many' }); const who = await print(env, mail), id = random();
+  await env.DB.prepare('DELETE FROM mails WHERE at < ?').bind(now - DAY).run();
+  const n = await env.DB.prepare('SELECT COUNT(*) every, COALESCE(SUM(who = ?), 0) mine FROM mails').bind(who).first(); if (n.mine >= MAIL_EACH) return say(429, { error: 'many' }); if (n.every >= MAIL_ALL) return say(429, { error: 'full' });
+  // Six digits, each as likely as the next
+  let r; do r = crypto.getRandomValues(new Uint32Array(1))[0]; while (r >= 4294e6); const code = String(r % 1e6).padStart(6, '0');
+  await env.DB.prepare('INSERT INTO mails (id, who, lock, code, at) VALUES (?, ?, ?, ?, ?)').bind(id, who, b.lock, await print(env, code + id), now).run();
+  try {
+    const a = await fetch(env.MAIL_URL, { method: 'POST', body: JSON.stringify({ key: env.MAIL_KEY, to: mail, code, lang: ['es', 'hi', 'zh'].includes(b.lang) ? b.lang : 'en' }), signal: AbortSignal.timeout(20000) });
+    if (!a.ok || (await a.json()).ok !== true) throw Error('mail');
+  } catch { await env.DB.prepare('DELETE FROM mails WHERE id = ?').bind(id).run(); return say(502, { error: 'mail' }); }
+  // The answer is the same whether or not there is an account, so nobody can find out who uses the app
+  return say(200, { ok: true });
+}
+async function checkCode(b, env, say) {
+  if (!ready(env)) return say(503, { error: 'off' }); const mail = address(b.email), now = Date.now(); if (!mail || typeof b.code !== 'string' || !/^\d{6}$/.test(b.code) || typeof b.key !== 'string' || !TOKEN.test(b.key)) return say(400, { error: 'code' });
+  // Only the phone that asked can use the code, only the newest one, and each try is counted before it is checked
+  const m = await env.DB.prepare('UPDATE mails SET tries = tries + 1 WHERE id = (SELECT id FROM mails WHERE who = ? AND lock = ? ORDER BY at DESC LIMIT 1) RETURNING *').bind(await print(env, mail), await hash(b.key)).first();
+  if (!m || m.at < now - MAIL_LIFE || m.tries > MAIL_TRIES) return say(403, { error: 'old' });
+  if (m.code !== await print(env, b.code + m.id)) return say(403, { error: m.tries >= MAIL_TRIES ? 'old' : 'code' });
+  // Used up: it stays only to count today's emails
+  if (!await env.DB.prepare("UPDATE mails SET code = '', tries = 99 WHERE id = ? AND code <> '' RETURNING id").bind(m.id).first()) return say(403, { error: 'old' });
+  await env.DB.prepare("INSERT INTO users (id, google, email, mail, made) VALUES (?1, 'mail:' || ?2, ?2, ?2, ?3) ON CONFLICT DO NOTHING").bind(crypto.randomUUID(), mail, now).run();
+  return enter(env, say, await env.DB.prepare('SELECT * FROM users WHERE mail = ?').bind(mail).first(), now);
 }
 
 /** Answers the account addresses. Gives null for any other address. */
-export async function accounts(req, url, env, say, known) {
+export async function accounts(req, url, env, say, known, may) {
   const p = req.method + ' ' + url.pathname;
-  if (!['GET /in', 'GET /back', 'POST /session', 'GET /data', 'PUT /data', 'POST /out', 'DELETE /account'].includes(p)) return null;
+  if (!['GET /in', 'GET /back', 'POST /session', 'POST /mail', 'POST /mail/check', 'GET /data', 'PUT /data', 'POST /out', 'DELETE /account'].includes(p)) return null;
   if (!ready(env)) return say(503, { error: 'off' });
   if (p === 'GET /in') return start(url, env);
   if (p === 'GET /back') return back(url, env);
   if (!known) return say(403, { error: 'page' });
   let body = null;
-  if (p === 'POST /session' || p === 'PUT /data') { const t = await req.text(); try { body = t.length <= MOST * 2 ? JSON.parse(t) : null; } catch { /* not ours */ } if (!body) return say(400, { error: 'data' }); }
+  if (['POST /session', 'POST /mail', 'POST /mail/check', 'PUT /data'].includes(p)) { const t = await req.text(); try { body = t.length <= MOST * 2 ? JSON.parse(t) : null; } catch { /* not ours */ } if (!body) return say(400, { error: 'data' }); }
   if (p === 'POST /session') return session(body, env, say);
+  if (p === 'POST /mail') return sendCode(body, env, say, may);
+  if (p === 'POST /mail/check') return checkCode(body, env, say);
   // From here on the phone must show its key
   const token = (req.headers.get('Authorization') || '').replace(/^Bearer /, ''), now = Date.now(), key = TOKEN.test(token) ? await hash(token) : '';
   const s = key && await env.DB.prepare('SELECT s.till, u.id, u.data, u.rev, u.day, u.saves FROM sessions s JOIN users u ON u.id = s.user WHERE s.key = ? AND s.till > ?').bind(key, now).first();

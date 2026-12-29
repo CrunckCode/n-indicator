@@ -18,7 +18,7 @@ Full descriptions: https://crunckcode.github.io/n-indicator/features.html
 | Airport and travel | When to leave for JFK, Newark or LaGuardia, "I'm on my way" link for family, station toilets, cheapest way to pay for a week |
 | Visitors and night | Lessons for newcomers, trips read aloud, underground mode, night route, meet in the middle, how late each line usually is |
 | For everyone | Step-free routes and elevator outages, larger text, screen reader support, English, Spanish, Hindi and Chinese, light and dark, rider reports |
-| Your things | Home, work and saved trips, optional Google account, share a trip, Android home screen widget, send feedback |
+| Your things | Home, work and saved trips, optional account (Google or email), share a trip, Android home screen widget, send feedback |
 
 Some differences: the widget and alerts with the app closed are Android only, and NJ Transit and buses have printed times only.
 
@@ -46,7 +46,8 @@ None of the transit feeds needs an API key.
 | Port Authority `ridepath.json` and PATH incidents | Live PATH times and notices | JSON |
 | NYC Ferry GTFS Realtime | Live ferry times (Android app only) | Protocol Buffers |
 | [Citi Bike GBFS](https://citibikenyc.com/system-data) | Bikes and docks at each station | JSON |
-| [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect) | Optional sign in | OAuth 2.0 |
+| [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect) | Optional log in | OAuth 2.0 |
+| [Google Apps Script](https://developers.google.com/apps-script/reference/mail/mail-app) | Sends the log in code by email | JSON |
 | [Google Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) | Opens walking directions in Google Maps | Link |
 
 ### Our own server API
@@ -59,7 +60,8 @@ Runs on Cloudflare Workers (`server/`).
 | `GET /reports`, `POST /report` | Rider reports |
 | `POST /feedback` | Sends a message to the developer |
 | `GET`, `PUT`, `DELETE /trip/<id>` | A shared trip, encrypted on the phone |
-| `GET /in`, `GET /back`, `POST /session`, `POST /out` | Sign in and sign out |
+| `GET /in`, `GET /back`, `POST /session`, `POST /out` | Log in with Google, and log out |
+| `POST /mail`, `POST /mail/check` | Log in with a code by email |
 | `GET /data`, `PUT /data`, `DELETE /account` | Saved trips and settings, and account deletion |
 
 ## What is in this repository

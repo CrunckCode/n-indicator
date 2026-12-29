@@ -3,9 +3,34 @@
 // Each row: English | Spanish | Hindi. {n} a number, {t} a clock time, {$} a price, {s} any words. $1! means that part is translated too.
 const Lang = { now: 'en', cache: new Map(), rules: null, text: `
 Trains | Trenes | ट्रेनें | 列车
+Trip | Viaje | यात्रा | 行程
+Menu | Menú | मेन्यू | 菜单
+Leaves in | Sale en | निकलने में | 距发车
+Leaves at | Sale a las | निकलने का समय | 发车时间
+Arrives | Llega | पहुँच | 到达
+At the door | En la puerta | दरवाज़े पर | 到门口
+Start here | Empiece aquí | यहाँ से शुरू करें | 从这里开始
+On the way | En camino | रास्ते में | 路上
+Money | Dinero | पैसे | 费用
+Where the times come from | De dónde vienen los horarios | समय कहाँ से आते हैं | 时刻来源
+This app | Esta app | यह ऐप | 本应用
+About this station | Sobre esta estación | इस स्टेशन के बारे में | 关于本站
+Trains to the sights | Trenes a los lugares famosos | मशहूर जगहों की ट्रेनें | 前往景点的列车
+What each ride costs | Cuánto cuesta cada viaje | हर सफ़र का किराया | 每次乘车的票价
+Compare it with the train | Compárelo con el tren | ट्रेन से तुलना करें | 与列车比较
+Language, text size, home and work | Idioma, tamaño del texto, casa y trabajo | भाषा, अक्षर का आकार, घर और काम | 语言、文字大小、家和工作地点
+Phone numbers and official pages | Teléfonos y páginas oficiales | फ़ोन नंबर और आधिकारिक पेज | 电话号码和官方网页
+Open it like any other app | Ábrala como cualquier otra app | इसे किसी भी ऐप की तरह खोलें | 像其他应用一样打开
+Version, sources and developer | Versión, fuentes y desarrollador | संस्करण, स्रोत और डेवलपर | 版本、来源和开发者
+Menu, Settings | Menú, Ajustes | मेन्यू, सेटिंग | 菜单，设置
+Menu, Plan ahead | Menú, Planear con tiempo | मेन्यू, पहले से योजना | 菜单，提前计划
+Menu, On the way | Menú, En camino | मेन्यू, रास्ते में | 菜单，路上
+Menu, Money | Menú, Dinero | मेन्यू, पैसे | 菜单，费用
+Menu, This app | Menú, Esta app | मेन्यू, यह ऐप | 菜单，本应用
+Menu, at the top | Menú, arriba | मेन्यू, ऊपर | 菜单，在顶部
+Trip, or Menu | Viaje, o Menú | यात्रा, या मेन्यू | 行程，或菜单
 Stations | Estaciones | स्टेशन | 车站
 Map | Mapa | नक्शा | 地图
-Fares & more | Tarifas y más | किराया व अन्य | 票价与更多
 From | Desde | कहाँ से | 出发地
 To | Hasta | कहाँ तक | 目的地
 Leave now | Salir ahora | अभी निकलें | 现在出发
@@ -620,27 +645,27 @@ Inside a station? | ¿Dentro de una estación? | स्टेशन के अ�
 Read the name on the wall and pick it here. | Lea el nombre en la pared y elíjalo aquí. | दीवार पर लिखा नाम पढ़ें और यहाँ चुनें। | 看墙上的站名，在这里选择。
 In danger? Call | ¿En peligro? Llame al | ख़तरे में हैं? कॉल करें | 有危险？请拨打
 Account | Cuenta | खाता | 账户
-Optional. The app works without an account. Sign in to keep your saved trips, home, work and settings when you change phones. | Opcional. La app funciona sin cuenta. Inicie sesión para conservar sus viajes guardados, su casa, su trabajo y sus ajustes al cambiar de teléfono. | यह ज़रूरी नहीं है। ऐप बिना खाते के भी चलता है। फ़ोन बदलने पर सेव की गई यात्राएँ, घर, काम की जगह और सेटिंग बनी रहें, इसके लिए साइन इन करें। | 可选。没有账户也能使用本应用。登录后，换手机时可保留已存行程、家、工作地点和设置。
+Optional. The app works without an account. Log in to keep your saved trips, home, work and settings when you change phones. | Opcional. La app funciona sin cuenta. Inicie sesión para conservar sus viajes guardados, su casa, su trabajo y sus ajustes al cambiar de teléfono. | यह ज़रूरी नहीं है। ऐप बिना खाते के भी चलता है। फ़ोन बदलने पर सेव की गई यात्राएँ, घर, काम की जगह और सेटिंग बनी रहें, इसके लिए लॉग इन करें। | 可选。没有账户也能使用本应用。登录后，换手机时可保留已存行程、家、工作地点和设置。
 Continue with Google | Continuar con Google | Google से जारी रखें | 使用 Google 继续
-Signing in… | Iniciando sesión… | साइन इन हो रहा है… | 正在登录…
-Signed in as | Sesión iniciada como | इस खाते से साइन इन हैं | 已登录：
+Logging in… | Iniciando sesión… | लॉग इन हो रहा है… | 正在登录…
+Logged in as | Sesión iniciada como | इस खाते से लॉग इन हैं | 已登录：
 Your trips, home, work and settings are saved in your account. | Sus viajes, su casa, su trabajo y sus ajustes están guardados en su cuenta. | आपकी यात्राएँ, घर, काम की जगह और सेटिंग आपके खाते में सेव हैं। | 您的行程、家、工作地点和设置已保存在账户中。
 Not saved yet. It will try again when you have internet. | Aún no se ha guardado. Se intentará de nuevo cuando tenga internet. | अभी सेव नहीं हुआ। इंटरनेट आने पर फिर कोशिश होगी। | 尚未保存。联网后会再试。
-Sign out | Cerrar sesión | साइन आउट | 退出登录
+Log out | Cerrar sesión | लॉग आउट | 退出登录
 Delete account | Eliminar cuenta | खाता मिटाएँ | 删除账户
 Privacy | Privacidad | निजता | 隐私
-Sign in needs internet. | Para iniciar sesión se necesita internet. | साइन इन के लिए इंटरनेट चाहिए। | 登录需要联网。
-You are not signed in. Nothing was changed. | No ha iniciado sesión. No se cambió nada. | आप साइन इन नहीं हैं। कुछ नहीं बदला। | 您没有登录。没有任何更改。
-Sign in did not finish. Open N-Indicator where you started and try again there. | No se terminó de iniciar sesión. Abra N-Indicator donde empezó e inténtelo allí. | साइन इन पूरा नहीं हुआ। N-Indicator वहीं खोलें जहाँ से शुरू किया था और फिर कोशिश करें। | 登录未完成。请在最初的地方打开 N-Indicator 再试。
-Sign in did not finish. Try again. | No se terminó de iniciar sesión. Inténtelo de nuevo. | साइन इन पूरा नहीं हुआ। फिर कोशिश करें। | 登录未完成。请重试。
-You were signed out. Your trips are still on this phone. | Se cerró su sesión. Sus viajes siguen en este teléfono. | आप साइन आउट हो गए। आपकी यात्राएँ इस फ़ोन में हैं। | 您已被退出登录。行程仍在此手机上。
-You are signed out. Your trips are still on this phone. | Ha cerrado la sesión. Sus viajes siguen en este teléfono. | आप साइन आउट हैं। आपकी यात्राएँ इस फ़ोन में हैं। | 您已退出登录。行程仍在此手机上。
+Logging in needs internet. | Para iniciar sesión se necesita internet. | लॉग इन के लिए इंटरनेट चाहिए। | 登录需要联网。
+You are not logged in. Nothing was changed. | No ha iniciado sesión. No se cambió nada. | आप लॉग इन नहीं हैं। कुछ नहीं बदला। | 您没有登录。没有任何更改。
+Log in did not finish. Open N-Indicator where you started and try again there. | No se terminó de iniciar sesión. Abra N-Indicator donde empezó e inténtelo allí. | लॉग इन पूरा नहीं हुआ। N-Indicator वहीं खोलें जहाँ से शुरू किया था और फिर कोशिश करें। | 登录未完成。请在最初的地方打开 N-Indicator 再试。
+Log in did not finish. Try again. | No se terminó de iniciar sesión. Inténtelo de nuevo. | लॉग इन पूरा नहीं हुआ। फिर कोशिश करें। | 登录未完成。请重试。
+You were logged out. Your trips are still on this phone. | Se cerró su sesión. Sus viajes siguen en este teléfono. | आप लॉग आउट हो गए। आपकी यात्राएँ इस फ़ोन में हैं। | 您已被退出登录。行程仍在此手机上。
+You are logged out. Your trips are still on this phone. | Ha cerrado la sesión. Sus viajes siguen en este teléfono. | आप लॉग आउट हैं। आपकी यात्राएँ इस फ़ोन में हैं। | 您已退出登录。行程仍在此手机上。
 Delete your account? | ¿Eliminar su cuenta? | क्या खाता मिटाना है? | 删除您的账户？
 This deletes your account and everything saved in it, for good. What is on this phone stays here. | Esto elimina para siempre su cuenta y todo lo guardado en ella. Lo que está en este teléfono se queda aquí. | इससे आपका खाता और उसमें सेव सब कुछ हमेशा के लिए मिट जाएगा। जो इस फ़ोन में है, वह यहीं रहेगा। | 这会永久删除您的账户和其中保存的所有内容。此手机上的内容会保留。
 Keep my account | Conservar mi cuenta | खाता रहने दें | 保留账户
 Delete for good | Eliminar para siempre | हमेशा के लिए मिटाएँ | 永久删除
 Your account is deleted. | Su cuenta fue eliminada. | आपका खाता मिटा दिया गया। | 您的账户已删除。
-Please sign in again. | Inicie sesión de nuevo. | फिर से साइन इन करें। | 请重新登录。
+Please log in again. | Inicie sesión de nuevo. | फिर से लॉग इन करें। | 请重新登录。
 This did not work. Check your internet and try again. | No funcionó. Revise su internet e inténtelo de nuevo. | यह नहीं हो पाया। इंटरनेट देखें और फिर कोशिश करें। | 没有成功。请检查网络后重试。
 Work | Trabajo | काम | 工作
 Set my work | Guardar mi trabajo | काम की जगह सेट करें | 设置工作地点
@@ -831,28 +856,56 @@ Say that a station is crowded, an entrance is closed or an elevator is broken. O
 Your things | Sus cosas | आपकी चीज़ें | 您的内容
 Home, work and saved trips | Casa, trabajo y viajes guardados | घर, काम और सेव की गई यात्राएँ | 家、工作地点和已存行程
 Your usual places are one tap away. Tap the star to save a trip. | Sus lugares de siempre están a un toque. Toque la estrella para guardar un viaje. | आपकी रोज़ की जगहें एक टैप पर। यात्रा सेव करने के लिए तारे पर टैप करें। | 常用地点一点就到。点星标保存行程。
+Keep your trips on every phone | Sus viajes, en todos sus teléfonos | आपकी यात्राएँ, हर फ़ोन पर | 在每部手机上保留您的行程
+Your trips, on every phone | Sus viajes, en todos sus teléfonos | आपकी यात्राएँ, हर फ़ोन पर | 您的行程，每部手机都有
+Your saved trips come back on a new phone | Sus viajes guardados vuelven en un teléfono nuevo | नए फ़ोन पर सेव की गई यात्राएँ वापस मिलती हैं | 换新手机后，已存行程会自动恢复
+Home and work are one tap away | Casa y trabajo, a un toque | घर और काम बस एक टैप दूर | 回家、上班，一点即查
+We never keep where you have been | Nunca guardamos dónde ha estado | आप कहाँ गए थे, यह हम कभी नहीं रखते | 我们从不记录您去过哪里
+New here? Your account is made the first time you log in. | ¿Es nuevo? Su cuenta se crea la primera vez que inicia sesión. | पहली बार? पहले लॉग इन पर आपका खाता अपने आप बन जाता है। | 第一次使用？首次登录时会自动创建账户。
+or | o | या | 或
+Email address | Correo electrónico | ईमेल पता | 邮箱地址
+Continue | Continuar | जारी रखें | 继续
+Continue with email | Continuar con correo | ईमेल से जारी रखें | 使用邮箱继续
+We send you a code. There is no password to remember. | Le enviamos un código. No hay contraseña que recordar. | हम आपको एक कोड भेजते हैं। कोई पासवर्ड याद नहीं रखना। | 我们会发送验证码，无需记住密码。
+We keep your name, email, saved trips and settings. Never where you have been. | Guardamos su nombre, correo, viajes guardados y ajustes. Nunca dónde ha estado. | हम आपका नाम, ईमेल, सेव की गई यात्राएँ और सेटिंग रखते हैं। आप कहाँ गए थे, यह कभी नहीं। | 我们保存您的姓名、邮箱、已存行程和设置，从不记录您去过哪里。
+Continue without an account | Continuar sin cuenta | बिना खाते के जारी रखें | 不登录，继续使用
+Check your email | Revise su correo | अपना ईमेल देखें | 请查看邮箱
+We sent a code of 6 digits to | Enviamos un código de 6 dígitos a | हमने 6 अंकों का कोड यहाँ भेजा है: | 我们已将 6 位验证码发送到
+Your code | Su código | आपका कोड | 验证码
+The code works for 10 minutes. If you cannot find the email, look in spam. | El código sirve durante 10 minutos. Si no encuentra el correo, busque en spam. | कोड 10 मिनट तक चलता है। ईमेल न मिले तो स्पैम में देखें। | 验证码 10 分钟内有效。如果找不到邮件，请查看垃圾邮件。
+Send a new code | Enviar otro código | नया कोड भेजें | 重新发送验证码
+New code in {n} s | Otro código en $1 s | नया कोड $1 सेकंड में | $1 秒后可重新发送
+Use another email | Usar otro correo | दूसरा ईमेल इस्तेमाल करें | 使用其他邮箱
+You are logged in | Ha iniciado sesión | आप लॉग इन हैं | 您已登录
+See my account | Ver mi cuenta | मेरा खाता देखें | 查看我的账户
+One moment. | Un momento. | एक पल रुकें। | 请稍候。
+Sending the code… | Enviando el código… | कोड भेजा जा रहा है… | 正在发送验证码…
+Type your email address. | Escriba su correo electrónico. | अपना ईमेल पता लिखें। | 请输入邮箱地址。
+This email address does not look right. | Este correo no parece correcto. | यह ईमेल पता सही नहीं लगता। | 邮箱地址似乎不正确。
+That is many codes in a short time. Try again later, or continue with Google. | Son muchos códigos en poco tiempo. Inténtelo más tarde o continúe con Google. | कम समय में बहुत कोड माँगे गए। बाद में कोशिश करें, या Google से जारी रखें। | 短时间内请求次数过多。请稍后再试，或使用 Google 登录。
+No more emails can be sent today. Continue with Google, or try again tomorrow. | Hoy no se pueden enviar más correos. Continúe con Google o inténtelo mañana. | आज और ईमेल नहीं भेजे जा सकते। Google से जारी रखें, या कल फिर कोशिश करें। | 今天无法再发送邮件。请使用 Google 登录，或明天再试。
+The email could not be sent. Try again later, or continue with Google. | No se pudo enviar el correo. Inténtelo más tarde o continúe con Google. | ईमेल नहीं भेजा जा सका। बाद में कोशिश करें, या Google से जारी रखें। | 邮件发送失败。请稍后再试，或使用 Google 登录。
+Type the 6 digits from the email. | Escriba los 6 dígitos del correo. | ईमेल में दिए 6 अंक लिखें। | 请输入邮件中的 6 位数字。
+That code is not right. Check it and try again. | Ese código no es correcto. Revíselo e inténtelo de nuevo. | यह कोड सही नहीं है। देखकर फिर कोशिश करें। | 验证码不正确。请核对后重试。
+This code has ended. Ask for a new one. | Este código ya no sirve. Pida otro. | यह कोड अब नहीं चलेगा। नया कोड माँगें। | 此验证码已失效。请重新获取。
 An account, if you want one | Una cuenta, si la quiere | चाहें तो खाता | 想要的话，可以有账户
-Log in with Google to get your saved trips, home and work back on a new phone. The app works without it, and never keeps where you have been. | Inicie sesión con Google para recuperar sus viajes, su casa y su trabajo en otro teléfono. La app funciona sin ella y nunca guarda dónde ha estado. | नए फ़ोन पर अपनी यात्राएँ, घर और काम वापस पाने के लिए Google से लॉग इन करें। ऐप इसके बिना भी चलता है, और आप कहाँ गए थे यह कभी नहीं रखता। | 用 Google 登录，换新手机时可找回已存行程、家和工作地点。没有账户也能用，而且从不记录您去过哪里。
+Log in with Google or your email to get your saved trips, home and work back on a new phone. The app works without it, and never keeps where you have been. | Inicie sesión con Google o con su correo para recuperar sus viajes, su casa y su trabajo en otro teléfono. La app funciona sin ella y nunca guarda dónde ha estado. | नए फ़ोन पर अपनी यात्राएँ, घर और काम वापस पाने के लिए Google या अपने ईमेल से लॉग इन करें। ऐप इसके बिना भी चलता है, और आप कहाँ गए थे यह कभी नहीं रखता। | 用 Google 或邮箱登录，换新手机时可找回已存行程、家和工作地点。没有账户也能用，而且从不记录您去过哪里。
 Share a trip | Compartir un viaje | यात्रा साझा करें | 分享行程
 Send your trip as a message, with the times and the changes. | Envíe su viaje en un mensaje, con las horas y los transbordos. | समय और बदलाव के साथ अपनी यात्रा संदेश में भेजें। | 把行程作为消息发送，包括时间和换乘。
 Home screen widget | Widget en la pantalla de inicio | होम स्क्रीन विजेट | 主屏幕小组件
 See the next trains from Harrison without opening the app. Android only. | Vea los próximos trenes desde Harrison sin abrir la app. Solo en Android. | ऐप खोले बिना Harrison की अगली ट्रेनें देखें। सिर्फ़ Android पर। | 不打开应用就能看到从 Harrison 出发的下一班列车。仅限 Android。
 Tell the developer about a problem or an idea. | Cuente al desarrollador un problema o una idea. | डेवलपर को समस्या या सुझाव बताएँ। | 告诉开发者问题或想法。
-Trains, From or To | Trenes, Desde o Hasta | ट्रेनें, कहाँ से या कहाँ तक | 列车，出发地或目的地
-Trains, Guide me to the train | Trenes, Guíeme al tren | ट्रेनें, ट्रेन तक रास्ता दिखाएँ | 列车，带我去坐车
+Trip, From or To | Viaje, Desde o Hasta | यात्रा, कहाँ से या कहाँ तक | 行程，出发地或目的地
+Trip, Guide me to the train | Viaje, Guíeme al tren | यात्रा, ट्रेन तक रास्ता दिखाएँ | 行程，带我去坐车
 I'm lost, at the top | Me perdí, arriba | ऊपर, मैं खो गया | 我迷路了，在顶部
-Fares & more, Settings | Tarifas y más, Ajustes | किराया व अन्य, सेटिंग | 票价与更多，设置
-Fares & more, Plan ahead | Tarifas y más, Planear con tiempo | किराया व अन्य, पहले से योजना | 票价与更多，提前计划
-Trains, Alerts | Trenes, Avisos | ट्रेनें, अलर्ट | 列车，提醒
-Trains, or Fares & more | Trenes, o Tarifas y más | ट्रेनें, या किराया व अन्य | 列车，或票价与更多
-Trains, Share | Trenes, Compartir | ट्रेनें, साझा करें | 列车，分享
+Trip, Alerts | Viaje, Avisos | यात्रा, अलर्ट | 行程，提醒
+Trip, Share | Viaje, Compartir | यात्रा, साझा करें | 行程，分享
 Where: | Dónde: | कहाँ: | 位置：
 What N-Indicator can do | Qué puede hacer N-Indicator | N-Indicator क्या कर सकता है | N-Indicator 能做什么
-New York trains on your phone, in simple words. This page lists what works in version 14. | Los trenes de Nueva York en su teléfono, en palabras sencillas. Esta página muestra lo que funciona en la versión 14. | आसान शब्दों में, आपके फ़ोन पर न्यूयॉर्क की ट्रेनें। इस पेज पर वर्शन 14 में चलने वाली चीज़ें हैं। | 手机上的纽约列车，简单易懂。本页列出版本14的功能。
+New York trains on your phone, in simple words. This page lists what works in version 16. | Los trenes de Nueva York en su teléfono, en palabras sencillas. Esta página muestra lo que funciona en la versión 16. | आसान शब्दों में, आपके फ़ोन पर न्यूयॉर्क की ट्रेनें। इस पेज पर वर्शन 16 में चलने वाली चीज़ें हैं। | 手机上的纽约列车，简单易懂。本页列出版本16的功能。
 Open the app | Abrir la app | ऐप खोलें | 打开应用
 N-Indicator is developed by Deepak Chaudhary. It is not connected to the MTA, PATH, NJ Transit or m-Indicator. | N-Indicator es desarrollada por Deepak Chaudhary. No está vinculada a la MTA, PATH, NJ Transit ni m-Indicator. | N-Indicator को Deepak Chaudhary ने बनाया है। इसका MTA, PATH, NJ Transit या m-Indicator से कोई संबंध नहीं है। | N-Indicator 由 Deepak Chaudhary 开发，与 MTA、PATH、NJ Transit 或 m-Indicator 无关。
 Log in or create an account | Inicie sesión o cree una cuenta | लॉग इन करें या खाता बनाएँ | 登录或创建账户
-Optional. It keeps your trips when you change phones. | Opcional. Conserva sus viajes al cambiar de teléfono. | ज़रूरी नहीं। फ़ोन बदलने पर आपकी यात्राएँ बनी रहती हैं। | 可选。换手机时保留您的行程。
 What this app can do | Qué puede hacer esta app | यह ऐप क्या कर सकता है | 这个应用能做什么
 Every feature in simple words | Cada función en palabras sencillas | हर सुविधा आसान शब्दों में | 用简单的话介绍每项功能
 Log in | Iniciar sesión | लॉग इन | 登录
@@ -1133,8 +1186,7 @@ See each stop of your train and when to get off, with no signal. If the train is
 Late in the evening the app finds the trip with fewer changes, less walking outside and shorter waits, and tells you about the last good train. | Por la noche la app busca el viaje con menos transbordos, menos caminata por la calle y menos espera, y le informa del último buen tren. | देर शाम ऐप कम बदलाव, बाहर कम पैदल और कम इंतज़ार वाली यात्रा ढूँढता है, और आख़िरी अच्छी ट्रेन बताता है। | 深夜时，应用会找换乘少、室外步行少、等待短的行程，并告诉您最后一班合适的列车。
 Two people enter where they are, and the app finds stations that both reach at about the same time. | Dos personas escriben dónde están, y la app busca estaciones a las que ambas llegan casi al mismo tiempo. | दो लोग अपनी जगह डालें, और ऐप ऐसे स्टेशन ढूँढता है जहाँ दोनों लगभग एक साथ पहुँचें। | 两个人输入各自的位置，应用会找出双方差不多同时到达的车站。
 The app counts how late each line runs at each hour, and shows it with your trip. It appears after a few days of counting. | La app cuenta cuánto se retrasa cada línea a cada hora y lo muestra con su viaje. Aparece después de unos días de conteo. | ऐप गिनता है कि हर लाइन हर घंटे कितनी लेट चलती है, और यात्रा के साथ दिखाता है। यह कुछ दिन की गिनती के बाद दिखता है। | 应用统计每条线路在每个时段的晚点情况，并在行程中显示。统计几天后才会出现。
-Trains, tap a trip | Trenes, toque un viaje | ट्रेनें, किसी यात्रा पर टैप करें | 列车，点一个行程
-Fares & more, at the top | Tarifas y más, arriba | किराया व अन्य, ऊपर | 票价与更多，在顶部
+Trip, tap a trip | Viaje, toque un viaje | यात्रा, किसी यात्रा पर टैप करें | 行程，点一个行程
 ` };
 Lang.build = () => {
   const col = { es: 1, hi: 2, zh: 3 }[Lang.now], esc = s => s.replace(/[.*+?^()|[\]\\$]/g, '\\$&'), kind = { '{n}': '(\\d[\\d.,]*)', '{t}': '(\\d{1,2}:\\d\\d(?: [ap]m)?)', '{$}': '(\\$\\d[\\d.]*)', '{s}': '((?:(?!(?<!\\b(?:St|Mt))[.?] [A-Z$]).)+?)' };

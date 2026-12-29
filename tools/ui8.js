@@ -13,7 +13,7 @@ await p.fill('#day','2027-01-01');await p.waitForTimeout(200);ok('holiday note',
 await p.click('#now');for(const q of ['asdfghjk','<b>x</b>','   ','-','1','#','999999 broadway','11 wall street new york ny 10005 usa','😀',"o'hara",'5th avenue & 34th street']){await p.click('#to');await p.fill('#q',q);await p.waitForTimeout(60);console.log('     search',JSON.stringify(q),'->',(await txt('#sb')).slice(0,90).replace(/\n/g,' / '));await p.click('#close')}
 await go('from','20 wall street');await go('to','30 broad street');console.log('     near each other:',(await txt('#list')).slice(0,200).replace(/\n+/g,' '));await p.click('#nav a[href="#map"]');await p.waitForTimeout(400);await p.click('#nav a[href="#trains"]');
 await go('from','500 grand street manhattan');await go('to','250 grand street manhattan');console.log('     walkable:',(await txt('.door')).slice(0,160).replace(/\n+/g,' '));
-await p.click('#nav a[href="#more"]');await p.click('#places button');await p.waitForSelector('.hero');ok('famous place clears address',!/Grand Street/.test(await txt('#to')));
+await p.click('#nav a[href="#more"]');await p.click('[data-to=h-pl]');await p.click('#places button');await p.waitForSelector('.hero');ok('famous place clears address',!/Grand Street/.test(await txt('#to')));
 console.log('errors',er);
 // offline, first visit then no network
 const o=await (await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'allow'})).newPage();

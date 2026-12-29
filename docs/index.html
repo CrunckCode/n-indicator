@@ -24,10 +24,10 @@
   <button id="lost"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.300"/></svg>I'm lost</button>
   <button id="me" hidden></button>
   <nav id="nav" aria-label="Sections">
-    <a href="#trains"><svg viewBox="0 0 24 24"><path d="M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM4 11h16M8 18l-2 3M16 18l2 3M8 14.6h.1M16 14.6h.1"/></svg>Trains</a>
+    <a href="#trains"><svg viewBox="0 0 24 24"><path d="M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM4 11h16M8 18l-2 3M16 18l2 3M8 14.6h.1M16 14.6h.1"/></svg>Trip</a>
     <a href="#stations"><svg viewBox="0 0 24 24"><path d="M3 5h18v11H3ZM7 9h6M7 12h10M12 16v5"/></svg>Stations</a>
     <a href="#map"><svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15M15 6v15"/></svg>Map</a>
-    <a href="#more"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Fares &amp; more</a>
+    <a href="#more"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu</a>
   </nav>
 </header>
 <main>
@@ -40,10 +40,10 @@
       </div>
       <div class="when">
         <button id="now" aria-pressed="true">Leave now</button><button id="later">Pick a time</button>
-        <input id="day" type="date" aria-label="Date"><input id="time" type="time" aria-label="Time">
         <button id="step" role="switch" aria-checked="false" aria-label="Step-free only"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="4" r="1.6"/><path d="M11 8v6h5l2.500 5M11 10.500h4M8.500 11.300a5 5 0 1 0 6.200 6.500"/></svg></button>
         <button id="save" aria-pressed="false" aria-label="Save this trip"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.2L12 17.1l-5.6 3.1L7.6 14 3 9.600l6.3-.8Z"/></svg></button>
       </div>
+      <div class="dt" id="dt" hidden><label><span>Date</span><input id="day" type="date"></label><label><span>Time</span><input id="time" type="time"></label></div>
     </div>
     <div id="hello"></div>
     <div id="onway"></div>
@@ -67,22 +67,45 @@
     <div id="map" tabindex="0" aria-label="Rail map. Tap a station to see its trains."></div>
   </section>
   <section id="v-more" hidden>
-    <div class="chips jump" id="jump"><button data-to="h-acc" id="j-acc" hidden>Account</button><button data-to="h-plan">Plan ahead</button><button data-to="h-set">Settings</button><button data-to="h-pl">Famous places</button><button data-to="h-fare">Fares</button><button data-to="h-taxi">Taxi</button><button data-to="h-help">Help</button><button data-to="h-about">About</button></div>
+    <div id="hub">
     <div id="acc" hidden><h2 id="h-acc">Account</h2><div id="acc-b"></div></div>
-    <div class="rows pa tour"><button data-pa="new"><b>New to New York</b><span>How it all works, step by step</span></button><a href="features.html"><b>What this app can do</b><span>Every feature in simple words</span></a></div>
-    <h2 id="h-plan">Plan ahead</h2>
-    <div class="rows pa">
-      <button data-pa="usual"><b>My usual trip</b><span>A warning before you leave</span></button>
-      <button data-pa="works"><b>Planned changes</b><span>Weekend work, or any date</span></button>
-      <button data-pa="air"><b>Go to the airport</b><span>JFK, Newark or LaGuardia</span></button>
-      <button data-pa="onway" id="owb" hidden><b>I'm on my way</b><span>A link family can follow</span></button>
-      <button data-pa="under"><b>Underground mode</b><span>Your stops, with no signal</span></button>
-      <button data-pa="night"><b>Night route</b><span>Fewer changes, less waiting</span></button>
-      <button data-pa="meet"><b>Meet in the middle</b><span>A fair place for two people</span></button>
-      <button data-pa="wc"><b>Toilets</b><span>In stations near you</span></button>
-      <button data-pa="week"><b>What a week costs</b><span>The cheapest way to pay</span></button>
-      <button data-pa="feedback" id="fbk" hidden><b>Send feedback</b><span>A problem or an idea</span></button>
+    <h2>Start here</h2>
+    <div class="menu tour">
+      <button data-pa="new"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5ZM6 10.500V16c0 1.500 2.700 3 6 3s6-1.500 6-3v-5.500M22 8v6"/></svg></i><span><b>New to New York</b><small>How it all works, step by step</small></span></button>
+      <a href="features.html"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.200 5.800L20 11l-5.800 2.200L12 19l-2.200-5.800L4 11l5.800-2.200ZM19 17v4M17 19h4"/></svg></i><span><b>What this app can do</b><small>Every feature in simple words</small></span></a>
     </div>
+    <h2 id="h-plan">Plan ahead</h2>
+    <div class="menu pa">
+      <button data-pa="usual"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 9v4l2.500 2M5 3 2.500 5.500M19 3l2.500 2.500"/></svg></i><span><b>My usual trip</b><small>A warning before you leave</small></span></button>
+      <button data-pa="works"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4ZM4 10h16M8 3v4M16 3v4M12 13v3M12 18.500h.01"/></svg></i><span><b>Planned changes</b><small>Weekend work, or any date</small></span></button>
+      <button data-pa="air"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.500 13.500 11V5a1.500 1.500 0 0 0-3 0v6L3 15.500V17.500l7.500-2.300V19l-2 1.500V22l3.500-1 3.500 1v-1.500l-2-1.500v-3.800L21 17.500Z"/></svg></i><span><b>Go to the airport</b><small>JFK, Newark or LaGuardia</small></span></button>
+      <button data-pa="night"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500Z"/></svg></i><span><b>Night route</b><small>Fewer changes, less waiting</small></span></button>
+      <button data-pa="meet"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h6M22 12h-6M5.500 9l3 3-3 3M18.500 9l-3 3 3 3M12 5v14"/></svg></i><span><b>Meet in the middle</b><small>A fair place for two people</small></span></button>
+      <a href="#more-pl" data-to="h-pl"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.800 6.300.8-4.600 4.400 1.200 6.200L12 17.100l-5.600 3.100L7.600 14 3 9.600l6.300-.8Z"/></svg></i><span><b>Famous places</b><small>Trains to the sights</small></span></a>
+    </div>
+    <h2>On the way</h2>
+    <div class="menu pa">
+      <button data-pa="onway" id="owb" hidden><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></svg></i><span><b>I'm on my way</b><small>A link family can follow</small></span></button>
+      <button data-pa="under"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V12a9 9 0 0 1 18 0v9M8 21v-8a4 4 0 0 1 8 0v8M8 17h8"/></svg></i><span><b>Underground mode</b><small>Your stops, with no signal</small></span></button>
+      <button data-pa="wc"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 4.500a1.500 1.500 0 1 0 0-.01M16.500 4.500a1.500 1.500 0 1 0 0-.01M7.500 8v6M5 9l2.500-1L10 9M6 21v-7h3v7M16.500 8 14 15h5L16.500 8ZM15.500 15v6M17.500 15v6M12 3v18"/></svg></i><span><b>Toilets</b><small>In stations near you</small></span></button>
+    </div>
+    <h2>Money</h2>
+    <div class="menu pa">
+      <a href="#more-fare" data-to="h-fare"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M16.500 7.500C15.500 6 14 5.500 12 5.500c-2.500 0-4.300 1.200-4.300 3.200 0 4.300 8.800 2.200 8.800 6.600 0 2-1.900 3.200-4.500 3.200-2.200 0-3.900-.8-4.800-2.300"/></svg></i><span><b>Fares</b><small>What each ride costs</small></span></a>
+      <button data-pa="week"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v12H3ZM3 11h18M7 15h4"/></svg></i><span><b>What a week costs</b><small>The cheapest way to pay</small></span></button>
+      <a href="#more-taxi" data-to="h-taxi"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v-3l2-5h12l2 5v3ZM4 13h16M7 16v2.500M17 16v2.500M10 8V5.500h4V8"/></svg></i><span><b>Yellow taxi estimate</b><small>Compare it with the train</small></span></a>
+    </div>
+    <h2>This app</h2>
+    <div class="menu pa">
+      <a href="#more-set" data-to="h-set"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg></i><span><b>Settings</b><small>Language, text size, home and work</small></span></a>
+      <a href="#more-help" data-to="h-help"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M9.500 9.500A2.500 2.500 0 1 1 12 12.200V13.500M12 16.500h.01"/></svg></i><span><b>Service changes and help</b><small>Phone numbers and official pages</small></span></a>
+      <a href="#more-install" data-to="h-install" id="insb" hidden><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7ZM12 7v6M9.500 11l2.500 2.500 2.500-2.500M10.500 18h3"/></svg></i><span><b>Install on this phone</b><small>Open it like any other app</small></span></a>
+      <button data-pa="feedback" id="fbk" hidden><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4Z"/></svg></i><span><b>Send feedback</b><small>A problem or an idea</small></span></button>
+      <a href="#more-about" data-to="h-about"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v5M12 8h.01"/></svg></i><span><b>About</b><small>Version, sources and developer</small></span></a>
+    </div>
+    </div>
+    <button id="up" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Menu</button>
+    <div class="page" data-page="set" hidden>
     <h2 id="h-set">Settings</h2>
     <div class="taxi">
       <label>Language<select id="lang"><option value="en">English</option><option value="es">Español</option><option value="hi">हिन्दी</option><option value="zh">简体中文</option></select></label>
@@ -92,9 +115,15 @@
     </div>
     <div class="rows sets"><div><b>Home, for the way back</b><button class="lnk" id="homeb">Set my home</button></div><div><b>Work</b><button class="lnk" id="workb">Set my work</button></div></div>
     <p class="fine" id="lnote" hidden>Station names and MTA or PATH notices stay in English.</p>
+    </div>
+    <div class="page" data-page="pl" hidden>
     <h2 id="h-pl">Famous places</h2><p>Tap a place for trains from your starting station.</p>
     <div id="places" class="rows"></div>
+    </div>
+    <div class="page" data-page="fare" hidden>
     <h2 id="h-fare">Fares</h2><div id="fares" class="rows"></div>
+    </div>
+    <div class="page" data-page="taxi" hidden>
     <h2 id="h-taxi">Yellow taxi estimate</h2>
     <div class="taxi">
       <label>Distance, miles<input id="mi" type="number" inputmode="decimal" min="0" step="0.1" value="3"></label>
@@ -103,13 +132,31 @@
       <label>Area<select id="ta"><option value="3.25">Manhattan, 60 St or south</option><option value="2.5">Manhattan, 60 to 96 St</option><option value="0">Outside those areas</option></select></label>
       <output id="taxi"></output>
     </div>
+    </div>
+    <div class="page" data-page="help" hidden>
     <h2 id="h-help">Service changes and help</h2><div id="help" class="rows"></div>
-    <div id="install"></div>
+    </div>
+    <div class="page" data-page="install" hidden>
+    <h2 id="h-install">Install on this phone</h2><div id="install"></div>
+    </div>
+    <div class="page" data-page="about" hidden>
     <h2 id="h-about">About</h2>
-    <div class="credit"><span><svg viewBox="96 80 326 348" aria-hidden="true"><clipPath id="lg2"><path d="M0 0H302V512H0Z"/></clipPath><path d="M134 390V158L344 390" fill="none" stroke="#fff" stroke-width="62" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#lg2)"/><path d="M344 390V226" fill="none" stroke="#FF5A3C" stroke-width="62" stroke-linecap="round"/><path d="M344 88a70 70 0 1 0 0 140a70 70 0 1 0 0-140Zm0 43a27 27 0 1 1 0 54a27 27 0 1 1 0-54Z" fill="#FF5A3C" stroke="none" fill-rule="evenodd"/></svg></span><p><b>N-Indicator</b><br>Developed by <b>Deepak Chaudhary</b><br><small>Version 14.0</small></p></div>
-    <p class="fine" id="about"></p>
+    <div class="credit"><span><svg viewBox="96 80 326 348" aria-hidden="true"><clipPath id="lg2"><path d="M0 0H302V512H0Z"/></clipPath><path d="M134 390V158L344 390" fill="none" stroke="#fff" stroke-width="62" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#lg2)"/><path d="M344 390V226" fill="none" stroke="#FF5A3C" stroke-width="62" stroke-linecap="round"/><path d="M344 88a70 70 0 1 0 0 140a70 70 0 1 0 0-140Zm0 43a27 27 0 1 1 0 54a27 27 0 1 1 0-54Z" fill="#FF5A3C" stroke="none" fill-rule="evenodd"/></svg></span><p><b>N-Indicator</b><br>Developed by <b>Deepak Chaudhary</b><br><small>Version 16.0</small></p></div>
+    <details class="acc src"><summary>Where the times come from</summary><p id="about"></p></details>
+    </div>
   </section>
 </main>
+<dialog id="login" aria-labelledby="lg-t"><button id="lg-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="lg-in">
+    <div class="lg-top">
+      <p class="lg-logo" data-raw><svg viewBox="96 80 326 348" aria-hidden="true"><clipPath id="lg3"><path d="M0 0H302V512H0Z"/></clipPath><path d="M134 390V158L344 390" fill="none" stroke="#fff" stroke-width="62" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#lg3)"/><path d="M344 390V226" fill="none" stroke="#FF5A3C" stroke-width="62" stroke-linecap="round"/><path d="M344 88a70 70 0 1 0 0 140a70 70 0 1 0 0-140Zm0 43a27 27 0 1 1 0 54a27 27 0 1 1 0-54Z" fill="#FF5A3C" stroke="none" fill-rule="evenodd"/></svg>N-Indicator</p>
+      <p class="lg-big">Your trips, on every phone</p>
+      <ul><li>Your saved trips come back on a new phone</li><li>Home and work are one tap away</li><li>We never keep where you have been</li></ul>
+      <svg class="lg-rail" viewBox="0 0 320 96" aria-hidden="true"><path class="a" d="M-900 78H86L142 22H1200"/><path class="b" d="M-900 46H70L102 78H1200"/><path class="c" d="M-900 78H86L142 22H262"/><g><circle cx="38" cy="78" r="5"/><circle cx="114" cy="50" r="5"/><circle cx="184" cy="22" r="5"/></g><circle class="z" cx="262" cy="22" r="9"/></svg>
+    </div>
+    <div id="lg-b" class="lg-b"></div>
+  </div>
+</dialog>
 <dialog id="sheet"><div class="bar"><h2 id="st"></h2><button id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="sq" hidden><input id="q" type="search" placeholder="Station, place or address" autocomplete="off" aria-label="Search stations"></div><div id="sb"></div></dialog>
 <script src="i18n.js"></script>
 <script src="router.js"></script>
