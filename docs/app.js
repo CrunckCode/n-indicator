@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('ni-' + k)) ?? d; } catch { return d; } };
 const keep = (k, v) => { try { localStorage.setItem('ni-' + k, JSON.stringify(v)); } catch {} if (k === 'saved' || Account.KEYS.includes(k)) keep.told?.(); };
 { const t = load('theme', ''); if (t) document.documentElement.dataset.theme = t; window.Phone?.look?.(t); const z = load('size', ''); if (z) document.documentElement.dataset.size = z; }
-const VERSION = '19.0';
+const VERSION = '21.0';
 let T, A, live, places = [], tracks, sel = null, plain_ = false, mapReady, count = 8, shown = [], early = false;
 const S = { from: 'PHAR', to: 'PWTC', fromAs: '', toAs: '', fromAt: null, toAt: null, fromPin: '', toPin: '', stn: 'PHAR', stnAt: null, seg: 'rail', now: true, day: '', time: '' };
 let ACC = null, stepOn = load('step', false);
@@ -430,7 +430,7 @@ function install() {
 $('hs').onclick = e => { const k = e.target.dataset.hs; if (k === 'how') sheet('Put it on your Home Screen', IPHONE + DIFF()); if (k === 'no') { keep('hs', 1); install(); } };
 // Live times. The Android app fetches the feeds itself; a website reads them directly; inside claude.ai pages the outside world is closed off.
 const APP = /NIndicatorApp/.test(navigator.userAgent), canLive = APP || (top_ && !location.hostname.includes('claude')), M = 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/';
-const FEED = APP ? { mta: f => 'live/mta' + f, path: () => 'live/path', alerts: () => 'live/alerts', lirr: () => 'live/lirr', mnr: () => 'live/mnr', ferry: () => 'live/ferry', lirralerts: () => 'live/lirralerts', mnralerts: () => 'live/mnralerts', news: () => 'live/news', lifts: () => 'live/lifts' } : { mta: f => M + 'nyct%2Fgtfs' + f, path: () => SERVER ? SERVER + '/path' : 'https://www.panynj.gov/bin/portauthority/ridepath.json', alerts: () => M + 'camsys%2Fsubway-alerts.json', lirr: () => M + 'lirr%2Fgtfs-lirr', mnr: () => M + 'mnr%2Fgtfs-mnr', ferry: () => 'https://nycferry.connexionz.net/rtt/public/utility/gtfsrealtime.aspx/tripupdate', lirralerts: () => M + 'camsys%2Flirr-alerts.json', mnralerts: () => M + 'camsys%2Fmnr-alerts.json', news: () => SERVER ? SERVER + '/news' : 'https://www.panynj.gov/bin/portauthority/everbridge/incidents?status=All&department=Path', lifts: () => M + 'nyct%2Fnyct_ene.json' };
+const FEED = APP ? { mta: f => 'live/mta' + f, path: () => 'live/path', alerts: () => 'live/alerts', lirr: () => 'live/lirr', mnr: () => 'live/mnr', ferry: () => 'live/ferry', lirralerts: () => 'live/lirralerts', mnralerts: () => 'live/mnralerts', news: () => 'live/news', lifts: () => 'live/lifts', njt: () => SERVER + '/njt/rail' } : { mta: f => M + 'nyct%2Fgtfs' + f, path: () => SERVER ? SERVER + '/path' : 'https://www.panynj.gov/bin/portauthority/ridepath.json', alerts: () => M + 'camsys%2Fsubway-alerts.json', lirr: () => M + 'lirr%2Fgtfs-lirr', mnr: () => M + 'mnr%2Fgtfs-mnr', ferry: () => 'https://nycferry.connexionz.net/rtt/public/utility/gtfsrealtime.aspx/tripupdate', lirralerts: () => M + 'camsys%2Flirr-alerts.json', mnralerts: () => M + 'camsys%2Fmnr-alerts.json', news: () => SERVER ? SERVER + '/news' : 'https://www.panynj.gov/bin/portauthority/everbridge/incidents?status=All&department=Path', lifts: () => M + 'nyct%2Fnyct_ene.json', njt: () => SERVER + '/njt/rail' };
 let base, polling, polled = 0;
 const onScreen = () => new Set(!$('v-stations').hidden ? T.places[S.stn].routes : [...shown, ...(trains.opts || [])].flatMap(j => j.legs.filter(l => l.trip).map(l => l.r)));
 async function poll() {
@@ -444,13 +444,14 @@ const redraw = () => { if (early) return; if (!$('v-trains').hidden && S.now) tr
 function status(routes) {
   if (!canLive) return ['off', 'Printed timetable. Live times work in the Android app, not on this page.'];
   if (!polled) return ['wait', 'Getting live times…'];
-  const u = Date.now() / 1000, all = [...new Set([...routes].map(Live.feed))], need = all.filter(f => f !== 'njt'), ok = f => f === 'lirr' || f === 'mnr' || f === 'ferry' ? live.rail[f] && u - live.rail[f].t < 300 : f === 'path' ? live.path?.some(m => u - m.seen < 300) : live.feeds[f] && u - live.feeds[f].t < 300, good = need.filter(ok), bad = need.filter(f => !ok(f));
-  const at = tm(clock().s); if (navigator.onLine === false) return ['off', 'No internet. These are printed timetable times.'];
-  if (!need.length) return ['off', 'NJ Transit and light rail times are printed timetable times.'];
+  const u = Date.now() / 1000, all = [...new Set([...routes].map(r => live.njt && T.routes[r]?.s === 'lrt' ? 'lrt' : Live.feed(r)))], need = all.filter(f => f !== 'lrt' && (f !== 'njt' || live.njt)), ok = f => f === 'lirr' || f === 'mnr' || f === 'ferry' || f === 'njt' ? live.rail[f] && u - live.rail[f].t < 300 : f === 'path' ? live.path?.some(m => u - m.seen < 300) : live.feeds[f] && u - live.feeds[f].t < 300, good = need.filter(ok), bad = need.filter(f => !ok(f));
+  // The time of the oldest feed on screen, not of this moment
+  const age = f => live.rail[f]?.t ?? (f === 'path' ? u : live.feeds[f]?.t ?? u), at = tm(clock().s - Math.max(0, u - Math.min(u, ...good.map(age))) + 86400); if (navigator.onLine === false) return ['off', 'No internet. These are printed timetable times.'];
+  if (!need.length) return ['off', live.njt ? 'Light rail times are printed timetable times.' : 'NJ Transit and light rail times are printed timetable times.'];
   // PATH and NYC Ferry do not let web pages read their live times
   if (!APP && !good.length && bad.every(f => f === 'path' && !SERVER || f === 'ferry')) return ['off', `${bad.length > 1 ? 'PATH and NYC Ferry live' : bad[0] === 'path' ? 'PATH live' : 'NYC Ferry live'} times show only in the Android app. These are official timetable times.`];
   if (!good.length) return ['off', 'Live times are not available right now. These are printed timetable times.'];
-  const lack = [...bad, ...all.filter(f => f === 'njt')]; if (lack.length) return ['part', `Live at ${at}, except ${[...new Set(lack.map(f => ({ path: 'PATH', lirr: 'LIRR', mnr: 'Metro-North', njt: 'NJ Transit', ferry: 'NYC Ferry' })[f] || 'some subway lines'))].join(' and ')}: timetable times.`];
+  const lack = [...bad, ...all.filter(f => f === 'lrt' || f === 'njt' && !live.njt)]; if (lack.length) return ['part', `Live at ${at}, except ${[...new Set(lack.map(f => ({ path: 'PATH', lirr: 'LIRR', mnr: 'Metro-North', njt: 'NJ Transit', lrt: 'light rail', ferry: 'NYC Ferry' })[f] || 'some subway lines'))].join(' and ')}: timetable times.`];
   return ['on', `Live at ${at}. Unmarked trains are timetable times.`];
 }
 function bar() {
@@ -500,22 +501,47 @@ function busHits(q) {
   const k = q.toLowerCase().replace(/\b(bus|nj ?transit|sbs|line|route)\b/g, '').replace(/[^a-z0-9]/g, ''); if (!k || !BUS) return []; const key = r => r.b.toLowerCase().replace(/[^a-z0-9]/g, '');
   return BUS.routes.filter(r => key(r) === k || (/\d/.test(k) || k.length < 4) && key(r).startsWith(k)).sort((a, b) => (key(b) === k) - (key(a) === k) || a.b.localeCompare(b.b, 'en', { numeric: true })).slice(0, 6).map(r => `<button class="res" data-br="${r.i}"><b>${esc(r.b)} bus</b><small>${esc(r.n)}${r.nj ? '. NJ Transit' : ''}</small>${bb(r)}</button>`);
 }
+// Live bus times, through the small server, which holds the MTA key. Only the stops on screen are asked for, at most every 30 seconds.
+async function askBus(stops) {
+  if (!BUS_ON || !SERVER || !BUS || askBus.on || document.hidden || navigator.onLine === false) return; const now = Date.now(), at = askBus.at, want = [...new Set(stops)].filter(s => BUS.stops[s].id && !BUS.at[s].every(([p]) => p.r.nj) && now - (at.get(s)?.asked || 0) > 30000).slice(0, 10); if (!want.length) return;
+  askBus.on = true; let hit = false; for (const s of want) at.set(s, { ...at.get(s), asked: now });
+  try {
+    const r = await fetch(`${SERVER}/bus?s=${want.map(s => BUS.stops[s].id)}`, { cache: 'no-store', signal: AbortSignal.timeout(12000) }); if (!r.ok) throw Error(r.status); const j = (await r.json()).stops;
+    for (const s of want) { const x = j?.[BUS.stops[s].id]; if (x && Array.isArray(x.l)) { at.set(s, { asked: now, t: x.t, l: x.l.filter(v => Array.isArray(v) && typeof v[0] === 'string' && v[3] > 0 && (!v[4] || x.t - v[4] < 300)) }); hit = true; } }
+    askBus.bad = !hit;
+  } catch { askBus.bad = true; } finally { askBus.on = false; }
+  layBus(); if (!$('sheet').open) redraw(); else if (busStop.on != null && $('sb').querySelector('[data-stop]')) busStop(busStop.on, true);
+}
+askBus.at = new Map();
+// Times older than two minutes are not live any more: the printed ones come back
+const busFresh = s => { const x = askBus.at.get(s); return x?.l && Date.now() / 1000 - x.t < 120 ? x : null; };
+function layBus() { if (!BUS || !BUS_ON && !BUS.live) return; const c = clock(), m = new Map(); if (BUS_ON) for (const [s, x] of askBus.at) { if (busFresh(s)) m.set(s, x.l); else if (Date.now() - x.asked > 6e5) askBus.at.delete(s); } BUS.lay(c.day, Math.round(Date.now() / 1000) - Math.floor(c.s), m, HOL()); }
+function busLv(stops) {
+  if (!BUS_ON) return ['off', 'Printed bus times. Live bus times are not in this app.']; if (navigator.onLine === false) return ['off', 'No internet. These are printed timetable times.'];
+  const f = stops.map(busFresh).filter(Boolean); return f.length ? ['on', `Live at ${tm(clock().s - Math.max(0, Date.now() / 1000 - Math.min(...f.map(x => x.t))) + 86400)}. Unmarked buses are printed times.`] : askBus.bad ? ['off', 'Live times are not available right now. These are printed timetable times.'] : stops.some(s => BUS.stops[s].id && !BUS.at[s].every(([p]) => p.r.nj)) ? ['wait', 'Getting live times…'] : ['off', 'NJ Transit bus times are printed times.'];
+}
+// The mark beside one bus. When its last report is over a minute old, the mark says so
+function busMark(x) {
+  if (!x.live) return ''; const old = Math.floor((Date.now() / 1000 - x.seen) / 60); if (x.seen && old >= 1) return `<span class="lm">Live · seen ${old} min ago</span>`;
+  const n = x.plan == null ? null : x.dep - x.plan; return n == null ? '<span class="lm">Live</span>' : n >= 2 ? `<span class="lm late">Live · ${n} min late</span>` : n <= -2 ? `<span class="lm">Live · ${-n} min early</span>` : '<span class="lm">Live · on time</span>';
+}
 const here_ = () => S.stnAt || middle(S.stn), hereName = () => S.stnAt ? S.stnAt.me ? 'you' : S.stnAt.label : plain(S.stn);
 function busBoard() {
   if (!BUS) { loadBus(); $('live2').innerHTML = ''; $('board').innerHTML = '<p class="load">Loading the buses…</p>'; return; }
-  const c = clock(), list = BUS.around(here_(), 500, c.day, nowMin(c), 90, HOL()), show_ = busBoard.all ? list : list.slice(0, 14); busBoard.list = list.map(x => x.list[0]);
-  $('live2').innerHTML = '<p class="lv off"><i></i>Printed bus times. Live bus times are not in this app.</p>';
-  $('board').innerHTML = `<h2>Buses near ${esc(hereName())}, ${tm(c.s)}</h2>` + busNote(c.day) + (list.length ? '<div class="card">' + show_.map((x, i) => { const l = x.list; return `<button class="tr bd" data-bb="${i}">${bb(l[0].p.r)}<span class="m"><b>${esc(l[0].p.head)}</b></span><span class="t">${l[0].dep - nowMin(c)}<small>min</small></span><span class="d">${esc(x.s.n)}, ${Buses.foot(x.m)} min walk.${l.length > 1 ? ` Then ${l.slice(1, 4).map(d => bm(d.dep)).join(', ')}` : ''}</span><span class="r">${bm(l[0].dep)}</span></button>`; }).join('') + '</div>' : '<p class="msg">No buses within a short walk in the next 90 minutes. The app has all New York City buses, and the NJ Transit buses that stop near Harrison or a PATH station.</p>') + (list.length > 14 ? `<div class="more"><button data-act="wide">${busBoard.all ? 'Show fewer' : `Show all ${list.length} buses`}</button></div>` : '');
+  layBus(); const c = clock(), list = BUS.around(here_(), 500, c.day, nowMin(c), 90, HOL()), show_ = busBoard.all ? list : list.slice(0, 14); busBoard.list = list.map(x => x.list[0]);
+  const near_ = [...new Set(show_.map(x => x.s.i))], [k, say] = busLv(near_); askBus(near_); $('live2').innerHTML = `<p class="lv ${k}"><i></i>${say}</p>`;
+  $('board').innerHTML = `<h2>Buses near ${esc(hereName())}, ${tm(c.s)}</h2>` + busNote(c.day) + (list.length ? '<div class="card">' + show_.map((x, i) => { const l = x.list; return `<button class="tr bd" data-bb="${i}">${bb(l[0].p.r)}<span class="m"><b>${esc(l[0].p.head)}</b>${busMark(l[0])}</span><span class="t">${l[0].dep - nowMin(c)}<small>min</small></span><span class="d">${esc(x.s.n)}, ${Buses.foot(x.m)} min walk.${l.length > 1 ? ` Then ${l.slice(1, 4).map(d => bm(d.dep)).join(', ')}` : ''}</span><span class="r">${bm(l[0].dep)}</span></button>`; }).join('') + '</div>' : '<p class="msg">No buses within a short walk in the next 90 minutes. The app has all New York City buses, and the NJ Transit buses that stop near Harrison or a PATH station.</p>') + (list.length > 14 ? `<div class="more"><button data-act="wide">${busBoard.all ? 'Show fewer' : `Show all ${list.length} buses`}</button></div>` : '');
 }
 const busTimes = (p, b, k, i, j) => { const q = Buses.rel(p, k); return `<div class="leg" style="--c:${p.r.c}">` + p.s.map((s, n) => { const e = n === i || n === j; return `<time class="${e ? 'e' : ''}">${bm(b + q[n])}</time><i class="${n ? n === p.s.length - 1 ? 'z' : '' : 'a'}"></i><span class="${e ? 'e' : n < i || (j != null && n > j) ? 'off' : ''}">${esc(BUS.stops[s].n)}</span>`; }).slice(j == null ? 0 : i, j == null ? undefined : j + 1).join('') + '</div>'; };
-function busRun(l) { sheet(`${l.p.r.b} → ${l.p.head}`, `<p class="msg">${bm(l.dep)} from <b>${esc(BUS.stops[l.stop].n)}</b>. Fare: ${busFare(l.p.r)}.</p><div class="more"><button data-br="${l.p.r.i}" data-dir="${l.p.dir}">Whole ${esc(l.p.r.b)} line</button><button data-bs="${l.stop}">All buses at this stop</button></div>${busTimes(l.p, l.b, l.k, l.j)}`); $('sb').querySelector('.e')?.scrollIntoView({ block: 'center' }); }
+function busRun(l) { sheet(`${l.p.r.b} → ${l.p.head}`, `<p class="msg">${bm(l.dep)} from <b>${esc(BUS.stops[l.stop].n)}</b>.${l.live ? ` ${busMark(l)}` : ''} Fare: ${busFare(l.p.r)}.</p><div class="more"><button data-br="${l.p.r.i}" data-dir="${l.p.dir}">Whole ${esc(l.p.r.b)} line</button><button data-bs="${l.stop}">All buses at this stop</button></div>${busTimes(l.p, l.b, l.k, l.j)}`); $('sb').querySelector('.e')?.scrollIntoView({ block: 'center' }); }
 function busLine(r, dir) {
   const L = BUS.line(r), p = L.find(x => x.dir === dir) || L[0], R = BUS.routes[r], c = clock(), runs = BUS.runs(p, c.day, HOL()).filter(x => x[0] >= 0 && x[0] < 1440).length;
   sheet(`${R.b} bus`, `<p class="msg"><b>${esc(R.n)}</b>. Fare: ${busFare(R)}.</p><div class="more">${L.map(x => `<button data-br="${r}" data-dir="${x.dir}"${x === p ? ' aria-current="true"' : ''}>To ${esc(x.head)}</button>`).join('')}</div>${runs ? '' : '<p class="msg">This direction has no buses today on its main route.</p>'}<p class="tip">Tap a stop for its next buses.</p>${p.s.map(s => `<button class="res st_" data-bs="${s}"><b>${esc(BUS.stops[s].n)}</b></button>`).join('')}`);
 }
-function busStop(s) {
-  const c = clock(), l = BUS.board(s, c.day, nowMin(c), 180, HOL()), g = new Map(); for (const x of l) { const k = x.p.r.i + '|' + x.p.head; g.set(k, [...(g.get(k) || []), x]); }
-  sheet(BUS.stops[s].n, `<p class="msg">Next buses at this stop, ${tm(c.s)}. Printed times.</p>` + ([...g.values()].map(x => `<button class="tr" data-br="${x[0].p.r.i}" data-dir="${x[0].p.dir}"><span class="t">${x[0].dep - nowMin(c)}<small>min</small></span><span class="m">${bb(x[0].p.r)}<b>${esc(x[0].p.head)}</b></span><span class="r">${bm(x[0].dep)}</span><span class="d">${x.length > 1 ? 'Then ' + x.slice(1, 5).map(d => bm(d.dep)).join(', ') : 'No other in the next 3 hours'}</span></button>`).join('') || '<p class="msg">No buses here in the next 3 hours.</p>'));
+function busStop(s, again) {
+  busStop.on = s; const down = again ? $('sb').scrollTop : 0; layBus(); askBus([s]); const c = clock(), l = BUS.board(s, c.day, nowMin(c), 180, HOL()), g = new Map(); for (const x of l) { const k = x.p.r.i + '|' + x.p.head; g.set(k, [...(g.get(k) || []), x]); }
+  sheet(BUS.stops[s].n, `<p class="msg" data-stop>Next buses at this stop, ${tm(c.s)}.${busFresh(s) ? '' : ' Printed times.'}</p>` + ([...g.values()].map(x => `<button class="tr" data-br="${x[0].p.r.i}" data-dir="${x[0].p.dir}"><span class="t">${x[0].dep - nowMin(c)}<small>min</small></span><span class="m">${bb(x[0].p.r)}<b>${esc(x[0].p.head)}</b>${busMark(x[0])}</span><span class="r">${bm(x[0].dep)}</span><span class="d">${x.length > 1 ? 'Then ' + x.slice(1, 5).map(d => bm(d.dep)).join(', ') : 'No other in the next 3 hours'}</span></button>`).join('') || '<p class="msg">No buses here in the next 3 hours.</p>'));
+  $('sb').scrollTop = down;
 }
 // Citi Bike: how many bikes and free docks each station has now
 let dock = null; const bikeState = b => dock?.m.get(b.id);
@@ -534,11 +560,12 @@ function bikeBoard() {
 // The same trip without a train: one bus all the way, or a bike
 const endAt = end => S[end + 'At'] || middle(S[end]);
 function alt(w, j) {
-  const el = $('alt'); if (!el || early) return; if (!BUS) { loadBus(); return; } const a = endAt('from'), b = endAt('to'), m = metres(a, b), t = Math.ceil(w.s / 60), last = j ? (j.arr + tail()) / 60 + 30 : Infinity;
+  const el = $('alt'); if (!el || early) return; if (!BUS) { loadBus(); return; } layBus(); const a = endAt('from'), b = endAt('to'), m = metres(a, b), t = Math.ceil(w.s / 60), last = j ? (j.arr + tail()) / 60 + 30 : Infinity;
   const L = m < 250 ? [] : BUS.direct(a, b, w.day, t, HOL()).filter(o => o.end <= last).map(o => ({ ...o, start: o.b, kind: 'bus', a, b })), nj = p => p.x < -74.022 && p.y > 40.65, isle = p => p.y > 40.683 && p.y < 40.6945 && p.x < -74.01 && p.x > -74.027;
   if (!stepOn && m > 500 && m < 6500 && nj(a) === nj(b) && isle(a) === isle(b)) { docks(); const f = freshDocks(), p = bikesNear(a, 500, 6), q = bikesNear(b, 500, 6), p1 = p.find(x => !f || (bikeState(x.b)?.on && bikeState(x.b).bikes + bikeState(x.b).e > 0)), q1 = q.find(x => !f || bikeState(x.b)?.free > 0); if (p1 && q1 && p1.b !== q1.b) { const d = metres(p1.b, q1.b) * 1.35, ride = Math.max(2, Math.round(d / 220)); L.push({ kind: 'bike', a, b, p: p1, q: q1, d, ride, w0: Buses.foot(p1.m), w1: Buses.foot(q1.m), dep: t + Buses.foot(p1.m), end: t + Buses.foot(p1.m) + ride + Buses.foot(q1.m) }); } }
   const both = m < 900 ? [] : mixes(w, a, b, j, L); alt.list = [...L, ...both];
-  el.innerHTML = mixRows(both, L.length) + (L.length ? '<h2>Without a train</h2><div class="card">' + L.map((o, i) => o.kind === 'bus' ? `<button class="tr way" data-alt="${i}"><span class="t">${tms(o.dep * 60 + 86400)}</span><span class="m">${bb(o.p.r)}<b>Bus, no change</b></span><span class="r">${bm(o.end)}<small>${o.end - o.dep + o.w0} min</small></span><span class="d">From ${esc(BUS.stops[o.p.s[o.i]].n)}, ${o.w0 + o.w1} min walk in all</span></button>` : `<button class="tr way" data-alt="${i}"><span class="t">${o.ride}<small>min</small></span><span class="m"><span class="b p" style="background:#0A5CA8;color:#fff">Citi Bike</span></span><span class="r">${bm(o.end)}<small>${o.end - o.dep + o.w0} min</small></span><span class="d">From ${esc(o.p.b.n)}, about ${(o.d / 1609).toFixed(1)} mi</span></button>`).join('') + '</div>' : '');
+  if (w.day === clock().day) askBus([...L.filter(o => o.kind === 'bus'), ...both.flatMap(o => [o.first.bus, o.last.bus].filter(Boolean))].filter(o => o.dep - nowMin(clock()) < 75).map(o => o.p.s[o.i]));
+  el.innerHTML = mixRows(both, L.length) + (L.length ? '<h2>Without a train</h2><div class="card">' + L.map((o, i) => o.kind === 'bus' ? `<button class="tr way" data-alt="${i}"><span class="t">${tms(o.dep * 60 + 86400)}</span><span class="m">${bb(o.p.r)}<b>Bus, no change</b>${busMark(o)}</span><span class="r">${bm(o.end)}<small>${o.end - o.dep + o.w0} min</small></span><span class="d">From ${esc(BUS.stops[o.p.s[o.i]].n)}, ${o.w0 + o.w1} min walk in all</span></button>` : `<button class="tr way" data-alt="${i}"><span class="t">${o.ride}<small>min</small></span><span class="m"><span class="b p" style="background:#0A5CA8;color:#fff">Citi Bike</span></span><span class="r">${bm(o.end)}<small>${o.end - o.dep + o.w0} min</small></span><span class="d">From ${esc(o.p.b.n)}, about ${(o.d / 1609).toFixed(1)} mi</span></button>`).join('') + '</div>' : '');
 }
 // A bus and a train in one trip, from mix.js. Shown only when it is clearly quicker, or saves a long walk
 function mixes(w, a, b, j, L) {
@@ -556,7 +583,7 @@ function mixBill(o) {
 }
 function mixSteps(o, name = endName('to')) {
   const out = [], add = (t, d) => out.push({ n: out.length + 1, t, d }), h = o.first, z = o.last, from = T.stops[o.j.legs[0].from], to = T.stops[o.j.legs.at(-1).to], sys = s => SYS[s.s] ? ` (${SYS[s.s]})` : '';
-  const ride = b => { const y = BUS.stops[b.p.s[b.j]], n = b.j - b.i; add(`Take the ${bb(b.p.r)} to ${esc(b.p.head)}`, `Get on at ${bm(b.dep)}. Get off at <b>${esc(y.n)}</b> at ${bm(b.arr)}, ${n === 1 ? 'the next stop' : `${n} stops later`}.<details><summary>All stops</summary>${busTimes(b.p, b.b, b.k, b.i, b.j)}</details>`); };
+  const ride = b => { const y = BUS.stops[b.p.s[b.j]], n = b.j - b.i; add(`Take the ${bb(b.p.r)} to ${esc(b.p.head)}`, `Get on at ${bm(b.dep)}. ${busMark(b)} Get off at <b>${esc(y.n)}</b> at ${bm(b.arr)}, ${n === 1 ? 'the next stop' : `${n} stops later`}.<details><summary>All stops</summary>${busTimes(b.p, b.b, b.k, b.i, b.j)}</details>`); };
   if (h.bus) { const x = BUS.stops[h.bus.p.s[h.bus.i]], y = BUS.stops[h.bus.p.s[h.bus.j]]; add(`Walk to the bus stop at ${esc(x.n)}`, `About ${h.w} min from ${esc(endName('from'))}.<br>${guide(o.a, x)}`); ride(h.bus); add(`Walk to ${esc(from.n)}${sys(from)}`, `About ${h.w1} min.<br>${guide(y, from)}`); }
   else if (h.w) add(`Walk to ${esc(from.n)}${sys(from)}`, `About ${h.w} min.<br>${guide(o.a, from)}`);
   out.push(...steps(o.j, true, out.length));
@@ -564,12 +591,12 @@ function mixSteps(o, name = endName('to')) {
   else if (z.w) add(`Walk to ${esc(name)}`, `About ${z.w} min.<br>${guide(to, o.b)}`);
   return out.map(s => `<div class="step"><i>${s.n}</i><div><h3>${s.t}</h3><p>${s.d}</p>${s.leg ? `<details><summary>All stops</summary>${legHTML(s.leg)}</details>` : ''}</div></div>`).join('') + `<div class="step"><i class="end">✓</i><div><h3>Arrive ${tm(o.end)}</h3><p>${esc(name)}</p></div></div>`;
 }
-const mixSheet = o => `<p class="msg"><b>${tm(o.start)} to ${tm(o.end)}</b>, ${dur(o.end - o.start)}. Fare: ${mixBill(o)}.</p><p class="msg">Bus times are printed times, and buses can run late in traffic. Leave a little early.</p>` + busNote(when().day) + '<button class="act map" data-omap="1">Show this route on the map</button>' + mixSteps(o);
+const mixSheet = o => `<p class="msg"><b>${tm(o.start)} to ${tm(o.end)}</b>, ${dur(o.end - o.start)}. Fare: ${mixBill(o)}.</p><p class="msg">${[o.first.bus, o.last.bus].some(b => b?.live) ? 'Only bus times marked Live are live.' : 'Bus times are printed times, and buses can run late in traffic.'} Leave a little early.</p>` + busNote(when().day) + '<button class="act map" data-omap="1">Show this route on the map</button>' + mixSteps(o);
 const endName = end => S[end + 'At']?.me ? 'where you are' : S[end + 'As'] || plain(S[end]);
 function otherSheet(o) {
   otherSheet.o = o; const st = (n, t, d) => `<div class="step"><i>${n}</i><div><h3>${t}</h3><p>${d}</p></div></div>`, gm = (a, b, how) => guide(a, b).replace('walking', how); let h;
   if (o.kind === 'mix') h = mixSheet(o);
-  else if (o.kind === 'bus') { const p = o.p, x = BUS.stops[p.s[o.i]], y = BUS.stops[p.s[o.j]], n = o.j - o.i; h = `<p class="msg"><b>${bm(o.dep - o.w0)} to ${bm(o.end)}</b>, ${o.end - o.dep + o.w0} min. Fare: ${busFare(p.r)}. These are printed times, and buses can run late in traffic.</p>` + busNote(when().day) + '<button class="act map" data-omap="1">Show this route on the map</button>' + st(1, `Walk to the bus stop at ${esc(x.n)}`, `About ${o.w0} min from ${esc(endName('from'))}.<br>${guide(o.a, x)}`) + st(2, `Take the ${bb(p.r)} to ${esc(p.head)}`, `Get on at ${bm(o.dep)}. Get off at <b>${esc(y.n)}</b> at ${bm(o.arr)}, ${n === 1 ? 'the next stop' : `${n} stops later`}.`) + `<details><summary>All stops</summary>${busTimes(p, o.start, o.k, o.i, o.j)}</details>` + st(3, `Walk to ${esc(endName('to'))}`, `About ${o.w1} min.<br>${guide(y, o.b)}`); }
+  else if (o.kind === 'bus') { const p = o.p, x = BUS.stops[p.s[o.i]], y = BUS.stops[p.s[o.j]], n = o.j - o.i; h = `<p class="msg"><b>${bm(o.dep - o.w0)} to ${bm(o.end)}</b>, ${o.end - o.dep + o.w0} min. Fare: ${busFare(p.r)}. ${o.live ? 'The time at your stop is live. The arrival is worked out from it.' : 'These are printed times, and buses can run late in traffic.'}</p>` + busNote(when().day) + '<button class="act map" data-omap="1">Show this route on the map</button>' + st(1, `Walk to the bus stop at ${esc(x.n)}`, `About ${o.w0} min from ${esc(endName('from'))}.<br>${guide(o.a, x)}`) + st(2, `Take the ${bb(p.r)} to ${esc(p.head)}`, `Get on at ${bm(o.dep)}. ${busMark(o)} Get off at <b>${esc(y.n)}</b> at ${bm(o.arr)}, ${n === 1 ? 'the next stop' : `${n} stops later`}.`) + `<details><summary>All stops</summary>${busTimes(p, o.start, o.k, o.i, o.j)}</details>` + st(3, `Walk to ${esc(endName('to'))}`, `About ${o.w1} min.<br>${guide(y, o.b)}`); }
   else { const f = freshDocks(), s = f && bikeState(o.p.b), e = f && bikeState(o.q.b); h = `<p class="msg"><b>About ${o.end - o.dep + o.w0} min</b>, with ${o.ride} min of riding over about ${(o.d / 1609).toFixed(1)} miles. Without a membership: $4.99 to unlock, and e-bikes are charged by the minute.</p><button class="act map" data-omap="1">Show this route on the map</button>` + st(1, `Walk to ${esc(o.p.b.n)}`, `About ${o.w0} min.${s ? ` It has ${some_(s.bikes, 'bike')} and ${some_(s.e, 'e-bike')} now.` : ''}<br>${guide(o.a, o.p.b)}`) + st(2, `Ride to ${esc(o.q.b.n)}`, `About ${o.ride} min.${e ? ` It has ${some_(e.free, 'free dock')} now.` : ''}<br>${gm(o.p.b, o.q.b, 'bicycling')}`) + st(3, `Walk to ${esc(endName('to'))}`, `About ${o.w1} min.`); }
   sheet(`${S.fromAs || plain(S.from)} → ${S.toAs || plain(S.to)}`, h);
 }
@@ -923,12 +950,12 @@ function goTap(e) {
 // While that is empty nothing of this shows. A report is a station and one fixed choice: no text, no name, no location.
 const SITE = 'https://crunckcode.github.io/n-indicator/', doorKey = e => e.y.toFixed(5) + ',' + e.x.toFixed(5);
 const okServer = u => typeof u === 'string' && (/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.workers\.dev$/.test(u) || location.hostname === 'localhost' && /^http:\/\/localhost:\d+$/.test(u)) ? u : '';
-let SERVER = canLive ? okServer(load('server', '')) : '', REPS = [], mine_ = load('reported', []); REPS.t = 0;
+let SERVER = canLive ? okServer(load('server', '')) : '', BUS_ON = !!SERVER && load('buslive', false), NJT_ON = !!SERVER && load('njtlive', false), REPS = [], mine_ = load('reported', []); REPS.t = 0;
 const SAYS = { crowd: 'Riders say it is crowded', closed: 'Riders say an entrance is closed', lift: 'Riders say an elevator is not working' }, OVER = { crowd: 'Not crowded now', closed: 'It is open', lift: 'It works again' };
 const redrawReps = () => { if (G.on === 'guide') { if (T && $('gv')) doorSay(); } else if (T && !$('v-stations').hidden && !$('sheet').open) board(); };
 async function findServer() {
   if (!canLive || navigator.onLine === false) return;
-  try { const r = await fetch((APP ? SITE : '') + 'server.json', { cache: 'no-store' }); if (r.ok) { const j = await r.json(), u = okServer(j.url), a = !!u && j.accounts === true, fb = !!u && j.feedback === true, tr = !!u && j.trips === true, em = a && j.email === true; { const w = !!u && j.toilets === true; if (w !== WC_ON) { WC_ON = w; keep('wcrep', w); } } if (em !== EMAIL) { EMAIL = em; keep('email', em); if ($('login').open && LG.step === 'start' && !LG.busy) logIn(); } if (tr !== TRIPS_ON) { TRIPS_ON = tr; keep('trips', tr); more(); } if (fb !== FEEDBACK) { FEEDBACK = fb; keep('feedback', fb); more(); } if (a !== ACCOUNTS) { ACCOUNTS = a; keep('accounts', a); more(); } if (u !== SERVER) { SERVER = u; keep('server', u); if (live && !APP) { live.at.path = live.at.news = 0; setTimeout(poll, 300); } more(); redrawReps(); } } } catch { /* no internet: keep the last address */ }
+  try { const r = await fetch((APP ? SITE : '') + 'server.json', { cache: 'no-store' }); if (r.ok) { const j = await r.json(), u = okServer(j.url), a = !!u && j.accounts === true, fb = !!u && j.feedback === true, tr = !!u && j.trips === true, em = a && j.email === true; { const bu = !!u && j.buses === true, nt = !!u && j.njt === true; if (bu !== BUS_ON) { BUS_ON = bu; keep('buslive', bu); askBus.at.clear(); if (!$('sheet').open) redraw(); more(); } if (nt !== NJT_ON) { NJT_ON = nt; keep('njtlive', nt); if (live) { live.njt = nt; if (!nt) delete live.rail.njt; setTimeout(poll, 300); } more(); } } { const w = !!u && j.toilets === true; if (w !== WC_ON) { WC_ON = w; keep('wcrep', w); } } if (em !== EMAIL) { EMAIL = em; keep('email', em); if ($('login').open && LG.step === 'start' && !LG.busy) logIn(); } if (tr !== TRIPS_ON) { TRIPS_ON = tr; keep('trips', tr); more(); } if (fb !== FEEDBACK) { FEEDBACK = fb; keep('feedback', fb); more(); } if (a !== ACCOUNTS) { ACCOUNTS = a; keep('accounts', a); more(); } if (u !== SERVER) { SERVER = u; keep('server', u); if (live && !APP) { live.at.path = live.at.news = 0; setTimeout(poll, 300); } more(); redrawReps(); } } } catch { /* no internet: keep the last address */ }
   loadReps(); sync(true);
 }
 async function loadReps() {
@@ -1621,7 +1648,7 @@ const night = matchMedia('(prefers-color-scheme: dark)'), tint = () => { const t
 tint(); night.addEventListener('change', tint);
 $('up').onclick = () => location.replace('#more');
 for (const id of ['mi', 'slow', 'tw', 'ta']) $(id).oninput = taxi;
-setInterval(poll, 10000); addEventListener('online', poll); addEventListener('online', () => sync(true)); addEventListener('offline', () => { polled = 0; poll(); });
+setInterval(poll, 10000); setInterval(() => { if (BUS_ON && busStop.on != null && $('sheet').open && !document.hidden && $('sb').querySelector('[data-stop]')) busStop(busStop.on, true); }, 15000); addEventListener('online', poll); addEventListener('online', () => sync(true)); addEventListener('offline', () => { polled = 0; poll(); });
 setInterval(() => { if (!T || $('sheet').open || document.hidden || early) return; if (!$('v-trains').hidden && S.now) trains(); if (!$('v-stations').hidden) board(); }, 20000);
 document.addEventListener('visibilitychange', () => { poll(); if (Date.now() - REPS.t > 60000) loadReps(); if (!document.hidden) { freshMe(); sync(true); } if (!document.hidden && T && !$('sheet').open) { if (!$('v-trains').hidden && S.now && !early) trains(); if (!$('v-stations').hidden) board(); } });
 
@@ -1629,7 +1656,7 @@ window.claude?.hot?.snapshot(() => ({ S, count, early, t: [$('mi').value, $('slo
 async function start(d) {
   try {
     const [rows, pl] = await Promise.all([fetch('timetable.json').then(r => r.json()), fetch('places.json').then(r => r.json())]);
-    T = base = new Timetable(rows); places = pl; if (canLive) live = new Live(base, FEED);
+    T = base = new Timetable(rows); places = pl; if (canLive) { live = new Live(base, FEED); live.njt = NJT_ON; }
     for (const k of ['from', 'to', 'stn']) S[k] = T.stops[S[k]].c;
     for (const t of TRIPS) [0, 1].forEach(i => t[i] = T.stops[t[i]].c);
     const [a, b, c, x, y, p, q, sa, sg] = load('trip', []); S.stnAt = sa || null; S.seg = sg || 'rail'; if (T.places[a] && T.places[b]) { S.fromAs = x || ''; S.toAs = y || ''; S.fromAt = p || null; S.toAt = q || null; } if (T.places[a]) S.from = a; if (T.places[b]) S.to = b; if (T.places[c]) S.stn = c;
