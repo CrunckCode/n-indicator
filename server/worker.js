@@ -9,7 +9,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { accounts, hash } from './accounts.js';
 
 const PEOPLE = 2; // how many different networks must say the same before anyone else sees it
-const LIVES = { crowd: 30, closed: 720, lift: 720 }; // minutes a report counts
+const LIVES = { crowd: 30, closed: 720, lift: 720, wcshut: 720, wcgone: 720 }; // minutes a report counts
 const PER_HOUR = 12; // reports from one network in an hour
 const MOST = 5000; // reports kept at one time
 const FEEDBACK_HOUR = 5, FEEDBACK_DAY = 300, FEEDBACK_DAYS = 180; // messages from one network in an hour, from everyone in a day, and how long they stay

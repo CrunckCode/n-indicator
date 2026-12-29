@@ -1046,7 +1046,6 @@ Ask for the link again. | Pida el enlace de nuevo. | लिंक फिर स�
 At the airport, and on the way | En el aeropuerto y en camino | एयरपोर्ट और रास्ते में | 去机场和路上
 Choose the airport and the flight time. The app says when to leave, each step and the full fare, with the AirTrain. | Elija el aeropuerto y la hora del vuelo. La app dice cuándo salir, cada paso y el precio total, con el AirTrain. | एयरपोर्ट और उड़ान का समय चुनें। ऐप बताता है कि कब निकलना है, हर क़दम और AirTrain सहित पूरा किराया। | 选择机场和航班时间。应用会告诉您何时出发、每一步怎么走，以及含 AirTrain 的总票价。
 Send a link so family can see your trains and when you arrive. It is off until you start it, shows stations and times, not your position, and ends by itself. | Envíe un enlace para que su familia vea sus trenes y cuándo llega. Está apagado hasta que lo inicie, muestra estaciones y horas, no su ubicación, y termina solo. | लिंक भेजें ताकि परिवार आपकी ट्रेनें और पहुँचने का समय देख सके। आपके शुरू करने तक यह बंद रहता है, स्टेशन और समय दिखाता है, लोकेशन नहीं, और अपने आप ख़त्म हो जाता है। | 发送链接，让家人看到您乘坐的列车和到达时间。由您开启，只显示车站和时间，不显示位置，并会自动失效。
-See which stations have a toilet, where to go in and when it is open. | Vea qué estaciones tienen baño, por dónde entrar y cuándo está abierto. | देखें कि किन स्टेशनों में शौचालय है, कहाँ से जाना है और कब खुला है। | 查看哪些车站有洗手间、入口在哪里以及开放时间。
 Count your rides, and the app shows the cheapest way to pay for a week. | Cuente sus viajes y la app muestra la forma más barata de pagar una semana. | अपनी यात्राएँ गिनें, और ऐप हफ़्ते भर का सबसे सस्ता तरीका दिखाता है। | 填写乘车次数，应用会显示一周最省钱的付费方式。
 Easier to read and hear | Más fácil de leer y oír | पढ़ने और सुनने में आसान | 更易看、更易听
 Choose larger text. The screens also work with the phone's screen reader, TalkBack or VoiceOver. | Elija un texto más grande. Las pantallas también funcionan con el lector del teléfono, TalkBack o VoiceOver. | बड़े अक्षर चुनें। स्क्रीनें फ़ोन के स्क्रीन रीडर TalkBack या VoiceOver के साथ भी चलती हैं। | 可选择更大的文字。界面也支持手机的读屏功能 TalkBack 或 VoiceOver。
@@ -1188,6 +1187,81 @@ Late in the evening the app finds the trip with fewer changes, less walking outs
 Two people enter where they are, and the app finds stations that both reach at about the same time. | Dos personas escriben dónde están, y la app busca estaciones a las que ambas llegan casi al mismo tiempo. | दो लोग अपनी जगह डालें, और ऐप ऐसे स्टेशन ढूँढता है जहाँ दोनों लगभग एक साथ पहुँचें। | 两个人输入各自的位置，应用会找出双方差不多同时到达的车站。
 The app counts how late each line runs at each hour, and shows it with your trip. It appears after a few days of counting. | La app cuenta cuánto se retrasa cada línea a cada hora y lo muestra con su viaje. Aparece después de unos días de conteo. | ऐप गिनता है कि हर लाइन हर घंटे कितनी लेट चलती है, और यात्रा के साथ दिखाता है। यह कुछ दिन की गिनती के बाद दिखता है। | 应用统计每条线路在每个时段的晚点情况，并在行程中显示。统计几天后才会出现。
 Trip, tap a trip | Viaje, toque un viaje | यात्रा, किसी यात्रा पर टैप करें | 行程，点一个行程
+Open ones near you | Abiertos cerca de usted | आपके पास के खुले शौचालय | 您附近开放的洗手间
+Toilets near you | Baños cerca de usted | आपके पास के शौचालय | 您附近的洗手间
+You found it closed | Usted lo encontró cerrado | आपको यह बंद मिला | 您发现它已关闭
+You could not find it | Usted no lo encontró | आपको यह नहीं मिला | 您没有找到它
+Riders say it is closed | Otros usuarios dicen que está cerrado | यात्री कहते हैं कि यह बंद है | 乘客说它已关闭
+Riders say it is not there | Otros usuarios dicen que no está ahí | यात्री कहते हैं कि यह वहाँ नहीं है | 乘客说那里没有
+Hours not known | Horario desconocido | समय मालूम नहीं | 开放时间未知
+It may be closed: today is a holiday | Puede estar cerrado: hoy es feriado | बंद हो सकता है: आज छुट्टी है | 今天是节假日，可能关闭
+It may still be open: it closes later in warm months | Puede seguir abierto: cierra más tarde en los meses cálidos | अभी खुला हो सकता है: गर्म महीनों में देर से बंद होता है | 可能仍开放：天暖的月份关门较晚
+Closed for now, says the city | Cerrado por ahora, según la ciudad | शहर के अनुसार फ़िलहाल बंद | 市政府称暂时关闭
+Probably closed for the winter | Probablemente cerrado por el invierno | शायद सर्दियों के लिए बंद | 冬季可能关闭
+Should be open, day and night | Debería estar abierto día y noche | दिन-रात खुला होना चाहिए | 应全天开放
+Should be open until {t} | Debería estar abierto hasta las $1 | $1 तक खुला होना चाहिए | 应开放至 $1
+Closed now. Opens at {t} | Cerrado ahora. Abre a las $1 | अभी बंद है। $1 पर खुलेगा | 现在关闭。$1 开放
+Closed now. Opens tomorrow at {t} | Cerrado ahora. Abre mañana a las $1 | अभी बंद है। कल $1 पर खुलेगा | 现在关闭。明天 $1 开放
+For customers | Para clientes | ग्राहकों के लिए | 仅限顾客
+Costs money | Es de pago | पैसे लगते हैं | 收费
+Changing table | Cambiador de bebés | बच्चे बदलने की मेज़ | 婴儿护理台
+Portable toilet | Baño portátil | पोर्टेबल शौचालय | 移动厕所
+Not all year | No todo el año | पूरे साल नहीं | 非全年开放
+Ask for the key | Pida la llave | चाबी माँगें | 需索取钥匙
+No fare needed | No hace falta pagar pasaje | किराया नहीं लगेगा | 无需购票
+Inside a building, open to all | Dentro de un edificio, abierto a todos | इमारत के अंदर, सबके लिए खुला | 在大楼内，对所有人开放
+Maybe behind security | Quizás después del control de seguridad | शायद सुरक्षा जाँच के बाद | 可能在安检区内
+Public toilet | Baño público | सार्वजनिक शौचालय | 公共洗手间
+Floor {n} | Piso $1 | मंज़िल $1 | $1 层
+Below the street | Debajo de la calle | सड़क के नीचे | 地面以下
+In the station. Enter at | En la estación. Entre por | स्टेशन में। यहाँ से जाएँ: | 在车站内。入口：
+Open day and night. | Abierto día y noche. | दिन-रात खुला। | 全天开放。
+Nobody publishes the hours of this one. | Nadie publica el horario de este baño. | इसका समय कोई प्रकाशित नहीं करता। | 没有公布这个洗手间的开放时间。
+Closed | Cerrado | बंद | 关闭
+Show only | Mostrar solo | सिर्फ़ ये दिखाएँ | 只显示
+No purchase | Sin comprar | बिना ख़रीदारी | 无需消费
+The nearest that should be open | El más cercano que debería estar abierto | सबसे पास वाला, जो खुला होना चाहिए | 最近的、应该开放的
+The nearest one | El más cercano | सबसे पास वाला | 最近的
+Take me there | Llévame ahí | मुझे वहाँ ले चलें | 带我去
+None within 3 miles with these choices. | Ninguno a menos de 3 millas con estas opciones. | इन विकल्पों के साथ 3 मील के अंदर कोई नहीं। | 按这些条件，3 英里内没有。
+All the toilets near you are closed now. | Todos los baños cercanos están cerrados ahora. | आपके पास के सभी शौचालय अभी बंद हैं। | 您附近的洗手间现在都已关闭。
+The app knows no toilet within 3 miles. | La app no conoce ningún baño a menos de 3 millas. | ऐप को 3 मील के अंदर कोई शौचालय नहीं मालूम। | 本应用没有 3 英里内的洗手间信息。
+Others near you | Otros cerca de usted | आपके पास के दूसरे | 附近的其他洗手间
+Show more | Mostrar más | और दिखाएँ | 显示更多
+Closed now or not found | Cerrados ahora o no encontrados | अभी बंद या नहीं मिले | 现在关闭或找不到
+Hours come from the city, the MTA and OpenStreetMap. | Los horarios vienen de la ciudad, la MTA y OpenStreetMap. | समय शहर, MTA और OpenStreetMap से हैं। | 开放时间来自市政府、MTA 和 OpenStreetMap。
+A toilet can still be closed. | Aun así, un baño puede estar cerrado. | फिर भी शौचालय बंद हो सकता है। | 洗手间仍可能关闭。
+Where you are stays on this phone. | Su ubicación se queda en este teléfono. | आप कहाँ हैं, यह इसी फ़ोन में रहता है। | 您的位置只保留在本手机上。
+All toilets | Todos los baños | सभी शौचालय | 所有洗手间
+Near {s} and {s} | Cerca de $1 y $2 | $1 और $2 के पास | 靠近 $1 和 $2
+Try this one instead | Pruebe este otro | इसकी जगह यह आज़माएँ | 改去这一个
+The arrow goes to the middle of the station. | La flecha va al centro de la estación. | तीर स्टेशन के बीच की ओर जाता है। | 箭头指向车站中央。
+The toilet may be behind the gates, and then you pay a fare to reach it. | El baño puede estar después de los torniquetes, y entonces se paga un pasaje para llegar. | शौचालय गेट के अंदर हो सकता है, तब वहाँ जाने के लिए किराया देना होगा। | 洗手间可能在闸机内，那样需要付车费才能进入。
+The arrow goes to the address, not to the door. | La flecha va a la dirección, no a la puerta. | तीर पते की ओर जाता है, दरवाज़े की ओर नहीं। | 箭头指向地址，而不是门口。
+Ask inside if you do not see a sign. | Pregunte adentro si no ve un letrero. | साइन न दिखे तो अंदर पूछें। | 如果没有看到标志，请到里面询问。
+What did you find? | ¿Qué encontró? | आपको क्या मिला? | 您发现了什么？
+It is closed | Está cerrado | यह बंद है | 它关闭了
+It is open now | Está abierto | यह खुला है | 它是开着的
+I cannot find it | No lo encuentro | मुझे नहीं मिल रहा | 我找不到
+Others see it when two people say the same. Only the toilet and your answer are sent, not your name or location. | Otros lo ven cuando dos personas dicen lo mismo. Solo se envían el baño y su respuesta, no su nombre ni su ubicación. | जब दो लोग एक ही बात कहें, तब दूसरों को दिखता है। सिर्फ़ शौचालय और आपका जवाब भेजा जाता है, आपका नाम या लोकेशन नहीं। | 两个人说法相同时，其他人才会看到。只发送洗手间和您的回答，不发送您的姓名或位置。
+Your answer stays on this phone, and the app will not send you there again for now. | Su respuesta se queda en este teléfono y, por ahora, la app no lo enviará ahí de nuevo. | आपका जवाब इसी फ़ोन में रहता है, और ऐप फ़िलहाल आपको वहाँ दोबारा नहीं भेजेगा। | 您的回答只保存在本手机上，本应用暂时不会再带您去那里。
+Opening hours | Horario | खुलने का समय | 开放时间
+These are the winter hours. In warm months it closes later. | Este es el horario de invierno. En los meses cálidos cierra más tarde. | यह सर्दियों का समय है। गर्म महीनों में देर से बंद होता है। | 这是冬季时间。天暖的月份关门较晚。
+The app will not send you there again for now. | Por ahora la app no lo enviará ahí de nuevo. | ऐप फ़िलहाल आपको वहाँ दोबारा नहीं भेजेगा। | 本应用暂时不会再带您去那里。
+It could not be sent to others. | No se pudo enviar a los demás. | यह दूसरों को नहीं भेजा जा सका। | 未能发送给其他人。
+Map of the streets between you and the toilet | Mapa de las calles entre usted y el baño | आपके और शौचालय के बीच की सड़कों का नक्शा | 您与洗手间之间的街道地图
+The toilet | El baño | शौचालय | 洗手间
+Other toilets | Otros baños | दूसरे शौचालय | 其他洗手间
+See the nearest toilets that should be open now, with an arrow that leads you there. If one is closed or you cannot find it, say so and the app shows the next one. | Vea los baños más cercanos que deberían estar abiertos ahora, con una flecha que lo lleva. Si uno está cerrado o no lo encuentra, dígalo y la app muestra el siguiente. | सबसे पास के वे शौचालय देखें जो अभी खुले होने चाहिए, और तीर आपको वहाँ ले जाएगा। अगर कोई बंद हो या न मिले, तो बताएँ और ऐप अगला दिखाएगा। | 查看最近的、现在应该开放的洗手间，箭头会带您过去。如果关闭或找不到，请告诉应用，它会显示下一个。
+Toilets: New York City open data, November 2026, the MTA and OpenStreetMap. | Baños: datos abiertos de la ciudad de Nueva York, noviembre de 2026, la MTA y OpenStreetMap. | शौचालय: न्यूयॉर्क शहर का ओपन डेटा, नवंबर 2026, MTA और OpenStreetMap। | 洗手间：纽约市开放数据（2026年11月）、MTA 和 OpenStreetMap。
+Mon | Lun | सोम | 周一
+Tue | Mar | मंगल | 周二
+Wed | Mié | बुध | 周三
+Thu | Jue | गुरु | 周四
+Fri | Vie | शुक्र | 周五
+Sat | Sáb | शनि | 周六
+Sun | Dom | रवि | 周日
+Step-free | Sin escaleras | बिना सीढ़ी | 无台阶
 What do you need? | ¿Qué necesita? | आपको क्या चाहिए? | 您需要什么？
 Search the app | Buscar en la app | ऐप में खोजें | 在应用中搜索
 Toilet, airport, a station… | Baño, aeropuerto, estación… | शौचालय, एयरपोर्ट, स्टेशन… | 洗手间、机场、车站…
