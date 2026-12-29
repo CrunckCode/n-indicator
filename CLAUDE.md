@@ -12,9 +12,9 @@ One set of pages runs in three places:
 
 | Where | How | Version |
 | --- | --- | --- |
-| Website | GitHub Pages serves `docs/`: https://crunckcode.github.io/n-indicator/ | 19.0 |
-| iPhone | The same website, added to the Home Screen from Safari | 19.0 |
-| Android | The pages packed inside an app (`install/N-Indicator-version-19.apk`) | 19.0 |
+| Website | GitHub Pages serves `docs/`: https://crunckcode.github.io/n-indicator/ | 20.0 |
+| iPhone | The same website, added to the Home Screen from Safari | 20.0 |
+| Android | The pages packed inside an app (`install/N-Indicator-version-20.apk`) | 20.0 |
 
 It is plain HTML, CSS and JavaScript. There is no framework and no bundler. The only server is the small optional one in `server/` (parts 14 and 15); without it the app works as before. Keep it that way unless Deepak asks for a change.
 
@@ -77,6 +77,7 @@ logo/       the logo in several forms
 | `privacy.html`, `delete-account.html` | Public pages. Google Play asks for both once there are accounts. Change them when what we keep changes |
 | `features.html` | Describes every feature, in the app and as a page to share. Its texts are rows in `i18n.js` too |
 | `toilet.js` | `Toilet`: whether a toilet is open, and which ones to offer. No screen code; that is in `app.js`, at "Toilets near you" |
+| `detour.js` | `Detour`: the way back from a wrong train, and shops on the way. No screen code |
 | `mix.js` | `Mix`: a bus and a train in one trip |
 | `watch.js` | `Watch`: which MTA and PATH notices matter for one trip. Written again in `Usual.java`: change both together |
 | `follow.html` | The page behind an "I'm on my way" link. The key is after the `#`, so it never reaches a server |
@@ -95,6 +96,7 @@ logo/       the logo in several forms
 | `bus.json` | 408 bus lines and about 18,000 stops | `busgen.py` |
 | `addresses.json` | 10,722 streets with house numbers | `addrgen.py` |
 | `restrooms.json` | 1,488 public toilets with place, hours and marks (step-free, key, customers only and so on) | `restroomgen.py` |
+| `shops.json` | Pharmacies and food shops within 460 m of a station, with hours when known, and phone | `shopgen.py` |
 | `toilets.json` | Stations with a toilet, where, and when it is open | `toiletgen.js` (the list is typed in from the MTA page, so read that page again now and then) |
 | `acc.json` | Step-free stations and 430 subway elevators | `accgen.py` |
 | `exits.json`, `signs.json` | Station entrances with the direction each serves, and what the signs call each direction | `exitgen.js` |
@@ -152,6 +154,8 @@ Run everything from `tools/`. Start `node serve.js` in one terminal and the test
 | `node t_find.js` | About 100 things people type, and the feature that must come first | no |
 | `node ui21.js es`, `node ui21.js zh 360 dark 1` | Airports, toilets, what a week costs, a shared trip with the real server code. The last number is the text size (1 or 2). Needs miniflare, as above | yes |
 | `node ui24.js es`, `node ui24.js zh 360 dark 2` | Toilets near you: list, arrow, closed or not found, reports with the real server code. Needs miniflare, as above | yes |
+| `node ui26.js es`, `node ui26.js hi 320 dark 2` | Wrong train and Stop on the way, also without internet | yes |
+| `node t_detour.js` | Random wrong trains and shop stops: real trains, time to change, no closed shop, and the data file | no |
 | `node t_toilet.js` | Toilets: hours, seasons, holidays, order, and the data file | no |
 | `node ui22.js es`, `node ui22.js hi 320 '' 2` | Meet in the middle, night route, New to New York, underground mode, how late it usually is | yes |
 | `node axe.js en`, `node axe.js zh dark 2` | Screen reader labels and contrast on every main screen. Needs `npm install --no-save axe-core` | yes |
@@ -201,7 +205,7 @@ cd /mnt/d/N-Indicator/android
 ANDROID_JAR=~/android/android-all-14-robolectric-10818077.jar bash build.sh <folder with the signing key>
 ```
 
-- Raise `versionCode` (now 27) and `versionName` in `AndroidManifest.xml` first. Android refuses an update with a lower number.
+- Raise `versionCode` (now 28) and `versionName` in `AndroidManifest.xml` first. Android refuses an update with a lower number.
 - **The signing key is not here.** Deepak has it in the project files on claude.ai (`n-indicator/signing`). Keep it outside this repository. Without the same key, a new version cannot install over the old one.
 - Put the result in `install/` with its version in the name, and keep the last tested one.
 - Test the Android code with `JAVA_HOME=<java 8> bash test/run.sh`. It needs Maven and Java 8 (`openjdk-8-jdk`).
@@ -289,6 +293,8 @@ node exitgen.js ../raw/exits/exits.json ../raw/exits/stations.json ../raw/osm-en
 - **How late it usually is** needs at least 30 checks on 3 days for that line and hour. One train can be checked twice. NJ Transit and buses have no live times, so they are not counted. GitHub can start a check late or skip one.
 - **Underground mode** goes by the clock. It cannot feel the train stop, so the rider taps the stop when the train is late.
 - **Night route** compares changes, walks and waits. It says nothing about safety, and must not.
+- **Wrong train** needs the rider to say which train it is. For about half of the subway entrances nobody publishes whether one can cross inside.
+- **Shops:** the lists can be out of date, and some have no hours.
 - **Toilets:** PATH publishes no list. A toilet can close without notice, and the app cannot know.
 - **Shared trips** are updated only while the app is open on the traveler's phone. The page says how old the times are.
 - The Atlantic City Line, the River Line and ferry shuttle buses are left out.
@@ -486,3 +492,22 @@ Deepak said on 29 December 2026 that there were too many features to find anythi
 - **First screen:** four later trains instead of seven ("Later trains" shows more). The labels Fastest and Shortest show only when there is more than one way to go.
 - **Header:** the word N-Indicator leaves by itself on narrow phones, and the logo stays.
 - The tests with a set clock block the live server. Otherwise today's live PATH times meet yesterday's date and the trip looks empty.
+
+## 24. Version 20: wrong train, and stop on the way
+
+Deepak agreed to both on 29 December 2026. The thinking is in `docs/detour.js` (no screen code), the screens are in `app.js` at "Version 20".
+
+**Wrong train** (`planTap('wrong')`, `G.on = 'wrong'`)
+
+- It asks which train the rider is on, because the phone cannot know. The list holds the trains that left the last 45 minutes, the platform of the planned train first. Then `Detour.ways` tries every stop ahead and picks the one that gets there first. One more train, a later stop and paying again all count against a stop.
+- **Crossing over.** Many local stations have no way across inside the gates. `Detour.cross` reads it from `exits.json`: an entrance that serves both directions means yes; when every entrance serves one direction, the rider must go out and pay again. For the rest the app says that it does not know. Do not turn that into a yes.
+- Everything is on the phone. The times go by the clock, so the rider can tap the stop they are at.
+- "Follow this way" makes it the trip in "Your trip now".
+
+**Stop on the way** (`planTap('stop')`, `G.on = 'shop'`)
+
+- `Detour.stops` tries shops within 450 m of every station of the trip: before the first train, at a change, by getting off in between, and after the last train. The minutes come from planning the rest of the trip again, not from a guess. Leaving the gates in between costs a new fare, and the app says so.
+- A shop that closes before the rider is done is listed apart. Never write "Open now": the hours are printed ones. Without hours it says "Hours not known", and there is a button to call.
+- During the trip the shop is a walking leg with `shop` in it. While one is there, "There is a faster way" stays quiet.
+
+**Data:** `shops.json`, made by `tools/shopgen.py`. Its first lines say how; the hours come from the big OpenStreetMap file and take about 20 to 40 minutes to read. Chain pharmacies count only when both sources know them, because Rite Aid closed every store in 2025 and others closed many. Refresh it two or three times a year, then run `node t_detour.js`.
