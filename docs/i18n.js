@@ -507,6 +507,14 @@ These are printed timetable times. | Son horarios impresos. | यह छपी �
 NJ Transit and light rail times are printed timetable times. | Los horarios de NJ Transit y tren ligero son impresos. | NJ Transit और लाइट रेल का समय छपी सारणी का है। | NJ Transit 和轻轨时间为印刷时刻表时间。
 Live times are not available right now. | No hay horarios en vivo en este momento. | अभी लाइव समय नहीं मिल रहा। | 现在没有实时时间。
 Live at {t}. | En vivo a las $1. | $1 पर लाइव। | $1 的实时信息。
+Unmarked buses are printed times. | Los autobuses sin marca usan el horario impreso. | बिना निशान वाली बसें छपे समय से हैं। | 未标注的巴士为印刷时刻表时间。
+Light rail times are printed timetable times. | Los horarios del tren ligero son impresos. | लाइट रेल का समय छपी सारणी का है। | 轻轨时间为印刷时刻表时间。
+light rail | tren ligero | लाइट रेल | 轻轨
+NJ Transit bus times are printed times. | Los horarios de los autobuses de NJ Transit son impresos. | NJ Transit बसों का समय छपा हुआ है। | NJ Transit 巴士时间为印刷时刻表时间。
+seen {n} min ago | visto hace $1 min | $1 मिनट पहले दिखी | $1 分钟前上报
+Only bus times marked Live are live. | Solo los horarios de autobús marcados En vivo son en vivo. | सिर्फ़ लाइव लिखे बस समय लाइव हैं। | 只有标注“实时”的巴士时间是实时的。
+The time at your stop is live. | La hora en su parada es en vivo. | आपके स्टॉप का समय लाइव है। | 您所在站点的时间是实时的。
+The arrival is worked out from it. | La llegada se calcula a partir de ella. | पहुँचने का समय उसी से निकाला गया है। | 到达时间据此推算。
 Unmarked trains are timetable times. | Los trenes sin marca usan el horario impreso. | बिना निशान वाली ट्रेनें समय-सारणी से हैं। | 未标注的列车为时刻表时间。
 Live at {t}, except {s}: timetable times. | En vivo a las $1, excepto $2!: horario impreso. | $1 पर लाइव, $2! को छोड़कर: छपा समय। | $1 的实时信息，但 $2! 为时刻表时间。
 some subway lines | algunas líneas del metro | कुछ सबवे लाइनें | 部分地铁线路

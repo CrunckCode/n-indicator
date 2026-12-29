@@ -24,8 +24,8 @@ class Mix {
     for (const i of A.keys()) for (const [p] of B.at[i]) {
       if (seen.has(p.i)) continue; seen.add(p.i); const r = Buses.rel(p, 0); let up = null;
       p.s.forEach((s, j) => { if (A.has(s) && B.on(p, j)) { const c = Mix.foot(A.get(s)) * 1.5 - r[j]; if (!up || c <= up.c) up = { c, j }; } }); if (!up) continue;
-      const w0 = Mix.foot(A.get(p.s[up.j])); let run = null; for (const [z, k] of B.runs(p, day, hol)) { const dep = z + Buses.rel(p, k)[up.j]; if (dep >= t0 + w0 && dep < t0 + 90 && (!run || dep < run.dep)) run = { z, k, dep }; } if (!run) continue; const q = Buses.rel(p, run.k);
-      for (let j = up.j + 1; j < p.s.length; j++) if (B.off(p, j)) for (const n of this.near.get(p.s[j]) || []) { const w1 = Mix.foot(n.m); seed(n.s, (run.z + q[j] + w1 + Mix.SPARE) * 60, { bus: { p, i: up.j, j, b: run.z, k: run.k, dep: run.dep, arr: run.z + q[j] }, w: w0, w1, m: A.get(p.s[up.j]) }); }
+      const w0 = Mix.foot(A.get(p.s[up.j])); let run = null; for (const r of B.runs(p, day, hol)) { const dep = B.time(p, r, up.j); if (dep >= t0 + w0 && dep < t0 + 90 && (!run || dep < run.dep)) run = { r, dep }; } if (!run) continue;
+      for (let j = up.j + 1; j < p.s.length; j++) if (B.off(p, j)) for (const n of this.near.get(p.s[j]) || []) { const w1 = Mix.foot(n.m); const bus = B.ride(p, run.r, up.j, j); seed(n.s, (bus.arr + w1 + Mix.SPARE) * 60, { bus, w: w0, w1, m: A.get(p.s[up.j]) }); }
     }
     if (!seeds.size) return [];
     const reach = T.reach(day, seeds, only), out = [], first = new Map();
@@ -37,7 +37,7 @@ class Mix {
     { let best = [], done = new Set(); for (const i of Z.keys()) for (const [p] of B.at[i]) {
       if (done.has(p.i)) continue; done.add(p.i); const r = Buses.rel(p, 0); let off = null; p.s.forEach((s, j) => { if (Z.has(s) && B.off(p, j)) { const c = r[j] + Mix.foot(Z.get(s)) * 1.5; if (!off || c < off.c) off = { c, j }; } }); if (!off) continue;
       const w1 = Mix.foot(Z.get(p.s[off.j])), runs = B.runs(p, day, hol); let mine = null;
-      for (let i = 0; i < off.j; i++) if (B.on(p, i)) for (const n of this.near.get(p.s[i]) || []) { const g = get(n.s); if (!g) continue; const w0 = Mix.foot(n.m), need = g.t / 60 + w0 + 1; let run = null; for (const [z, k] of runs) { const dep = z + Buses.rel(p, k)[i]; if (dep >= need && dep < need + 60 && (!run || dep < run.dep)) run = { z, k, dep }; } if (!run) continue; const arr = run.z + Buses.rel(p, run.k)[off.j], e = (arr + w1) * 60; if (!mine || e < mine.e || e === mine.e && g.t + w0 * 60 < mine.g.t + mine.w0 * 60) mine = { e, g, w0, w1, bus: { p, i, j: off.j, b: run.z, k: run.k, dep: run.dep, arr }, m: Z.get(p.s[off.j]) }; }
+      for (let i = 0; i < off.j; i++) if (B.on(p, i)) for (const n of this.near.get(p.s[i]) || []) { const g = get(n.s); if (!g) continue; const w0 = Mix.foot(n.m), need = g.t / 60 + w0 + 1; let run = null; for (const r of runs) { const dep = B.time(p, r, i); if (dep >= need && dep < need + 60 && (!run || dep < run.dep)) run = { r, dep }; } if (!run) continue; const bus = B.ride(p, run.r, i, off.j), e = (bus.arr + w1) * 60; if (!mine || e < mine.e || e === mine.e && g.t + w0 * 60 < mine.g.t + mine.w0 * 60) mine = { e, g, w0, w1, bus, m: Z.get(p.s[off.j]) }; }
       if (mine) best.push(mine);
     } best.sort((x, y) => x.e - y.e); for (const x of best.slice(0, 3)) add(x.g, { bus: x.bus, w0: x.w0, w: x.w1, m: x.m, end: x.e }); }
     for (const o of out) this.tidy(T, day, o, hol, t0);
@@ -52,7 +52,7 @@ class Mix {
   // Leave as late as possible: the last bus that still reaches the train
   tidy(T, day, o, hol, t0) {
     const B = this.B, h = o.first = { ...o.first }, f = o.j.legs.find(l => l.trip), lead = o.j.legs.slice(0, o.j.legs.indexOf(f)).reduce((n, l) => n + l.walk, 0), by = (f.dep - lead) / 60;
-    if (h.bus) { const { p, i, j } = h.bus; for (const [z, k] of B.runs(p, day, hol)) { const q = Buses.rel(p, k), dep = z + q[i], arr = z + q[j]; if (dep > h.bus.dep && arr + h.w1 + Mix.SPARE <= by) h.bus = { p, i, j, b: z, k, dep, arr }; } o.start = (h.bus.dep - h.w) * 60; } else o.start = f.dep - lead - h.w * 60;
+    if (h.bus) { const { p, i, j } = h.bus; for (const r of B.runs(p, day, hol)) { const x = B.ride(p, r, i, j); if (x.dep > h.bus.dep && x.arr + h.w1 + Mix.SPARE <= by) h.bus = x; } o.start = (h.bus.dep - h.w) * 60; } else o.start = f.dep - lead - h.w * 60;
     o.start = Math.max(o.start, t0 * 60); o.end = o.last.end; o.buses = !!h.bus + !!o.last.bus;
     o.walk = (h.w + (h.w1 || 0) + (o.last.w0 || 0) + o.last.w) * 60 + o.j.legs.reduce((n, l) => n + (l.trip || !l.outside ? 0 : l.walk), 0);
     o.ids = [h.bus?.p.r.i, ...o.j.legs.filter(l => l.trip).map(l => l.r), o.last.bus?.p.r.i].join('|');

@@ -7,7 +7,7 @@ class Live {
     const o = {}, num = () => { let v = 0, m = 1, c; do { if (s >= e) throw Error('cut short'); c = b[s++]; v += (c & 127) * m; m *= 128; } while (c > 127); return v; };
     while (s < e) {
       const t = num(), f = Math.floor(t / 8), w = t % 8; let v;
-      if (w === 0) v = num(); else if (w === 2) { const n = num(); if (s + n > e) throw Error('cut short'); v = b.subarray(s, s += n); } else if (w === 5) { v = 0; s += 4; } else if (w === 1) { v = 0; s += 8; } else throw Error('not a live feed');
+      if (w === 0) { const z = s; v = num(); if (v > 2 ** 53) { let n = 0n; for (let i = z, k = 0n; i < s; i++, k += 7n) n |= BigInt(b[i] & 127) << k; v = Number(BigInt.asIntN(64, n)); } } else if (w === 2) { const n = num(); if (s + n > e) throw Error('cut short'); v = b.subarray(s, s += n); } else if (w === 5) { v = 0; s += 4; } else if (w === 1) { v = 0; s += 8; } else throw Error('not a live feed');
       (o[f] ||= []).push(v);
     }
     return o;
@@ -18,8 +18,8 @@ class Live {
     for (const e of m[2] || []) {
       const x = R(e); if (!x[3]) continue; const u = R(x[3][0]), d = R(u[1][0]), n = d[1001] && R(d[1001][0]);
       const miss = (u[2] || []).map(R).filter(z => z[5]?.[0] === 1).map(z => str(z[4]?.[0])), track = {};
-      const stops = (u[2] || []).map(y => { const z = R(y), k = z[1005] && str(R(z[1005][0])[1]?.[0]); if (k) track[str(z[4]?.[0])] = k; const a = z[2] && R(z[2][0])[2]?.[0], p = z[3] && R(z[3][0])[2]?.[0]; return { s: str(z[4]?.[0]), a: a || p, d: p || a, skip: z[5]?.[0] === 1 }; }).filter(y => y.s && y.a && !y.skip);
-      out.trips.push({ id: str(d[1]?.[0]), date: str(d[3]?.[0]), r: str(d[5]?.[0]), gone: d[4]?.[0] === 3, on: !!n?.[2]?.[0], stops, miss, track, eid: str(x[1]?.[0]) });
+      const late = {}, stops = (u[2] || []).map(y => { const z = R(y), h6 = z[6] && str(R(z[6][0])[2]?.[0]), tr = h6 && /^Track:\s*(\w{1,3})$/.exec(h6)?.[1]; if (tr) track[str(z[4]?.[0])] = tr; const ev = z[3] || z[2], dl = ev && R(ev[0])[1]?.[0]; if (dl != null && z[5]?.[0] !== 1) late[str(z[4]?.[0])] = dl; const k = z[1005] && str(R(z[1005][0])[1]?.[0]); if (k) track[str(z[4]?.[0])] = k; const a = z[2] && R(z[2][0])[2]?.[0], p = z[3] && R(z[3][0])[2]?.[0]; return { s: str(z[4]?.[0]), a: a || p, d: p || a, skip: z[5]?.[0] === 1 }; }).filter(y => y.s && y.a && !y.skip);
+      out.trips.push({ id: str(d[1]?.[0]), date: str(d[3]?.[0]), r: str(d[5]?.[0]), gone: d[4]?.[0] === 3 || d[4]?.[0] === 7, on: !!n?.[2]?.[0], stops, miss, track, late, eid: str(x[1]?.[0]) });
     }
     return out;
   }
@@ -31,9 +31,9 @@ class Live {
   async refresh(routes, now = Date.now()) {
     const due = (k, s) => now - (this.at[k] || 0) >= s * 1000, jobs = [], run = (k, f) => { this.at[k] = now; jobs.push(f().then(() => { delete this.fail[k]; }, e => { this.fail[k] = String(e.message || e); this.at[k] = now - 1e3 * 15; })); };
     for (const f of Live.FEEDS) { const near = !routes || [...routes].some(r => Live.feed(r) === f); if (due(f, near ? 25 : 170)) run(f, async () => { const x = Live.parse(await this.get('mta:' + f)); if (Math.abs(now / 1000 - x.t) > 600) throw Error('old data'); this.feeds[f] = x; }); }
-    for (const f of ['lirr', 'mnr', 'ferry']) if (routes && [...routes].some(r => Live.feed(r) === f)) {
+    for (const f of ['lirr', 'mnr', 'ferry', 'njt']) if ((f !== 'njt' || this.njt) && routes && [...routes].some(r => Live.feed(r) === f)) {
       if (due(f, 30)) run(f, async () => { const x = Live.parse(await this.get(f)); if (Math.abs(now / 1000 - x.t) > 600) throw Error('old data'); this.rail[f] = x; });
-      if (f !== 'ferry' && due(f + 'alerts', 240)) run(f + 'alerts', async () => { this[f + 'News'] = Live.parseAlerts(await this.get(f + 'alerts', 'json'), f === 'lirr' ? 'lr' : 'mn'); });
+      if (f !== 'ferry' && f !== 'njt' && due(f + 'alerts', 240)) run(f + 'alerts', async () => { this[f + 'News'] = Live.parseAlerts(await this.get(f + 'alerts', 'json'), f === 'lirr' ? 'lr' : 'mn'); });
     }
     if (due('path', 20)) run('path', async () => { this.path = Live.parsePath(await this.get('path', 'json')); });
     if (due('alerts', 240)) run('alerts', async () => { this.alerts = Live.parseAlerts(await this.get('alerts', 'json')); });
@@ -106,16 +106,21 @@ class Live {
       }
     }
     // LIRR and Metro-North trains are matched by train number. The feed's times replace the printed ones, and its delay carries on to later stops.
-    for (const f of ['lirr', 'mnr', 'ferry']) {
-      const F = this.rail[f]; if (!F || unix - F.t > 300) continue; const pre = { lirr: 'lr', mnr: 'mn', ferry: 'fy' }[f], byNum = new Map(), numOf = t => +(f === 'ferry' ? t.id : f === 'mnr' ? t.eid : t.id.match(/_(\d+)(?:_|$)/) && t.id.startsWith('GO') ? t.id.match(/_\d+_(\d+)/)?.[1] : t.id.match(/^\d+/)?.[0]);
+    // NJ Transit too. Its trains are named by the feed's own number for the entry, and some come with a delay and no time.
+    for (const f of ['lirr', 'mnr', 'ferry', 'njt']) {
+      const F = this.rail[f]; if (!F || unix - F.t > 300) continue; const pre = { lirr: 'lr', mnr: 'mn', ferry: 'fy', njt: 'nj' }[f], id = f === 'njt' ? x => pre + (Live.NJ[x] || x) : x => pre + x, byNum = new Map(), numOf = t => +(f === 'ferry' ? t.id : f === 'mnr' || f === 'njt' ? t.eid : t.id.match(/_(\d+)(?:_|$)/) && t.id.startsWith('GO') ? t.id.match(/_\d+_(\d+)/)?.[1] : t.id.match(/^\d+/)?.[0]);
       B.lines.forEach((l, i) => { if (l.r.startsWith(pre + 'R')) net0[i].forEach(t => { if (t.num) { const k = t.num + '|' + Math.floor(t.b / 86400); byNum.set(k, [...(byNum.get(k) || []), [l, t]]); } }); });
       const todays = F.trips.filter(t => !t.date || Math.abs(dayNo(t.date.replace(/-/g, '')) - today) <= 1), hits = t => byNum.get(numOf(t) + '|' + (t.date ? dayNo(t.date.replace(/-/g, '')) - today : 0)) || [];
       for (const t of todays) if (t.gone) for (const h of hits(t)) drop.set(h[1], 1);
       for (const t of todays) {
-        if (t.gone) continue; const seen = new Map(t.stops.map(x => [pre + x.s, sec(x.d)])), track = Object.fromEntries(Object.entries(t.track || {}).map(([k, v]) => [pre + k, v])), h = hits(t).filter(([l]) => l.s.filter(s => seen.has(s)).length >= Math.min(2, seen.size)).sort((a, b) => b[0].s.filter(s => seen.has(s)).length - a[0].s.filter(s => seen.has(s)).length)[0];
+        if (t.gone) continue; const seen = new Map(t.stops.map(x => [id(x.s), sec(x.d)])), track = Object.fromEntries(Object.entries(t.track || {}).map(([k, v]) => [id(k), v]));
+        if (f === 'njt') for (const [l, p] of hits(t).slice(0, 1)) l.s.forEach((s, i) => { const k = Object.keys(t.late).find(x => id(x) === s); if (k != null && !seen.has(s)) seen.set(s, p.b + p.rel[i] + t.late[k]); });
+        const h = hits(t).filter(([l]) => l.s.filter(s => seen.has(s)).length >= Math.min(2, seen.size)).sort((a, b) => b[0].s.filter(s => seen.has(s)).length - a[0].s.filter(s => seen.has(s)).length)[0];
+        // NJ Transit: only a train that is surely the printed one. A number alone is not enough when the time is far off
+        if (f === 'njt') { if (!h) continue; const [l, p] = h, i = l.s.findIndex(s => seen.has(s)), d = i < 0 ? NaN : seen.get(l.s[i]) - p.b - p.rel[i]; if (!(d > -1200 && d < 5 * 3600)) continue; }
         if (h && seen.size) {
           const [l, p] = h; let late = 0, last = -Infinity; drop.set(p, 1);
-          const at = l.s.map((s, i) => { const plan = p.b + p.rel[i]; if (seen.has(s)) late = seen.get(s) - plan; return last = Math.max(last, plan + (seen.has(s) || i > l.s.findIndex(x => seen.has(x)) ? late : late)); }), gone = new Set((t.miss || []).map(x => pre + x)), plan = {}; l.s.forEach((s, i) => plan[s] = p.b + p.rel[i]);
+          const at = l.s.map((s, i) => { const plan = p.b + p.rel[i]; if (seen.has(s)) late = seen.get(s) - plan; return last = Math.max(last, plan + (seen.has(s) || i > l.s.findIndex(x => seen.has(x)) ? late : late)); }), gone = new Set((t.miss || []).map(id)), plan = {}; l.s.forEach((s, i) => plan[s] = p.b + p.rel[i]);
           const flags = l.s.map((s, i) => gone.has(s) ? 3 : l.p ? +l.p[i] : 0).join('');
           extra.push([{ k: 'line', rail: 1, r: l.r, d: l.d, s: l.s, m: l.m, ...(+flags ? { p: flags } : {}) }, { b: at[0], rel: at.map(x => x - at[0]), live: at[0] < now.s + 7200 ? 2 : 1, plan, id: f + t.id, num: p.num, peak: p.peak, track }]); count++;
         } else if (!h && t.stops.length > 1 && B.routes[pre + 'R' + t.r]) {
@@ -147,5 +152,7 @@ const mine = new Set(); lines.forEach((l, i) => { if (l.r[0] === 'P' && !l.only)
     if (l.trip.live !== 2) return null; const p = l.trip.plan?.[l.from]; return { late: p == null ? null : Math.round((l.dep - p) / 60), note: l.trip.note || '' };
   }
 }
+// NJ Transit's arrival and departure platforms, and the two levels at Secaucus, are one station here (MERGE in railgen.py)
+Live.NJ = { 42545: '26326', 38174: '38187' };
 Live.FEEDS = ['', '-ace', '-bdfm', '-g', '-jz', '-nqrw', '-l', '-si'];
 if (typeof module !== 'undefined') module.exports = Live;
