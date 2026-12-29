@@ -1,8 +1,10 @@
 // Buses: stops near a point, next buses at a stop, and trips on one bus. Times are minutes after midnight, New York time.
 class Buses {
   constructor(d) {
+    // A few signs lost their capitals or are cut short in the MTA's file
+    const say = h => h.replace('U N-', 'UN-').replace('Gw Bridge', 'GW Bridge').replace('Pa Bus Trm', 'PA Bus Terminal').replace('Bat Pk City', 'Battery Pk City');
     this.d = d; this.routes = d.routes.map(([b, n, c, t, nj], i) => ({ i, b, n, c, t, nj })); this.stops = d.n.map((n, i) => ({ i, n: d.names[n], y: 40 + d.y[i] / 1e5, x: d.x[i] / 1e5 - 75, id: d.ids?.[i] || 0 })); this.at = d.n.map(() => []);
-    this.pats = d.p.map(([r, dir, h, s, prof, t, flags], i) => { let z = 0; const p = { i, r: this.routes[r], dir, head: d.heads[h], s: s.map(v => z += v), prof: prof.split('|'), t, flags }; p.s.forEach((x, j) => this.at[x].push([p, j])); return p; });
+    this.pats = d.p.map(([r, dir, h, s, prof, t, flags], i) => { let z = 0; const p = { i, r: this.routes[r], dir, head: say(d.heads[h]), s: s.map(v => z += v), prof: prof.split('|'), t, flags }; p.s.forEach((x, j) => this.at[x].push([p, j])); return p; });
   }
   // Minutes from the first stop to each stop, for one of a line's running times
   static rel(p, k) {

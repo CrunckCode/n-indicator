@@ -332,7 +332,7 @@ Check the elevators before you go. | Revise los ascensores antes de salir. | न
 Step-free all the way. | Sin escaleras en todo el viaje. | पूरा रास्ता बिना सीढ़ी का है। | 全程无障碍。
 Step-free all the way. The MTA reports no subway elevator out of service on this trip. | Sin escaleras en todo el viaje. La MTA no informa de ascensores averiados en este viaje. | पूरा रास्ता बिना सीढ़ी का है। MTA के अनुसार इस यात्रा में कोई सबवे लिफ़्ट बंद नहीं है। | 全程无障碍。MTA 显示此行程没有停用的地铁电梯。
 Step-free all the way when the elevators are working. | Sin escaleras si los ascensores funcionan. | लिफ़्ट चालू हों तो पूरा रास्ता बिना सीढ़ी का है। | 电梯正常时全程无障碍。
-Live elevator status shows in the Android app. | El estado de los ascensores se ve en la app de Android. | लिफ़्ट की ताज़ा स्थिति Android ऐप में दिखती है। | 电梯实时状态在 Android 应用中显示。
+Live elevator status is not available right now. | El estado de los ascensores no está disponible ahora. | लिफ़्ट की ताज़ा स्थिति अभी उपलब्ध नहीं है। | 目前无法获取电梯实时状态。
 Elevator news is not in this app for {s}. | La app no tiene avisos de ascensores de $1. | $1 की लिफ़्ट की ख़बर इस ऐप में नहीं है। | 本应用没有 $1 的电梯消息。
 Leave by the stairs at | Salga por las escaleras de | सीढ़ी से निकलें: | 从此处楼梯出站：
 Leave by the elevator at | Salga por el ascensor de | लिफ़्ट से निकलें: | 从此处电梯出站：
@@ -419,7 +419,7 @@ Fares | Tarifas | किराया | 票价
 Settings | Ajustes | सेटिंग | 设置
 Language | Idioma | भाषा | 语言
 Look | Apariencia | रंग-रूप | 外观
-Same as phone | Igual que el teléfono | फ़ोन जैसा | 跟随手机
+Same as phone | Automático | फ़ोन जैसा | 跟随手机
 Light | Claro | हल्का | 浅色
 Dark | Oscuro | गहरा | 深色
 Station names and MTA or PATH notices stay in English. | Los nombres de estaciones y los avisos de la MTA o PATH siguen en inglés. | स्टेशन के नाम और MTA या PATH की सूचनाएँ अंग्रेज़ी में रहती हैं। | 站名以及 MTA 或 PATH 的通知保持英文。
