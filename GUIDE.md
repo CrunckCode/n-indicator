@@ -130,7 +130,8 @@ Email appears once Deepak has turned it on.
 | Works without internet | Yes | Yes |
 | Live subway, LIRR, Metro-North | Yes | Yes |
 | Live PATH and NYC Ferry | Yes | No, timetable times |
-| Live NJ Transit and buses | No, timetable times | No, timetable times |
+| Live city buses (MTA) | Yes | Yes |
+| Live NJ Transit | No, timetable times | No, timetable times |
 | Alerts with the app closed | Yes | No. It shows the time to set in the Clock app |
 | Home screen widget | Yes, trains from Harrison | No |
 
