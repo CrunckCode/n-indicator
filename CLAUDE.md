@@ -12,9 +12,9 @@ One set of pages runs in three places:
 
 | Where | How | Version |
 | --- | --- | --- |
-| Website | GitHub Pages serves `docs/`: https://crunckcode.github.io/n-indicator/ | 20.0 |
-| iPhone | The same website, added to the Home Screen from Safari | 20.0 |
-| Android | The pages packed inside an app (`install/N-Indicator-version-20.apk`) | 20.0 |
+| Website | GitHub Pages serves `docs/`: https://crunckcode.github.io/n-indicator/ | 22.0 |
+| iPhone | The same website, added to the Home Screen from Safari | 22.0 |
+| Android | The pages packed inside an app (`install/N-Indicator-version-22.apk`) | 22.0 |
 
 It is plain HTML, CSS and JavaScript. There is no framework and no bundler. The only server is the small optional one in `server/` (parts 14 and 15); without it the app works as before. Keep it that way unless Deepak asks for a change.
 
@@ -142,6 +142,8 @@ Run everything from `tools/`. Start `node serve.js` in one terminal and the test
 | Command | Checks | Needs the server |
 | --- | --- | --- |
 | `node ui9.js` | Location, alerts, sharing, fastest and shortest | yes |
+| `node ui27.mjs es 320 dark 2` | Live buses and NJ Transit, with the real server code and pretend feeds: language, width, look, text size. Needs `npm install --no-save miniflare@4` in `server/` | yes |
+| `node t_livebus.mjs` | Live buses and NJ Transit trains meet the right printed ones | no |
 | `node ui11.js` | Buses, ferries, bikes | yes |
 | `node ui13.js` | Step-free routes and elevators | yes |
 | `node ui15.js 390 hi` | Entrance finder, I'm lost, will I make it, voice (widths 320 to 440; en, es, hi) | yes |
@@ -205,7 +207,7 @@ cd /mnt/d/N-Indicator/android
 ANDROID_JAR=~/android/android-all-14-robolectric-10818077.jar bash build.sh <folder with the signing key>
 ```
 
-- Raise `versionCode` (now 28) and `versionName` in `AndroidManifest.xml` first. Android refuses an update with a lower number.
+- Raise `versionCode` (now 29) and `versionName` in `AndroidManifest.xml` first. Android refuses an update with a lower number.
 - **The signing key is not here.** Deepak has it in the project files on claude.ai (`n-indicator/signing`). Keep it outside this repository. Without the same key, a new version cannot install over the old one.
 - Put the result in `install/` with its version in the name, and keep the last tested one.
 - Test the Android code with `JAVA_HOME=<java 8> bash test/run.sh`. It needs Maven and Java 8 (`openjdk-8-jdk`).
@@ -279,13 +281,15 @@ node exitgen.js ../raw/exits/exits.json ../raw/exits/stations.json ../raw/osm-en
 | Citi Bike | gbfs.lyft.com | yes |
 | PATH | panynj.gov `ridepath.json` | **no**, only the Android app, or through `server/` when it is on |
 | NYC Ferry | nycferry.connexionz.net | **no**, only the Android app |
+| MTA buses | bustime.mta.info, needs a key | only through `server/` (part 25) |
+| NJ Transit trains | raildata.njtransit.com, needs a login | only through `server/` (part 25) |
 
 ## 12. Known limits
 
 - **iPhone:** no widget, no alerts while the app is closed (it shows the time to set in the Clock app), no live PATH or ferry times. These are limits of iPhone web apps and of those two feeds.
 - **iPhone status bar:** do not add `apple-mobile-web-app-status-bar-style: black-translucent`. On iOS 26 and 27 it leaves an empty strip at the bottom of the screen.
 - **iPhone install steps** in the app follow iOS 27 and 26. Apple moves the Share button, so check them after each big iOS update.
-- NJ Transit has no live times and no fares in the app. Buses have no live times.
+- NJ Transit has no fares in the app. Its light rail and its buses have no live times yet. Live MTA buses and NJ Transit trains: part 25.
 - A bus and a train are planned together with one bus at the start, at the end, or at both. Bus to bus is not planned. It shows only when it is clearly quicker or saves a long walk.
 - The usual trip is checked against notices of the MTA and PATH. NJ Transit and buses have none that can be read. On a website or iPhone it works only while the app is open.
 - Planned changes come from the MTA's notices for the subway, LIRR and Metro-North. PATH does not publish its planned work as data, so the app links to its page.
@@ -493,9 +497,9 @@ Deepak said on 29 December 2026 that there were too many features to find anythi
 - **Header:** the word N-Indicator leaves by itself on narrow phones, and the logo stays.
 - The tests with a set clock block the live server. Otherwise today's live PATH times meet yesterday's date and the trip looks empty.
 
-## 24. Version 20: wrong train, and stop on the way
+## 24. Version 22: wrong train, and stop on the way
 
-Deepak agreed to both on 29 December 2026. The thinking is in `docs/detour.js` (no screen code), the screens are in `app.js` at "Version 20".
+Deepak agreed to both on 29 December 2026. The thinking is in `docs/detour.js` (no screen code), the screens are in `app.js` at "Version 22".
 
 **Wrong train** (`planTap('wrong')`, `G.on = 'wrong'`)
 
@@ -511,3 +515,18 @@ Deepak agreed to both on 29 December 2026. The thinking is in `docs/detour.js` (
 - During the trip the shop is a walking leg with `shop` in it. While one is there, "There is a faster way" stays quiet.
 
 **Data:** `shops.json`, made by `tools/shopgen.py`. Its first lines say how; the hours come from the big OpenStreetMap file and take about 20 to 40 minutes to read. Chain pharmacies count only when both sources know them, because Rite Aid closed every store in 2025 and others closed many. Refresh it two or three times a year, then run `node t_detour.js`.
+
+## 25. Version 21: live buses and NJ Transit
+
+Deepak chose this on 29 December 2026. Everything is off until `docs/server.json` says `"buses": true` and `"njt": true`.
+
+- **Keys.** Three secrets on the server: `MTA_BUS_KEY`, `NJT_USER` and `NJT_PASS` (NJ Transit's Production login, not Test). In PowerShell, pasting into wrangler kept one character only. This works: copy the value, then `(Get-Clipboard -Raw).Trim() | npx.cmd wrangler@4 secret put NAME`.
+- **Server:** `server/feeds.js`. `/bus?s=308214` gives the live buses at up to 10 stops (MTA SIRI). `/njt/rail` passes on NJ Transit's trains, `/njt/bus?r=40` its buses on some lines (GTFS Realtime). Every answer is kept 25 seconds. NJ Transit gives 10 login tokens a day, so one is kept in the `Reports` object for all copies of the server.
+- **Buses:** `Buses.lay` in `bus.js` puts live times over the printed ones. A bus is the same as a printed one when line, direction and printed time agree. Otherwise it takes the place of the closest printed bus, and the app shows Live without saying how late. `ids` in `bus.json` are the stop numbers; without them there are no live buses.
+- **Trains:** `live.js` matches NJ Transit by train number. The number is `block_id` in NJ Transit's file and is kept by `railgen.py`. A number that is unknown, or a time that is far off, stays printed.
+- **Terms.** Phones must not ask the MTA or NJ Transit directly, the app must not look official or promise exact times, and it must say when live data is over a minute old (the mark then says "seen 2 min ago"). NJ Transit: at most 100,000 requests a day.
+- **Not done:** NJ Transit buses on screen (their live trip numbers do not match the public file, so look at the real feed first), and light rail, which has no train numbers.
+
+**Turn it on:** save the secrets, in `server/` run `npx wrangler@4 deploy`, open `/bus?s=308214` on the server (it must start with `{"stops":`), compare with the MTA's own site, then add the two words to `docs/server.json`. In the same change, correct the sentences that say buses and NJ Transit have printed times only: `docs/features.html` and its row in `docs/i18n.js`, `ABOUT` in `docs/app.js`, `README.md`, `GUIDE.md`.
+
+**Test:** in `server/`, `node test-feeds.mjs`; in `tools/`, `node t_livebus.mjs` and `node ui27.mjs`.

@@ -74,7 +74,7 @@ for k in sorted(pats,key=lambda k:(rk[k[0]],k[1],-len(pats[k]['t']))):
     for (b,i),m in t: q+=[b-prev,i,m]; prev=b
     L.append([rk[k[0]],int(k[1]),hs.setdefault(h,len(hs)),[s[0]]+[b-a for a,b in zip(s,s[1:])],'|'.join(enc(x) for x in p['prof']),q]+([k[3]] if k[3] else []))
 names={}; ni=[names.setdefault(stops[s][0],len(names)) for s in order]
-o=dict(from_='2026-12-26',mta='2027-01-02',nj={k:v for k,v in sorted(NJ.items()) if '20261217'<=k<='20270601'},hol8=['2026-12-28','2026-12-31'],routes=[routes[k] for k in sorted(rk,key=rk.get)],heads=list(hs),names=list(names),n=ni,y=[round((stops[s][1]-40)*1e5) for s in order],x=[round((stops[s][2]+75)*1e5) for s in order],p=L)
+o=dict(from_='2026-12-26',mta='2027-01-02',nj={k:v for k,v in sorted(NJ.items()) if '20261217'<=k<='20270601'},hol8=['2026-12-28','2026-12-31'],routes=[routes[k] for k in sorted(rk,key=rk.get)],heads=list(hs),names=list(names),n=ni,y=[round((stops[s][1]-40)*1e5) for s in order],x=[round((stops[s][2]+75)*1e5) for s in order],ids=[int(s[1:]) if s[1:].isdigit() else 0 for s in order],p=L)  # ids: the number on the bus stop, needed for live times
 open(OUT,'w').write(json.dumps(o,separators=(',',':'),ensure_ascii=False)); b=open(OUT,'rb').read()
 print('routes',len(routes),'stops',len(stops),'patterns',len(L),'trips',sum(len(p['t']) for p in pats.values()),'profiles',sum(len(p['prof']) for p in pats.values()),'size',len(b),len(gzip.compress(b)),'flags',sum(len(x)>6 for x in L))
 print(list(stops.values())[::1500],list(hs)[::60])
