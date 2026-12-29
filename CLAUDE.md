@@ -12,8 +12,8 @@ One set of pages runs in three places:
 
 | Where | How | Version |
 | --- | --- | --- |
-| Website | GitHub Pages serves `docs/`: https://crunckcode.github.io/n-indicator/ | 21.0 |
-| iPhone | The same website, added to the Home Screen from Safari | 21.0 |
+| Website | GitHub Pages serves `docs/`: https://crunckcode.github.io/n-indicator/ | 21.1 |
+| iPhone | The same website, added to the Home Screen from Safari | 21.1 |
 | Android | The pages packed inside an app (`install/N-Indicator-version-19.apk`) | 19.0 |
 
 It is plain HTML, CSS and JavaScript. There is no framework and no bundler. The only server is the small optional one in `server/` (parts 14 and 15); without it the app works as before. Keep it that way unless Deepak asks for a change.
@@ -290,7 +290,7 @@ node exitgen.js ../raw/exits/exits.json ../raw/exits/stations.json ../raw/osm-en
 - The usual trip is checked against notices of the MTA and PATH. NJ Transit and buses have none that can be read. On a website or iPhone it works only while the app is open.
 - Planned changes come from the MTA's notices for the subway, LIRR and Metro-North. PATH does not publish its planned work as data, so the app links to its page.
 - **Airports:** 20 to 25 minutes are added for the AirTrain. That is an estimate, not a timetable. The Newark AirTrain is being replaced, and buses run instead on some weekdays from mid January 2027 (dates not confirmed when this was written).
-- **How late it usually is** needs at least 30 checks on 3 days for that line and hour. One train can be checked twice. NJ Transit and buses have no live times, so they are not counted. GitHub can start a check late or skip one.
+- **How late it usually is** needs at least 30 checks on 3 days for that line and hour. One train can be checked twice. NJ Transit and buses are not counted. GitHub can start a check late or skip one.
 - **Underground mode** goes by the clock. It cannot feel the train stop, so the rider taps the stop when the train is late.
 - **Night route** compares changes, walks and waits. It says nothing about safety, and must not.
 - **Toilets:** PATH publishes no list. A toilet can close without notice, and the app cannot know.
@@ -311,8 +311,8 @@ node exitgen.js ../raw/exits/exits.json ../raw/exits/stations.json ../raw/osm-en
 **Left:**
 1. Try version 10 on the street with a real Android phone and a real iPhone.
 2. Refresh the MTA bus times in the first days of January 2027.
-3. Optional: live NJ Transit times. Only Deepak can register for the free developer account.
-4. Optional: live buses. Only Deepak can request the free MTA key.
+3. Live NJ Transit trains: built, waiting for NJ Transit's login (part 25).
+4. Live NJ Transit buses and light rail: not built.
 5. Turn on log in by email (part 19). It is built and tested against a pretend Gmail, not yet with a real email. Accounts with Google are on since 28 December 2026.
 6. Later: the Play Store. Known needs: a developer account, an `.aab` file, a newer `targetSdk`, 12 testers for 14 days if the account is new and personal, the data safety form, and a decision about the name, which is close to m-Indicator.
 
@@ -493,7 +493,7 @@ Deepak said on 29 December 2026 that there were too many features to find anythi
 
 ## 25. Version 21: live buses and NJ Transit
 
-Deepak chose this on 29 December 2026. Everything is off until `docs/server.json` says `"buses": true` and `"njt": true`.
+Deepak chose this on 29 December 2026. `"buses": true` and `"njt": true` in `docs/server.json` turn them on. Buses are on since version 21.1. NJ Transit waits for its login.
 
 - **Keys.** Three secrets on the server: `MTA_BUS_KEY`, `NJT_USER` and `NJT_PASS` (NJ Transit's Production login, not Test). In PowerShell, pasting into wrangler kept one character only. This works: copy the value, then `(Get-Clipboard -Raw).Trim() | npx.cmd wrangler@4 secret put NAME`.
 - **Server:** `server/feeds.js`. `/bus?s=308214` gives the live buses at up to 10 stops (MTA SIRI). `/njt/rail` passes on NJ Transit's trains, `/njt/bus?r=40` its buses on some lines (GTFS Realtime). Every answer is kept 25 seconds. NJ Transit gives 10 login tokens a day, so one is kept in the `Reports` object for all copies of the server.
@@ -503,5 +503,7 @@ Deepak chose this on 29 December 2026. Everything is off until `docs/server.json
 - **Not done:** NJ Transit buses on screen (their live trip numbers do not match the public file, so look at the real feed first), and light rail, which has no train numbers.
 
 **Turn it on:** save the secrets, in `server/` run `npx wrangler@4 deploy`, open `/bus?s=308214` on the server (it must start with `{"stops":`), compare with the MTA's own site, then add the two words to `docs/server.json`. In the same change, correct the sentences that say buses and NJ Transit have printed times only: `docs/features.html` and its row in `docs/i18n.js`, `ABOUT` in `docs/app.js`, `README.md`, `GUIDE.md`.
+
+**Checked with the real MTA feed** on 29 December 2026, 12:17 and 12:18 pm: 140 stops, 646 buses. 567 were matched to their printed bus, 14 showed Live without a delay, and 65 were left out, at stops or lines where the app shows only buses you can board. `node live_check.mjs 70` in `tools/` does this again; run it after each bus refresh.
 
 **Test:** in `server/`, `node test-feeds.mjs`; in `tools/`, `node t_livebus.mjs` and `node ui27.mjs`.
