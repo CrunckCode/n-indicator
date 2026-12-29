@@ -12,9 +12,9 @@ One set of pages runs in three places:
 
 | Where | How | Version |
 | --- | --- | --- |
-| Website | GitHub Pages serves `docs/`: https://crunckcode.github.io/n-indicator/ | 18.0 |
-| iPhone | The same website, added to the Home Screen from Safari | 18.0 |
-| Android | The pages packed inside an app (`install/N-Indicator-version-18.apk`) | 18.0 |
+| Website | GitHub Pages serves `docs/`: https://crunckcode.github.io/n-indicator/ | 19.0 |
+| iPhone | The same website, added to the Home Screen from Safari | 19.0 |
+| Android | The pages packed inside an app (`install/N-Indicator-version-19.apk`) | 19.0 |
 
 It is plain HTML, CSS and JavaScript. There is no framework and no bundler. The only server is the small optional one in `server/` (parts 14 and 15); without it the app works as before. Keep it that way unless Deepak asks for a change.
 
@@ -34,6 +34,7 @@ Do not undo these without asking.
 - **Credit:** "Developed by Deepak Chaudhary" stays in the About section of every version.
 - **Accounts** (28 December 2026): optional. Log in with Google or by email, on a page of its own that looks professional (29 December 2026; before that Google only). Keep only the name and email, saved trips, home and work, language and settings. Never keep where people have been. Deleting an account deletes everything of that person.
 - **The log in page is the first screen** (28 December 2026, evening), for everyone who is not logged in. Log in is still optional: "Continue without an account" opens the app, and the page does not come back by itself. Logged in people go straight to the app.
+- **A search and a short Menu** (29 December 2026): the app had become crowded. Keep every feature, but show few things at once, and make each one findable by everyday words in the search.
 - **One page describes every feature:** `docs/features.html`. It lists only what works in that version, so add to it with every new feature.
 - **Keep every version.** Never delete an old file in `install/`.
 - **Never show a guess as live.** A time is marked Live only when a live feed gave it.
@@ -80,6 +81,7 @@ logo/       the logo in several forms
 | `watch.js` | `Watch`: which MTA and PATH notices matter for one trip. Written again in `Usual.java`: change both together |
 | `follow.html` | The page behind an "I'm on my way" link. The key is after the `#`, so it never reaches a server |
 | `addr.js` | `Addresses`: finds a street address and the stations near it, with no internet |
+| `find.js` | `Finder`: finds a feature from everyday words in four languages, with spelling mistakes. No screen code |
 | `bus.js` | `Buses`: bus boards and direct bus trips |
 | `i18n.js` | `Lang`: turns the English text into Spanish, Hindi or Chinese as it reaches the screen |
 | `sw.js` | Keeps a copy on the phone, so the website opens without internet |
@@ -146,6 +148,8 @@ Run everything from `tools/`. Start `node serve.js` in one terminal and the test
 | `node ui19.js es`, `node ui19.js hi 360 dark` | Usual trip, planned changes, bus and train together, feedback. Needs miniflare, as above | yes |
 | `node ui20.js` | Log in on the front page, and the features page, in every language | yes |
 | `node ui23.js` | The log in page: Google, the code by email, mistakes, in every language, width and look. Needs miniflare, as above | yes |
+| `node ui25.js` | The search: every feature opens from it, stations, addresses, in every language, width and text size | yes |
+| `node t_find.js` | About 100 things people type, and the feature that must come first | no |
 | `node ui21.js es`, `node ui21.js zh 360 dark 1` | Airports, toilets, what a week costs, a shared trip with the real server code. The last number is the text size (1 or 2). Needs miniflare, as above | yes |
 | `node ui24.js es`, `node ui24.js zh 360 dark 2` | Toilets near you: list, arrow, closed or not found, reports with the real server code. Needs miniflare, as above | yes |
 | `node t_toilet.js` | Toilets: hours, seasons, holidays, order, and the data file | no |
@@ -197,7 +201,7 @@ cd /mnt/d/N-Indicator/android
 ANDROID_JAR=~/android/android-all-14-robolectric-10818077.jar bash build.sh <folder with the signing key>
 ```
 
-- Raise `versionCode` (now 26) and `versionName` in `AndroidManifest.xml` first. Android refuses an update with a lower number.
+- Raise `versionCode` (now 27) and `versionName` in `AndroidManifest.xml` first. Android refuses an update with a lower number.
 - **The signing key is not here.** Deepak has it in the project files on claude.ai (`n-indicator/signing`). Keep it outside this repository. Without the same key, a new version cannot install over the old one.
 - Put the result in `install/` with its version in the name, and keep the last tested one.
 - Test the Android code with `JAVA_HOME=<java 8> bash test/run.sh`. It needs Maven and Java 8 (`openjdk-8-jdk`).
@@ -442,7 +446,7 @@ Deepak asked on 28 December 2026 for an interface that looks very professional a
 - **The next train** is one card: Leaves in, Arrives, the lines, then time, changes and fare. One blue button under it: Guide me to the train. Then Steps, Map, Alerts, Share.
 - **Trip steps:** a short summary, four small actions, the steps, and two buttons that stay at the bottom.
 - **Stations:** the next trains first, facts about the station below.
-- **Menu:** rows in groups (Start here, Plan ahead, On the way, Money, This app). Settings, Famous places, Fares, Taxi, Help, Install and About are pages of their own: `<div class="page" data-page="set">` opens at `#more-set`. A new feature gets a row in the group where a rider would look for it, with an icon and one short line.
+- **Menu** (changed in version 19, see part 23). Settings, Famous places, Fares, Taxi, Help, Install and About are pages of their own: `<div class="page" data-page="set">` opens at `#more-set`. A new feature gets a row in the group where a rider would look for it, with an icon and one short line, and a row in `find.js`.
 - **Buttons:** the main button is filled blue, and a screen has one. The second kind is white with a thin border and blue words. A chosen option is light blue with a blue border, so it is never taken for the main button.
 - **Styles** are the last block of `app.css`, "Version 16". Colors come only from the variables at the top of that file.
 - **Pictures of every screen:** `node look.js <folder> [light|dark] [width] [language] [text size]` in `tools/`, with `serve.js` running.
@@ -470,3 +474,15 @@ Deepak: toilets on maps are often hard to find, or closed. So the app says which
 - **What a rider says** stays on the phone (`ni-wc-mine`: closed for 12 hours, not found for 90 days). Others see it when two networks agree, for 12 hours. The position is never sent.
 
 **Turn on sharing these reports** (Deepak, once): in `server/` run `npx wrangler@4 deploy`. Then add `"toilets": true` to `docs/server.json`, commit and push. Until then the buttons work on the phone only.
+
+## 23. Version 19: search, and a Menu that fits on one screen
+
+Deepak said on 29 December 2026 that there were too many features to find anything, and asked for a simpler app or a search bar. This version has both. No feature was removed.
+
+- **Search.** The magnifying glass is in the header of every screen, and a search bar is on top of the Menu. Both open the same panel (`seek` in `app.js`, with `picking` set to `app`). It finds features, stations, famous places and addresses. Nothing typed there is sent. When nothing fits, "Ask for it" opens the feedback form with the word already in it.
+- **Words** are in `docs/find.js`, one row for each feature: key, name, one line, then the words in English, Spanish, Hindi (also typed in English letters) and Chinese. Words of all languages work in every language.
+- **A new feature needs three things:** a row in `find.js`, a line in `FEATURES` in `app.js` that opens it, and rows in `i18n.js`. `node t_find.js` says what is missing.
+- **Menu:** the search bar, six tiles (Toilets, Airport, My usual trip, Planned changes, Fares, New to New York), four groups that fold open one at a time (Plan ahead, On the way, Money, Help and about), then Settings and Account. Keep it at six tiles. Account is a page of its own, `#more-acc`.
+- **First screen:** four later trains instead of seven ("Later trains" shows more). The labels Fastest and Shortest show only when there is more than one way to go.
+- **Header:** the word N-Indicator leaves by itself on narrow phones, and the logo stays.
+- The tests with a set clock block the live server. Otherwise today's live PATH times meet yesterday's date and the trip looks empty.

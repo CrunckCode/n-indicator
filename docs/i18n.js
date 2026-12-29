@@ -903,7 +903,7 @@ Trip, Alerts | Viaje, Avisos | यात्रा, अलर्ट | 行程，�
 Trip, Share | Viaje, Compartir | यात्रा, साझा करें | 行程，分享
 Where: | Dónde: | कहाँ: | 位置：
 What N-Indicator can do | Qué puede hacer N-Indicator | N-Indicator क्या कर सकता है | N-Indicator 能做什么
-New York trains on your phone, in simple words. This page lists what works in version 18. | Los trenes de Nueva York en su teléfono, en palabras sencillas. Esta página muestra lo que funciona en la versión 18. | आसान शब्दों में, आपके फ़ोन पर न्यूयॉर्क की ट्रेनें। इस पेज पर वर्शन 18 में चलने वाली चीज़ें हैं। | 手机上的纽约列车，简单易懂。本页列出版本18的功能。
+New York trains on your phone, in simple words. This page lists what works in version 19. | Los trenes de Nueva York en su teléfono, en palabras sencillas. Esta página muestra lo que funciona en la versión 19. | आसान शब्दों में, आपके फ़ोन पर न्यूयॉर्क की ट्रेनें। इस पेज पर वर्शन 19 में चलने वाली चीज़ें हैं। | 手机上的纽约列车，简单易懂。本页列出版本19的功能。
 Open the app | Abrir la app | ऐप खोलें | 打开应用
 N-Indicator is developed by Deepak Chaudhary. It is not connected to the MTA, PATH, NJ Transit or m-Indicator. | N-Indicator es desarrollada por Deepak Chaudhary. No está vinculada a la MTA, PATH, NJ Transit ni m-Indicator. | N-Indicator को Deepak Chaudhary ने बनाया है। इसका MTA, PATH, NJ Transit या m-Indicator से कोई संबंध नहीं है। | N-Indicator 由 Deepak Chaudhary 开发，与 MTA、PATH、NJ Transit 或 m-Indicator 无关。
 Log in or create an account | Inicie sesión o cree una cuenta | लॉग इन करें या खाता बनाएँ | 登录或创建账户
@@ -1262,6 +1262,60 @@ Fri | Vie | शुक्र | 周五
 Sat | Sáb | शनि | 周六
 Sun | Dom | रवि | 周日
 Step-free | Sin escaleras | बिना सीढ़ी | 无台阶
+What do you need? | ¿Qué necesita? | आपको क्या चाहिए? | 您需要什么？
+Search the app | Buscar en la app | ऐप में खोजें | 在应用中搜索
+Toilet, airport, a station… | Baño, aeropuerto, estación… | शौचालय, एयरपोर्ट, स्टेशन… | 洗手间、机场、车站…
+Type what you need in your own words, or the name of a station. | Escriba lo que necesita con sus palabras, o el nombre de una estación. | जो चाहिए उसे अपने शब्दों में लिखें, या स्टेशन का नाम लिखें। | 用您自己的话输入需要什么，或输入车站名称。
+Toilet | Baño | टॉयलेट | 厕所
+Wheelchair | Silla de ruedas | व्हीलचेयर | 轮椅
+Last train | Último tren | आख़िरी ट्रेन | 末班车
+Dark mode | Modo oscuro | डार्क लुक | 深色
+Used lately | Usado hace poco | हाल में इस्तेमाल किया | 最近使用
+See every feature | Ver todas las funciones | सभी सुविधाएँ देखें | 查看所有功能
+In this app | En esta app | इस ऐप में | 本应用中
+Trains to an address | Trenes a una dirección | किसी पते तक ट्रेन | 前往地址的列车
+Try one short word, such as toilet or airport. | Pruebe con una palabra corta, como baño o aeropuerto. | एक छोटा शब्द आज़माएँ, जैसे टॉयलेट या एयरपोर्ट। | 请试试一个简短的词，例如厕所或机场。
+Ask for it | Pedirla | इसकी माँग करें | 提出需求
+Tap a dock to see its boats or to plan a trip. | Toque un muelle para ver sus barcos o planear un viaje. | नाव देखने या यात्रा बनाने के लिए किसी घाट पर टैप करें। | 点一个码头，查看船班或规划行程。
+Hold a finger on an empty part of the home screen, tap Widgets, and choose N-Indicator. | Mantenga el dedo en una parte vacía de la pantalla de inicio, toque Widgets y elija N-Indicator. | होम स्क्रीन की ख़ाली जगह पर उँगली दबाए रखें, विजेट टैप करें और N-Indicator चुनें। | 长按主屏幕的空白处，点“小组件”，然后选择 N-Indicator。
+It shows the next trains from Harrison. | Muestra los próximos trenes desde Harrison. | यह Harrison से अगली ट्रेनें दिखाता है। | 它显示从 Harrison 出发的下一班列车。
+Help and about | Ayuda e información | मदद और जानकारी | 帮助与关于
+Menu, Help and about | Menú, Ayuda e información | मेन्यू, मदद और जानकारी | 菜单，帮助与关于
+Sights, night route, meeting up | Lugares famosos, noche, encuentros | मशहूर जगहें, रात, मुलाक़ात | 景点、夜间路线、见面
+A link for family, stops with no signal | Un enlace para la familia, paradas sin señal | परिवार के लिए लिंक, बिना सिग्नल के स्टॉप | 给家人的链接、无信号时的停靠站
+What a week costs, yellow taxi | Costo de una semana, taxi amarillo | हफ़्ते का ख़र्च, पीली टैक्सी | 一周费用、黄色出租车
+Phone numbers, all features, feedback | Teléfonos, todas las funciones, comentarios | फ़ोन नंबर, सभी सुविधाएँ, सुझाव | 电话号码、所有功能、反馈
+Your trips on a new phone | Sus viajes en un teléfono nuevo | नए फ़ोन पर आपकी यात्राएँ | 在新手机上找回您的行程
+Your trips are saved | Sus viajes están guardados | आपकी यात्राएँ सेव हैं | 您的行程已保存
+Where to go, and when it is open | Dónde ir y cuándo está abierto | कहाँ जाएँ, और कब खुला है | 去哪里，何时开放
+Where you are, and the way home | Dónde está y el camino a casa | आप कहाँ हैं, और घर का रास्ता | 您在哪里，以及回家的路
+When to leave, and where to get off | Cuándo salir y dónde bajar | कब निकलें, और कहाँ उतरें | 何时出发，在哪里下车
+Before the long gaps at night | Antes de las esperas largas de la noche | रात के लंबे इंतज़ार से पहले | 在夜间长时间等待之前
+Elevators and ramps, no stairs | Ascensores y rampas, sin escaleras | लिफ़्ट और रैंप, सीढ़ी नहीं | 电梯和坡道，无需走楼梯
+Tap the star to keep it | Toque la estrella para guardarlo | सेव करने के लिए तारे पर टैप करें | 点星标即可保存
+Send the times to a friend | Envíe los horarios a un amigo | दोस्त को समय भेजें | 把时间发给朋友
+Leave later, or on another day | Salir más tarde u otro día | बाद में या किसी और दिन निकलें | 晚些或改天出发
+With the steps of each trip | Con los pasos de cada viaje | हर यात्रा के स्टेप के साथ | 在每个行程的步骤中
+Next trains at a station | Próximos trenes en una estación | किसी स्टेशन पर अगली ट्रेनें | 车站的下一班列车
+Every line, and what is live | Todas las líneas, y lo que va en vivo | हर लाइन, और क्या लाइव है | 所有线路及实时信息
+Buses near you | Autobuses cerca de usted | आपके पास की बसें | 您附近的巴士
+The next buses at each stop | Los próximos autobuses en cada parada | हर स्टॉप पर अगली बसें | 每个站点的下一班巴士
+Bikes and free docks near you | Bicicletas y anclajes libres cerca de usted | आपके पास साइकिलें और ख़ाली डॉक | 您附近的单车和空车桩
+The next boats at each dock | Los próximos barcos en cada muelle | हर घाट पर अगली नावें | 每个码头的下一班船
+Every line on one map | Todas las líneas en un mapa | सभी लाइनें एक नक्शे पर | 一张地图看所有线路
+Go to an address | Ir a una dirección | किसी पते पर जाएँ | 前往一个地址
+Type a street and a number | Escriba una calle y un número | गली और नंबर लिखें | 输入街道和门牌号
+Crowded, closed or broken | Lleno, cerrado o averiado | भीड़, बंद या ख़राब | 拥挤、关闭或故障
+One tap for the way back | Un toque para volver | एक टैप में वापसी का रास्ता | 一点即可查看回程
+One tap for the way there | Un toque para ir | एक टैप में जाने का रास्ता | 一点即可查看去程
+English, Spanish, Hindi or Chinese | Inglés, español, hindi o chino | अंग्रेज़ी, स्पेनिश, हिंदी या चीनी | 英语、西班牙语、印地语或中文
+Light or dark | Claro u oscuro | लाइट या डार्क | 浅色或深色
+Larger letters | Letras más grandes | बड़े अक्षर | 更大的字
+The phone says each step | El teléfono dice cada paso | फ़ोन हर स्टेप बोलता है | 手机读出每一步
+The next trains without opening the app | Los próximos trenes sin abrir la app | ऐप खोले बिना अगली ट्रेनें | 无需打开应用即可查看下一班列车
+Search for anything | Busque lo que necesite | कुछ भी खोजें | 搜索任何内容
+Tap the magnifying glass and type what you need in your own words, such as toilet, airport or wheelchair. It finds features, stations and addresses, and forgives spelling mistakes. | Toque la lupa y escriba lo que necesita con sus palabras, como baño, aeropuerto o silla de ruedas. Encuentra funciones, estaciones y direcciones, y perdona las faltas de ortografía. | आवर्धक लेंस पर टैप करें और जो चाहिए उसे अपने शब्दों में लिखें, जैसे टॉयलेट, एयरपोर्ट या व्हीलचेयर। यह सुविधाएँ, स्टेशन और पते ढूँढता है, और वर्तनी की ग़लती भी समझ लेता है। | 点放大镜，用您自己的话输入需要什么，例如厕所、机场或轮椅。它能找到功能、车站和地址，拼写有误也没关系。
+At the top of every screen | Arriba en cada pantalla | हर स्क्रीन के ऊपर | 每个页面的顶部
 ` };
 Lang.build = () => {
   const col = { es: 1, hi: 2, zh: 3 }[Lang.now], esc = s => s.replace(/[.*+?^()|[\]\\$]/g, '\\$&'), kind = { '{n}': '(\\d[\\d.,]*)', '{t}': '(\\d{1,2}:\\d\\d(?: [ap]m)?)', '{$}': '(\\$\\d[\\d.]*)', '{s}': '((?:(?!(?<!\\b(?:St|Mt))[.?] [A-Z$]).)+?)' };
