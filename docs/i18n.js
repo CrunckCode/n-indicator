@@ -856,8 +856,9 @@ Say that a station is crowded, an entrance is closed or an elevator is broken. O
 Your things | Sus cosas | आपकी चीज़ें | 您的内容
 Home, work and saved trips | Casa, trabajo y viajes guardados | घर, काम और सेव की गई यात्राएँ | 家、工作地点和已存行程
 Your usual places are one tap away. Tap the star to save a trip. | Sus lugares de siempre están a un toque. Toque la estrella para guardar un viaje. | आपकी रोज़ की जगहें एक टैप पर। यात्रा सेव करने के लिए तारे पर टैप करें। | 常用地点一点就到。点星标保存行程。
-Keep your trips on every phone | Sus viajes, en todos sus teléfonos | आपकी यात्राएँ, हर फ़ोन पर | 在每部手机上保留您的行程
-Your trips, on every phone | Sus viajes, en todos sus teléfonos | आपकी यात्राएँ, हर फ़ोन पर | 您的行程，每部手机都有
+The first screen, or Menu | La primera pantalla, o Menú | पहली स्क्रीन, या मेन्यू | 首屏，或菜单
+New York trains, made simple | Los trenes de Nueva York, más fáciles | न्यूयॉर्क की ट्रेनें, अब आसान | 纽约列车，简单好用
+Opening N-Indicator… | Abriendo N-Indicator… | N-Indicator खुल रहा है… | 正在打开 N-Indicator…
 Your saved trips come back on a new phone | Sus viajes guardados vuelven en un teléfono nuevo | नए फ़ोन पर सेव की गई यात्राएँ वापस मिलती हैं | 换新手机后，已存行程会自动恢复
 Home and work are one tap away | Casa y trabajo, a un toque | घर और काम बस एक टैप दूर | 回家、上班，一点即查
 We never keep where you have been | Nunca guardamos dónde ha estado | आप कहाँ गए थे, यह हम कभी नहीं रखते | 我们从不记录您去过哪里
@@ -902,7 +903,7 @@ Trip, Alerts | Viaje, Avisos | यात्रा, अलर्ट | 行程，�
 Trip, Share | Viaje, Compartir | यात्रा, साझा करें | 行程，分享
 Where: | Dónde: | कहाँ: | 位置：
 What N-Indicator can do | Qué puede hacer N-Indicator | N-Indicator क्या कर सकता है | N-Indicator 能做什么
-New York trains on your phone, in simple words. This page lists what works in version 16. | Los trenes de Nueva York en su teléfono, en palabras sencillas. Esta página muestra lo que funciona en la versión 16. | आसान शब्दों में, आपके फ़ोन पर न्यूयॉर्क की ट्रेनें। इस पेज पर वर्शन 16 में चलने वाली चीज़ें हैं। | 手机上的纽约列车，简单易懂。本页列出版本16的功能。
+New York trains on your phone, in simple words. This page lists what works in version 17. | Los trenes de Nueva York en su teléfono, en palabras sencillas. Esta página muestra lo que funciona en la versión 17. | आसान शब्दों में, आपके फ़ोन पर न्यूयॉर्क की ट्रेनें। इस पेज पर वर्शन 17 में चलने वाली चीज़ें हैं। | 手机上的纽约列车，简单易懂。本页列出版本17的功能。
 Open the app | Abrir la app | ऐप खोलें | 打开应用
 N-Indicator is developed by Deepak Chaudhary. It is not connected to the MTA, PATH, NJ Transit or m-Indicator. | N-Indicator es desarrollada por Deepak Chaudhary. No está vinculada a la MTA, PATH, NJ Transit ni m-Indicator. | N-Indicator को Deepak Chaudhary ने बनाया है। इसका MTA, PATH, NJ Transit या m-Indicator से कोई संबंध नहीं है। | N-Indicator 由 Deepak Chaudhary 开发，与 MTA、PATH、NJ Transit 或 m-Indicator 无关。
 Log in or create an account | Inicie sesión o cree una cuenta | लॉग इन करें या खाता बनाएँ | 登录或创建账户

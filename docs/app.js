@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('ni-' + k)) ?? d; } catch { return d; } };
 const keep = (k, v) => { try { localStorage.setItem('ni-' + k, JSON.stringify(v)); } catch {} if (k === 'saved' || Account.KEYS.includes(k)) keep.told?.(); };
 { const t = load('theme', ''); if (t) document.documentElement.dataset.theme = t; window.Phone?.look?.(t); const z = load('size', ''); if (z) document.documentElement.dataset.size = z; }
-const VERSION = '16.0';
+const VERSION = '17.0';
 let T, A, live, places = [], tracks, sel = null, plain_ = false, mapReady, count = 8, shown = [], early = false;
 const S = { from: 'PHAR', to: 'PWTC', fromAs: '', toAs: '', fromAt: null, toAt: null, fromPin: '', toPin: '', stn: 'PHAR', stnAt: null, seg: 'rail', now: true, day: '', time: '' };
 let ACC = null, stepOn = load('step', false);
@@ -969,12 +969,10 @@ const back_ = /^#signin=([\w-]{2,64})$/.exec(location.hash)?.[1] || ''; if (back
 const G_LOGO = '<svg class="gl" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.920 16.460 0 20.120 0 24c0 3.880.920 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
 const url64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const tellMe = t => { account.note = t; account(); };
-// The front page: an offer to log in until the rider answers it, and a small round button at the top that stays
+// The small round button at the top
 function hello() {
-  const m = $('me'), off = !ACCOUNTS || me_ || load('later', false), name = me_ && (me_.name || me_.email || 'G'); m.hidden = !ACCOUNTS;
+  const m = $('me'), name = me_ && (me_.name || me_.email || 'G'); m.hidden = !ACCOUNTS;
   m.innerHTML = me_ ? `<span data-raw>${esc([...name][0].toUpperCase())}</span>` : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.500 3.800-7 8-7s7.400 2.500 8 7"/></svg>'; m.setAttribute('aria-label', Lang.tr(me_ ? 'Account' : 'Log in'));
-  const html = off ? '' : `<div class="hi"><p><b>${account.note || 'Keep your trips on every phone'}</b></p><button class="lg-s" data-ac="open">Log in</button><button class="lg-n" data-ac="later" aria-label="Not now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>`;
-  if (hello.html !== html) $('hello').innerHTML = hello.html = html;
 }
 function account() {
   $('acc').hidden = !ACCOUNTS; hello(); if (!ACCOUNTS) return;
@@ -989,16 +987,18 @@ const seeAcc = () => { if ($('sheet').open) $('sheet').close(); if (location.has
 $('me').onclick = () => me_ ? seeAcc() : logIn();
 // The log in page. step: start (Google or an email address), code (the six digits), done. The rest of the app waits behind it.
 // A code that is on its way is kept (ni-mail), so the page comes back at the same place when the phone closes the app meanwhile.
+let ready_; const loaded = new Promise(r => { ready_ = r; });
 const LG = { step: 'start', note: '', busy: '', typed: '' }, CODE_LIFE = 10 * 6e4, WAIT = 30;
 const waiting = () => { const m = load('mail', null); return EMAIL && m && Date.now() - m.t < CODE_LIFE && m.t <= Date.now() ? m : null; };
-function logIn(step, note = '') {
-  if (!ACCOUNTS) return; if ($('sheet').open) $('sheet').close(); const m = waiting(); step ||= m ? 'code' : 'start'; if (step === 'code' && !m) step = 'start';
-  if (m?.shut) keep('mail', { ...m, shut: false }); LG.step = step; LG.note = note; LG.busy = '';
+function logIn(step, note = '', info = false) {
+  if (!ACCOUNTS && step !== 'boot') return; if ($('sheet').open) $('sheet').close(); const m = waiting(); step ||= m ? 'code' : 'start'; if (step === 'code' && !m) step = 'start';
+  if (m?.shut) keep('mail', { ...m, shut: false }); LG.step = step; LG.note = note; LG.info = info; LG.busy = '';
   const h = t => `<h2 id="lg-t" tabindex="-1">${t}</h2>`, msg = '<p class="lg-msg" id="lg-m" role="alert"></p>';
   const html = {
     start: () => `${h('Log in or create an account')}<p>New here? Your account is made the first time you log in.</p>${msg}<button class="google" type="button" id="lg-g" data-ac="in">${G_LOGO}<span>Continue with Google</span></button>${EMAIL ? `<p class="lg-or"><span>or</span></p><form id="lg-f" novalidate><label for="lg-e">Email address</label><input id="lg-e" type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="190" aria-describedby="lg-m"><button class="lg-go" id="lg-b1">Continue with email</button></form><p class="lg-fine">We send you a code. There is no password to remember.</p>` : ''}<p class="lg-fine lg-foot"><span>We keep your name, email, saved trips and settings. Never where you have been.</span> <a href="${SITE}privacy.html" target="_blank" rel="noopener">Privacy</a></p><button class="lnk lg-not" type="button" data-ac="shut">Continue without an account</button>`,
     code: () => `${h('Check your email')}<p><span>We sent a code of 6 digits to</span> <b data-raw>${esc(m.to)}</b></p>${msg}<form id="lg-f" novalidate><label for="lg-c">Your code</label><input id="lg-c" type="text" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]*" placeholder="000000" aria-describedby="lg-m"><button class="lg-go" id="lg-b1">Log in</button></form><p class="lg-fine">The code works for 10 minutes. If you cannot find the email, look in spam.</p><div class="lg-two"><button class="lnk" type="button" id="lg-a" data-ac="again">Send a new code</button><button class="lnk" type="button" data-ac="other">Use another email</button></div>`,
     done: () => `<div class="lg-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></div>${h('You are logged in')}<p><b data-raw>${esc(me_?.name || me_?.email || '')}</b>${me_?.name && me_.email ? `<small data-raw>${esc(me_.email)}</small>` : ''}</p><p>${sync.bad ? 'Not saved yet. It will try again when you have internet.' : 'Your trips, home, work and settings are saved in your account.'}</p>${msg}<button class="lg-go" type="button" data-ac="shut">Continue</button><button class="lnk lg-not" type="button" data-ac="mine">See my account</button>`,
+    boot: () => `<div class="lg-spin" aria-hidden="true"></div>${h('Opening N-Indicator…')}${msg}`,
     wait: () => `<div class="lg-spin" aria-hidden="true"></div>${h('Logging in…')}<p>One moment.</p>${msg}`,
   }[step]();
   $('lg-b').innerHTML = html; $('lg-b').className = 'lg-b lg-' + step; if (!$('login').open) $('login').showModal(); $('login').scrollTop = 0; tag_();
@@ -1006,11 +1006,11 @@ function logIn(step, note = '') {
   if (c) c.oninput = () => { const v = c.value.replace(/\D/g, '').slice(0, 6); if (v !== c.value) c.value = v; if (LG.note) lgSay(''); if (v.length === 6) tryCode(v); };
   (c || $('lg-t')).focus({ preventScroll: true });
 }
-const lgSay = (note, busy = '') => { LG.note = note; LG.busy = busy; tag_(); };
+const lgSay = (note, busy = '') => { LG.info = false; LG.note = note; LG.busy = busy; tag_(); };
 // Puts the message, the busy words and the seconds until a new code in place, without touching what the rider types
 function tag_() {
   const set = (e, t) => { if (e && e.dataset.t !== t) { e.dataset.t = t; e.textContent = t; } }, b = !!LG.busy, m = $('lg-m'), a = $('lg-a'), left = Math.ceil(WAIT - (Date.now() - (load('mail', null)?.t || 0)) / 1000); clearTimeout(tag_.t);
-  set(m, LG.note); if (m) m.hidden = !LG.note; for (const i of ['lg-e', 'lg-c']) $(i)?.setAttribute('aria-invalid', String(!!LG.note)); for (const e of $('lg-b').querySelectorAll('button,input')) if (e !== a) { if (e.tagName === 'INPUT') e.readOnly = b; else e.disabled = b && e.dataset.ac !== 'shut'; }
+  set(m, LG.note); if (m) { m.hidden = !LG.note; m.classList.toggle('lg-info', LG.info); } for (const i of ['lg-e', 'lg-c']) $(i)?.setAttribute('aria-invalid', String(!!LG.note && !LG.info)); for (const e of $('lg-b').querySelectorAll('button,input')) if (e !== a) { if (e.tagName === 'INPUT') e.readOnly = b; else e.disabled = b && e.dataset.ac !== 'shut'; }
   set($('lg-b1'), LG.busy === 'mail' ? 'Sending the code…' : LG.busy === 'code' ? 'Logging in…' : LG.step === 'code' ? 'Log in' : 'Continue with email');
   if (a) { a.disabled = b || left > 0; set(a, LG.busy === 'mail' ? 'Sending the code…' : left > 0 ? `New code in ${left} s` : 'Send a new code'); if (left > 0 && $('login').open) tag_.t = setTimeout(tag_, 500); }
 }
@@ -1032,13 +1032,26 @@ async function tryCode(v) {
 }
 // Logged in, by Google or by email
 async function welcome(j) {
-  keep('signin', null); keep('mail', null); LG.typed = ''; me_ = { token: j.token, id: j.id, name: j.name, email: j.email, rev: j.rev }; keep('acct', me_); account.note = ''; joinIn(j); await sync(); account();
+  await loaded; keep('guest', null); keep('signin', null); keep('mail', null); LG.typed = ''; me_ = { token: j.token, id: j.id, name: j.name, email: j.email, rev: j.rev }; keep('acct', me_); account.note = ''; joinIn(j); await sync(); account();
   if (Lang.now !== load('lang', 'en')) { keep('hi', Date.now()); return location.reload(); } logIn('done');
 }
 // Opens the page again after a new start: a code on its way, or logged in just before a change of language
 function lgStart() { const hi = load('hi', 0); if (hi) keep('hi', null); if (me_) { if (Date.now() - hi < 60000) logIn('done'); } else if (ACCOUNTS && (toLog || waiting() && !waiting().shut)) logIn(); toLog = false; }
-const lgPark = () => { clearTimeout(tag_.t); const m = load('mail', null); if (m && !me_) keep('mail', { ...m, shut: true }); }, lgShut = () => { if ($('login').open) { lgPark(); $('login').close(); } };
+// Closing the page without logging in means: go on without an account. The page then stays away at the next start
+const lgPark = () => { clearTimeout(tag_.t); if (!me_ && LG.step !== 'boot') keep('guest', true); const m = load('mail', null); if (m && !me_) keep('mail', { ...m, shut: true }); }, lgShut = () => { if ($('login').open) { lgPark(); $('login').close(); } };
 $('login').addEventListener('close', () => { if (!$('login').open) lgPark(); }); $('lg-x').onclick = lgShut;
+// The first screen. Someone who is not logged in and has not chosen to go on without an account starts here, before the trains load.
+// Not on the way back from Google (that shows its own step), during a trip, or when a link opens another screen.
+// The class lg-first comes from the head of index.html and hides the app until this has decided.
+async function firstScreen() {
+  const show_ = () => document.documentElement.classList.remove('lg-first');
+  if (back_) { if (back_ === 'no') signedIn('no'); else logIn('wait'); return show_(); }
+  if (!canLive || me_ || !toLog && (load('guest', false) || load('ride', null) || !/^(#trains)?$/.test(location.hash))) return show_();
+  if (ACCOUNTS || navigator.onLine === false) { logIn(); toLog = !$('login').open && toLog; return show_(); }
+  // The very first start: whether there are accounts is known only when the server file is here. At most 5 seconds, then the app opens
+  logIn('boot'); show_(); const on = () => $('login').open && LG.step === 'boot';
+  await Promise.race([findServer(), new Promise(r => setTimeout(r, 5000))]); if (!on()) return; if (ACCOUNTS) logIn(); else $('login').close();
+}
 async function signIn() {
   if (navigator.onLine === false) return lgSay('Logging in needs internet.');
   // The key stays on this phone. Only its fingerprint goes along, so the answer is of use to this phone alone.
@@ -1083,14 +1096,14 @@ async function sync(pull) {
 sync.t = 0;
 const edited = () => { if (!me_) return; clearTimeout(edited.t); edited.t = setTimeout(sync, 1500); };
 keep.told = edited;
-async function signOut() { await sync(); try { await call('POST', '/out'); } catch { /* no internet: the phone forgets its key anyway */ } me_ = null; keep('acct', null); sync.bad = false; tellMe('You are logged out. Your trips are still on this phone.'); }
+async function signOut() { await sync(); try { await call('POST', '/out'); } catch { /* no internet: the phone forgets its key anyway */ } me_ = null; keep('acct', null); sync.bad = false; tellMe(''); logIn('start', 'You are logged out. Your trips are still on this phone.', true); }
 function askDelete(t = '') { sheet('Delete your account?', `${t ? `<p class="msg" role="status">${t}</p>` : ''}<p>This deletes your account and everything saved in it, for good. What is on this phone stays here.</p><div class="more"><button data-ac="keep">Keep my account</button><button class="bad" data-ac="gone">Delete for good</button></div>`); }
 async function deleteMe() {
   if (deleteMe.on || !me_) return; deleteMe.on = true; clearTimeout(edited.t);
-  try { await sync.on; const r = await call('DELETE', '/account'); if (!r.ok && r.status !== 401) throw Error(r.status); me_ = met_ = null; keep('acct', null); keep('acct-met', null); sync.bad = false; $('sheet').close(); tellMe(r.ok ? 'Your account is deleted.' : 'Please log in again.'); }
+  try { await sync.on; const r = await call('DELETE', '/account'); if (!r.ok && r.status !== 401) throw Error(r.status); me_ = met_ = null; keep('acct', null); keep('acct-met', null); sync.bad = false; $('sheet').close(); tellMe(''); logIn('start', r.ok ? 'Your account is deleted.' : 'Please log in again.', r.ok); }
   catch { askDelete('This did not work. Check your internet and try again.'); } finally { deleteMe.on = false; }
 }
-document.addEventListener('click', e => { const k = e.target.closest?.('[data-ac]')?.dataset.ac; if (k) ({ in: signIn, open: () => logIn(), shut: lgShut, mine: () => { lgShut(); seeAcc(); }, again: () => mailCode(waiting()?.to || LG.typed), other: () => { LG.typed = ''; keep('mail', null); logIn('start'); $('lg-e')?.focus(); }, later: () => { keep('later', true); account.note = ''; account(); }, out: signOut, del: () => askDelete(), keep: () => $('sheet').close(), gone: deleteMe })[k](); });
+document.addEventListener('click', e => { const k = e.target.closest?.('[data-ac]')?.dataset.ac; if (k) ({ in: signIn, open: () => logIn(), shut: lgShut, mine: () => { lgShut(); seeAcc(); }, again: () => mailCode(waiting()?.to || LG.typed), other: () => { LG.typed = ''; keep('mail', null); logIn('start'); $('lg-e')?.focus(); }, out: signOut, del: () => askDelete(), keep: () => $('sheet').close(), gone: deleteMe })[k](); });
 // The Android app gets the code from the browser and holds it until the page asks
 const fromBrowser = () => signedIn(window.Phone?.signin?.() || '');
 setInterval(loadReps, 120000); setInterval(findServer, 1800000);
@@ -1509,9 +1522,10 @@ async function start(d) {
     if (d?.S) { Object.assign(S, d.S); count = d.count; early = d.early; ['mi', 'slow', 'tw', 'ta'].forEach((k, i) => $(k).value = d.t[i]); }
     if (HOME && !T.places[HOME[0]]) HOME = null; if (WORK && !T.places[WORK[0]]) WORK = null; { const r = load('ride', null); if (T.places[r?.to] && r.legs?.every(l => T.stops[l.from] && T.stops[l.to]) && now_(r.day) < Math.max(...r.legs.map(l => l.arr || 0)) + 5400) { ride = r; watchMe(true); } } setTimeout(loadSigns, 600);
     if (USUAL && !(T.places[USUAL.t?.[0]] && T.places[USUAL.t?.[1]])) { USUAL = null; keep('usual', null); } setTimeout(tellUsual, 3000);
-    show(); if (ride) loadExits().then(tick); poll(); freshMe(); if (APP) fromBrowser(); else signedIn(back_); if (!$('login').open) lgStart(); setTimeout(loadBus, 1500); setTimeout(findServer, 900); setTimeout(loadExits, 300);
-  } catch (e) { console.error(e); $('list').innerHTML = '<p class="msg">The timetable did not load. Check your connection and open the app again.</p>'; }
+    show(); if (ride) loadExits().then(tick); poll(); freshMe(); ready_(); if (APP) fromBrowser(); else if (back_ !== 'no') signedIn(back_); if (!$('login').open) lgStart(); setTimeout(loadBus, 1500); setTimeout(findServer, 900); setTimeout(loadExits, 300);
+  } catch (e) { ready_(); console.error(e); $('list').innerHTML = '<p class="msg">The timetable did not load. Check your connection and open the app again.</p>'; }
 }
+firstScreen();
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start();
 if ('serviceWorker' in navigator && top_ && location.protocol === 'https:' && !location.hostname.includes('claude') && !/NIndicatorApp/.test(navigator.userAgent)) {
   navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.storage?.persist?.().catch(() => {});

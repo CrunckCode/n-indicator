@@ -12,7 +12,7 @@ This guide has two parts: how to use the app, and how it was built.
 
 **Android**
 
-1. Copy `install/N-Indicator-version-16.apk` to the phone, or download it there.
+1. Copy `install/N-Indicator-version-17.apk` to the phone, or download it there.
 2. Tap the file. If the phone asks, allow installing from that app.
 3. On a Samsung phone, Auto Blocker may stop it. Turn it off in Settings, Security and privacy, Auto Blocker, install the app, then turn it on again.
 4. Open N-Indicator.
@@ -100,7 +100,7 @@ A page that describes every feature: https://crunckcode.github.io/n-indicator/fe
 
 ## An account, if you want one
 
-You never need one to find a train. Tap **Log in** on the first screen, or the round button at the top. You can continue with Google, or type your email address and get a code of 6 digits. There is no password, and your account is made the first time. Your saved trips, home, work and settings are then kept safe and come back when you log in on another phone. The same email address opens the same account both ways.
+The first screen asks you to log in. You never need an account to find a train: tap **Continue without an account** and the app opens, and does not ask again. You can log in later with the round button at the top. You can continue with Google, or type your email address and get a code of 6 digits. There is no password, and your account is made the first time. Your saved trips, home, work and settings are then kept safe and come back when you log in on another phone. The same email address opens the same account both ways.
 
 - **Log out** leaves your trips on the phone.
 - **Delete account** deletes your account and everything in it, for good. You can also do it on the web: https://crunckcode.github.io/n-indicator/delete-account.html
@@ -148,7 +148,7 @@ Deepak decided what the app should do, tried each version and asked for changes.
 
 ## Step by step
 
-Versions 1 to 9.2 were made on 26 December 2026, versions 10 to 14 on 28 December, and version 15 in the evening of the same day. Each version was finished and tested before the next one began.
+Versions 1 to 9.2 were made on 26 December 2026, versions 10 to 14 on 28 December, and versions 15 to 17 in the evening of the same day. Each version was finished and tested before the next one began.
 
 | Version | What Deepak asked for | What was added |
 | --- | --- | --- |
@@ -171,6 +171,8 @@ Versions 1 to 9.2 were made on 26 December 2026, versions 10 to 14 on 28 Decembe
 | 13 | The rest of the first list | Airport mode, station toilets, what a week costs, I'm on my way, larger text, screen reader support, Chinese |
 | 14 | Things the official app does not have | New to New York, underground mode, night route, meet in the middle, how late it usually is |
 | 15 | A professional page to log in, with Google and email | The log in page, and a code by email instead of a password |
+| 16 | A very professional interface that is easy to understand | Clearer trip cards and steps, and a menu with short groups |
+| 17 | A login page from where everything starts | The log in page is the first screen, and you can go on without an account |
 
 ## Where the information comes from
 

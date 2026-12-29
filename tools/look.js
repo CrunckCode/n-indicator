@@ -5,7 +5,7 @@ const open=async(n,go,o={})=>{o.keep={later:true,...o.keep};const c=await b.newC
 p.on('pageerror',e=>er.push(n+' '+e.message));await p.addInitScript(([l,s,k])=>{const k_=(a,v)=>localStorage.getItem('ni-'+a)??localStorage.setItem('ni-'+a,JSON.stringify(v));k_('lang',l);if(s)k_('size',s);for(const a in k)k_(a,k[a])},[lang,size,o.keep||{}]);
 await p.clock.install({time:new Date('2026-12-28T17:10:00Z')});await p.route('**workers.dev**',r=>r.fulfill({json:{list:[]}}));await p.route('**/server.json',r=>r.fulfill({json:{url:'https://n-indicator.crunckcode.workers.dev',accounts:true,feedback:true,trips:true}}));await p.route('**/live/**',r=>r.abort());
 try{await p.goto('http://localhost:8124/index.html');await p.waitForSelector('.hero');await p.waitForTimeout(700);const s=async(t,full)=>{await p.waitForTimeout(350);await p.screenshot({path:`${dir}/${t}.png`})};await go(p,s)}catch(e){er.push(n+' '+e.message.split('\n')[0])}await c.close()};
-const trip={trip:['PHAR','127','PHAR','','Times Square',null,null,null,'rail'],hello:1};
+const trip={trip:['PHAR','127','PHAR','','Times Square',null,null,null,'rail']};
 await Promise.all([
 open('home',async(p,s)=>{await s('01-first');await p.evaluate(()=>document.querySelector('main').scrollTo(0,700));await s('02-first-low')}),
 open('find',async(p,s)=>{await p.click('#to');await s('03-pick');await p.fill('#q','times squ');await s('04-find');await p.click('#sb .res[data-p]');await s('05-trip');await p.click('.hero');await s('06-steps');await p.evaluate(()=>document.querySelector('#sb').scrollTo(0,600));await s('07-steps-low');await p.click('[data-map]');await p.waitForSelector('#hl');await s('08-route-map')}),

@@ -12,9 +12,9 @@ One set of pages runs in three places:
 
 | Where | How | Version |
 | --- | --- | --- |
-| Website | GitHub Pages serves `docs/`: https://crunckcode.github.io/n-indicator/ | 16.0 |
-| iPhone | The same website, added to the Home Screen from Safari | 16.0 |
-| Android | The pages packed inside an app (`install/N-Indicator-version-16.apk`) | 16.0 |
+| Website | GitHub Pages serves `docs/`: https://crunckcode.github.io/n-indicator/ | 17.0 |
+| iPhone | The same website, added to the Home Screen from Safari | 17.0 |
+| Android | The pages packed inside an app (`install/N-Indicator-version-17.apk`) | 17.0 |
 
 It is plain HTML, CSS and JavaScript. There is no framework and no bundler. The only server is the small optional one in `server/` (parts 14 and 15); without it the app works as before. Keep it that way unless Deepak asks for a change.
 
@@ -33,7 +33,7 @@ Do not undo these without asking.
 - **Logo:** a white N whose right stem is a coral map pin, on a navy tile with soft corners.
 - **Credit:** "Developed by Deepak Chaudhary" stays in the About section of every version.
 - **Accounts** (28 December 2026): optional. Log in with Google or by email, on a page of its own that looks professional (29 December 2026; before that Google only). Keep only the name and email, saved trips, home and work, language and settings. Never keep where people have been. Deleting an account deletes everything of that person.
-- **Log in on the front page** (28 December 2026), but still optional: one slim row with a button to the log in page. Its cross hides the offer, and a small round button at the top stays.
+- **The log in page is the first screen** (28 December 2026, evening), for everyone who is not logged in. Log in is still optional: "Continue without an account" opens the app, and the page does not come back by itself. Logged in people go straight to the app.
 - **One page describes every feature:** `docs/features.html`. It lists only what works in that version, so add to it with every new feature.
 - **Keep every version.** Never delete an old file in `install/`.
 - **Never show a guess as live.** A time is marked Live only when a live feed gave it.
@@ -442,3 +442,14 @@ Deepak asked on 28 December 2026 for an interface that looks very professional a
 - **Buttons:** the main button is filled blue, and a screen has one. The second kind is white with a thin border and blue words. A chosen option is light blue with a blue border, so it is never taken for the main button.
 - **Styles** are the last block of `app.css`, "Version 16". Colors come only from the variables at the top of that file.
 - **Pictures of every screen:** `node look.js <folder> [light|dark] [width] [language] [text size]` in `tools/`, with `serve.js` running.
+
+## 21. Version 17: the log in page comes first
+
+Deepak asked for "a dedicated login page from where everything will work".
+
+- `firstScreen()` in `app.js` decides at the start, before the trains load. It shows the log in page unless the person is logged in, chose to go on without an account (`ni-guest`), is in the middle of a trip, or opened a link to another screen such as `#stations`. `follow.html` links are a page of their own and never ask.
+- On the very first start the app does not know yet whether accounts are on. It asks `server.json` and waits 5 seconds at most, then the app opens.
+- A small script in the head of `index.html` sets the class `lg-first`, so the app does not flash before the log in page. If you change when the page shows, change both.
+- Closing the page in any way counts as "without an account". Logging in ends that choice. Logging out and deleting the account lead back to the page.
+- The row on the front page is gone. The round button at the top and Menu, Account still open the page.
+- **Tests:** `serve.js` and `ghp.js` start as someone without an account, so the other tests see the app. Add `?first` to the address to start as a new person.
