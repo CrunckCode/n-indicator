@@ -1538,7 +1538,7 @@ function lateBox(j, day) {
   return `<details class="acc lt"><summary><span>How late is it usually?</span></summary>${l.map(([x, o]) => `<p>${badge(x.r)} ${o ? `<b>${o.ok} of 10 trains are less than 5 min late.</b> <span>${o.bad ? `${o.bad} of 10 are more than 10 min late.` : 'Almost none are more than 10 min late.'}</span><small>Between ${hourName(o.h * 60)} and ${hourName((o.h + 1) * 60)}, from ${o.n} checks on ${o.d} days.</small>` : '<small>Not enough checks yet for this hour.</small>'}</p>`).join('')}</details>`;
 }
 
-// Version 20: "Wrong train" and "Stop on the way". The thinking is in detour.js; here are the screens.
+// Version 22: "Wrong train" and "Stop on the way". The thinking is in detour.js; here are the screens.
 // Wrong train: which train is this, where to get off, and the way back. It uses only what is on the phone, so it works in a tunnel.
 const WT = {}, wrongName = () => WT.name || plain(WT.to);
 function wrong(set) {

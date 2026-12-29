@@ -1,9 +1,9 @@
-// Version 20: Wrong train and Stop on the way, as a rider sees them. node serve.js first, then node ui26.js [en|es|hi|zh] [width] [dark] [size]
+// Version 22: Wrong train and Stop on the way, as a rider sees them. node serve.js first, then node ui26.js [en|es|hi|zh] [width] [dark] [size]
 const { chromium } = require('playwright'), fs = require('fs'), lang = process.argv[2] || 'en', W = +process.argv[3] || 390, dark = process.argv[4] === 'dark', size = process.argv[5] || ''; fs.mkdirSync('./K', { recursive: true });
 (async () => {
   let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n, v ? '' : x); }, left = new Set(), b = await chromium.launch({ channel: 'chrome', args: ['--no-sandbox'] });
   const mk = async (time, at) => {
-    const c = await b.newContext({ viewport: { width: W, height: 844 }, deviceScaleFactor: 1.5, hasTouch: true, isMobile: true, timezoneId: 'America/New_York', colorScheme: dark ? 'dark' : 'light', ...(at ? { permissions: ['geolocation'], geolocation: { latitude: at[0], longitude: at[1], accuracy: 8 } } : {}) });
+    const c = await b.newContext({ viewport: { width: W, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, timezoneId: 'America/New_York', colorScheme: dark ? 'dark' : 'light', ...(at ? { permissions: ['geolocation'], geolocation: { latitude: at[0], longitude: at[1], accuracy: 8 } } : {}) });
     await c.addInitScript(([l, size]) => { localStorage.setItem('ni-lang', JSON.stringify(l)); localStorage.setItem('ni-size', JSON.stringify(size)); }, [lang, size]);
     const p = await c.newPage(); p.c = c; p.setDefaultTimeout(9000); p.on('pageerror', e => ok('page error', 0, e.stack)); await p.clock.install({ time: new Date(time) }); await p.route(/api-endpoint|gbfs|panynj|connexionz|workers\.dev|\/live\/|raw\.github/, r => r.abort());
     await p.route('**/app.js', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync('../docs/app.js', 'utf8').replace('const views = ', 'window.inside = s => eval(s); const views = ') })); p.in = s => p.evaluate(s => inside(s), s);

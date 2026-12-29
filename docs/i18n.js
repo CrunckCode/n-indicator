@@ -911,7 +911,7 @@ Trip, Alerts | Viaje, Avisos | यात्रा, अलर्ट | 行程，�
 Trip, Share | Viaje, Compartir | यात्रा, साझा करें | 行程，分享
 Where: | Dónde: | कहाँ: | 位置：
 What N-Indicator can do | Qué puede hacer N-Indicator | N-Indicator क्या कर सकता है | N-Indicator 能做什么
-New York trains on your phone, in simple words. This page lists what works in version 20. | Los trenes de Nueva York en su teléfono, en palabras sencillas. Esta página muestra lo que funciona en la versión 20. | आसान शब्दों में, आपके फ़ोन पर न्यूयॉर्क की ट्रेनें। इस पेज पर वर्शन 20 में चलने वाली चीज़ें हैं। | 手机上的纽约列车，简单易懂。本页列出版本20的功能。
+New York trains on your phone, in simple words. This page lists what works in version 22. | Los trenes de Nueva York en su teléfono, en palabras sencillas. Esta página muestra lo que funciona en la versión 22. | आसान शब्दों में, आपके फ़ोन पर न्यूयॉर्क की ट्रेनें। इस पेज पर वर्शन 22 में चलने वाली चीज़ें हैं। | 手机上的纽约列车，简单易懂。本页列出版本22的功能。
 Open the app | Abrir la app | ऐप खोलें | 打开应用
 N-Indicator is developed by Deepak Chaudhary. It is not connected to the MTA, PATH, NJ Transit or m-Indicator. | N-Indicator es desarrollada por Deepak Chaudhary. No está vinculada a la MTA, PATH, NJ Transit ni m-Indicator. | N-Indicator को Deepak Chaudhary ने बनाया है। इसका MTA, PATH, NJ Transit या m-Indicator से कोई संबंध नहीं है। | N-Indicator 由 Deepak Chaudhary 开发，与 MTA、PATH、NJ Transit 或 m-Indicator 无关。
 Log in or create an account | Inicie sesión o cree una cuenta | लॉग इन करें या खाता बनाएँ | 登录或创建账户
