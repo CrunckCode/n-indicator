@@ -114,7 +114,8 @@ for d in ('lirr','mnr','njt'):
         tm=[x[3] for x in v]; tm[-1]=v[-1][2]
         for i in range(1,len(tm)): tm[i]=max(tm[i],tm[i-1])
         b=tm[0]; key=(rt[t['route_id']],int(t['direction_id'] or 0),tuple(p+x[1] for x in v),''.join(str(x[4]) for x in v))
-        num=t.get('trip_short_name') or ''; num=int(num) if num.isdigit() else 0; num=num*2+(t.get('peak_offpeak')=='1')
+        num=t.get('trip_short_name') or (t['block_id'] if d=='njt' and sysof[rt[t['route_id']]]=='njt' else '');  # NJ Transit writes the train number as the block
+        num=int(num) if num.isdigit() else 0; num=num*2+(t.get('peak_offpeak')=='1')
         k=(key,b,tuple(x-b for x in tm),num); merged[k]=merged.get(k,0)|days.get(t['service_id'],0)
     for (key,b,rel,num),bits in merged.items():
         if not bits: continue

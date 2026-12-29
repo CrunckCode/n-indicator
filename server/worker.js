@@ -1,12 +1,14 @@
-// N-Indicator's small server, for Cloudflare Workers (free plan). It does five things:
+// N-Indicator's small server, for Cloudflare Workers (free plan). It does six things:
 //   1. Rider reports: GET /reports gives what riders agree on now, POST /report adds one tap.
 //   2. PATH live times: GET /path and GET /news pass on PATH's public feeds, because PATH does not let web pages read them.
 //   3. Accounts, if someone wants one: accounts.js. They are off until Google's keys are set.
 //   4. Feedback: POST /feedback keeps a rider's message in the database for Deepak. Nobody can read it from outside.
 //   5. "I'm on my way": /trip/<id> keeps one shared trip while it runs. It is locked on the phone, so this server cannot read it.
+//   6. Live buses and NJ Transit: feeds.js. The keys stay here, as secrets, and never reach a phone.
 // Reports are fixed choices. There is no text, no name, no account and no location in them.
 import { DurableObject } from 'cloudflare:workers';
 import { accounts, hash } from './accounts.js';
+import { feeds, askToken } from './feeds.js';
 
 const PEOPLE = 2; // how many different networks must say the same before anyone else sees it
 const LIVES = { crowd: 30, closed: 720, lift: 720, wcshut: 720, wcgone: 720 }; // minutes a report counts
@@ -45,6 +47,7 @@ export class Reports extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS r (place TEXT, kind TEXT, spot TEXT, who TEXT, over INTEGER, at INTEGER, till INTEGER, PRIMARY KEY (place, kind, spot, who)) WITHOUT ROWID');
     this.sql.exec('CREATE TABLE IF NOT EXISTS sent (who TEXT, at INTEGER)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS trips (id TEXT PRIMARY KEY, lock TEXT, body TEXT, at INTEGER, till INTEGER) WITHOUT ROWID');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS tok (kind TEXT PRIMARY KEY, token TEXT, day TEXT, at INTEGER, tries INTEGER) WITHOUT ROWID');
     this.sql.exec('CREATE TABLE IF NOT EXISTS k (id INTEGER PRIMARY KEY, secret TEXT, at INTEGER)');
   }
 
@@ -57,6 +60,17 @@ export class Reports extends DurableObject {
     }
     const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(k.secret + network(ip)));
     return [...new Uint8Array(h)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+
+  /** NJ Transit's token for one feed. It gives only 10 a day, so one is kept here for every copy of the server. old: a token that was just refused. */
+  async token(kind, old = '') {
+    this.asking ||= {}; if (this.asking[kind]) return this.asking[kind];
+    const now = Date.now(), day = new Date(now).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), t = this.sql.exec('SELECT token, day, at, tries FROM tok WHERE kind = ?', kind).toArray()[0];
+    if (t && t.token && t.token !== old && t.day === day && now - t.at < 23 * 36e5) return t.token;
+    const tries = t && t.day === day ? t.tries : 0; if (tries >= 7 || t && tries && now - t.at < 6e4) return ''; // the last few of the 10 are left for mistakes
+    this.sql.exec('INSERT OR REPLACE INTO tok VALUES (?, ?, ?, ?, ?)', kind, '', day, now, tries + 1);
+    const p = this.asking[kind] = askToken(kind, this.env).then(token => { this.sql.exec('UPDATE tok SET token = ? WHERE kind = ?', token, kind); return token; }, () => '').finally(() => { delete this.asking[kind]; });
+    return p;
   }
 
   /** True while this network has done this fewer than max times in the last hour. Counts one more. */
@@ -115,6 +129,7 @@ const kept = new Map();
 const keep = async (key, seconds, make) => {
   const k = kept.get(key), now = Date.now();
   if (k && now < k.till) return k.value;
+  if (kept.size > 400) for (const [q, v] of kept) if (now >= v.till) kept.delete(q);
   const value = await make();
   kept.set(key, { value, till: now + seconds * 1000 });
   return value;
@@ -170,6 +185,7 @@ export default {
       const ip = req.headers.get('CF-Connecting-IP') || '0.0.0.0';
       if (req.method === 'POST' && url.pathname === '/feedback') return known ? feedback(req, env, say, () => store().may('f', ip, FEEDBACK_HOUR)) : say(403, { error: 'page' });
       const trip = /^\/trip\/([A-Za-z0-9_-]{22})$/.exec(url.pathname)?.[1]; if (trip) return known ? shared(req, trip, store(), ip, say) : say(403, { error: 'page' });
+      const f = req.method === 'GET' && await feeds(url, env, { say, head, keep, store, ip: network(ip) }); if (f) return f;
       const a = await accounts(req, url, env, say, known, max => store().may('m', ip, max)); if (a) return a;
       return say(404, { error: 'unknown' });
     } catch (e) {
