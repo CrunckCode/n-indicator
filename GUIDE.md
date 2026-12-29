@@ -12,7 +12,7 @@ This guide has two parts: how to use the app, and how it was built.
 
 **Android**
 
-1. Copy `install/N-Indicator-version-19.apk` to the phone, or download it there.
+1. Copy `install/N-Indicator-version-22.apk` to the phone, or download it there.
 2. Tap the file. If the phone asks, allow installing from that app.
 3. On a Samsung phone, Auto Blocker may stop it. Turn it off in Settings, Security and privacy, Auto Blocker, install the app, then turn it on again.
 4. Open N-Indicator.
@@ -87,6 +87,11 @@ In **Menu**, Help and about:
 
 - **Send feedback.** Tell Deepak about a problem or an idea. It appears once Deepak has turned it on.
 
+In **Menu**, On the way:
+
+- **Wrong train.** Tap the train you are on. The app says where to get off, whether you can cross without paying again, and which train takes you back. It works in a tunnel with no signal. If the time is off, tap the stop you are at. The same button is in "Your trip now".
+- **Stop on the way.** Choose pharmacy or groceries and how long you need. The app lists shops near the stations of your trip, the minutes each one adds, a second fare if you must pay one, and the hours when they are known. The steps of a trip have a button for it too.
+
 **New to New York** is a tile in the Menu: short lessons, and a switch that adds simple explanations to every trip. **Read aloud** on a trip reads its steps in your language.
 
 **How late is it usually?** appears on a trip after a few days of counting. GitHub does the counting for free, every quarter of an hour.
@@ -153,7 +158,7 @@ Deepak decided what the app should do, tried each version and asked for changes.
 
 ## Step by step
 
-Versions 1 to 9.2 were made on 26 December 2026, versions 10 to 14 on 28 December, and versions 15 to 17 in the evening of the same day, and versions 18 and 19 on 29 December. Each version was finished and tested before the next one began.
+Versions 1 to 9.2 were made on 26 December 2026, versions 10 to 14 on 28 December, and versions 15 to 17 in the evening of the same day, and versions 18, 19, 21 and 22 on 29 December. Each version was finished and tested before the next one began.
 
 | Version | What Deepak asked for | What was added |
 | --- | --- | --- |
@@ -180,6 +185,8 @@ Versions 1 to 9.2 were made on 26 December 2026, versions 10 to 14 on 28 Decembe
 | 17 | A login page from where everything starts | The log in page is the first screen, and you can go on without an account |
 | 18 | Toilets are hard to find in New York, and often closed | The nearest toilet that should be open, an arrow to it, and the next one when it is closed |
 | 19 | A simpler app, or a search for its features | A search that understands everyday words, and a Menu that fits on one screen |
+| 21 | Live times for city buses and NJ Transit trains | Real times instead of printed ones. Off until the keys are in place and checked. |
+| 22 | A button for the wrong train, and a stop at a shop on the way | Where to get off and how to get back, also with no signal. Pharmacies and food shops near the stations of a trip, with the minutes they add |
 
 ## Where the information comes from
 

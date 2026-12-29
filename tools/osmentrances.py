@@ -4,6 +4,7 @@
 Reads the node part of the whole-world file kept in the public Amazon copy (osm-planet-us-west-2), in pieces, and keeps
 only railway entrances around New York. About 70 GB passes through and nothing big is stored: 10 to 15 minutes on a fast line.
 usage: pip install osmium; python3 osmentrances.py planet/pbf/2026/planet-261221.osm.pbf ../raw/osm-entrances.json
+With "shops" at the end it keeps pharmacies and food shops instead, for shopgen.py: ... ../raw/osm-shops.json shops
 Map data (c) OpenStreetMap contributors, Open Database License.
 """
 import json, re, struct, sys, time, urllib.request, zlib
@@ -14,7 +15,13 @@ URL = 'https://osm-planet-us-west-2.s3.amazonaws.com/' + sys.argv[1]
 PIECE = 64 << 20
 SOUTH, WEST, NORTH, EAST = 39.2, -75.3, 42.0, -71.8
 START = re.compile(rb'\x00\x00\x00[\x0c-\x20]\x0a\x07OSMData')
-WANT = osmium.filter.TagFilter(('railway', 'subway_entrance'), ('railway', 'train_station_entrance'), ('public_transport', 'entrance'))
+SHOPS = sys.argv[3:] == ['shops']
+if SHOPS:
+    WANT = osmium.filter.TagFilter(('amenity', 'pharmacy'), *(('shop', k) for k in ('supermarket', 'convenience', 'grocery', 'greengrocer', 'chemist', 'deli')))
+    WORDS = [b'pharmacy', b'supermarket', b'convenience', b'grocer', b'chemist', b'deli']
+else:
+    WANT = osmium.filter.TagFilter(('railway', 'subway_entrance'), ('railway', 'train_station_entrance'), ('public_transport', 'entrance'))
+    WORDS = [b'subway_entrance', b'station_entrance']
 _head = None
 
 
@@ -101,7 +108,7 @@ def piece(a):
             continue
         nodes = True
         names = r[k:k + n]
-        if b'subway_entrance' not in names and b'station_entrance' not in names:
+        if not any(w in names for w in WORDS):
             continue
         for o in osmium.FileProcessor(osmium.io.FileBuffer(head() + whole, 'pbf')).with_filter(WANT):
             if o.is_node() and SOUTH < o.location.lat < NORTH and WEST < o.location.lon < EAST:
@@ -117,7 +124,7 @@ if __name__ == '__main__':
             done = list(pool.map(piece, range(n, min(size, n + PIECE * step), PIECE)))
             for _, o in done:
                 found += o
-            print(f'{min(size, n + PIECE * step) / 1e9:.0f} of {size / 1e9:.0f} GB, {len(found)} entrances', flush=True)
+            print(f'{min(size, n + PIECE * step) / 1e9:.0f} of {size / 1e9:.0f} GB, {len(found)} found', flush=True)
             if all(over for over, _ in done[-5:]):
                 break
     json.dump(sorted(found), open(sys.argv[2], 'w'), ensure_ascii=False)

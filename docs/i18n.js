@@ -911,7 +911,7 @@ Trip, Alerts | Viaje, Avisos | यात्रा, अलर्ट | 行程，�
 Trip, Share | Viaje, Compartir | यात्रा, साझा करें | 行程，分享
 Where: | Dónde: | कहाँ: | 位置：
 What N-Indicator can do | Qué puede hacer N-Indicator | N-Indicator क्या कर सकता है | N-Indicator 能做什么
-New York trains on your phone, in simple words. This page lists what works in version 19. | Los trenes de Nueva York en su teléfono, en palabras sencillas. Esta página muestra lo que funciona en la versión 19. | आसान शब्दों में, आपके फ़ोन पर न्यूयॉर्क की ट्रेनें। इस पेज पर वर्शन 19 में चलने वाली चीज़ें हैं। | 手机上的纽约列车，简单易懂。本页列出版本19的功能。
+New York trains on your phone, in simple words. This page lists what works in version 22. | Los trenes de Nueva York en su teléfono, en palabras sencillas. Esta página muestra lo que funciona en la versión 22. | आसान शब्दों में, आपके फ़ोन पर न्यूयॉर्क की ट्रेनें। इस पेज पर वर्शन 22 में चलने वाली चीज़ें हैं। | 手机上的纽约列车，简单易懂。本页列出版本22的功能。
 Open the app | Abrir la app | ऐप खोलें | 打开应用
 N-Indicator is developed by Deepak Chaudhary. It is not connected to the MTA, PATH, NJ Transit or m-Indicator. | N-Indicator es desarrollada por Deepak Chaudhary. No está vinculada a la MTA, PATH, NJ Transit ni m-Indicator. | N-Indicator को Deepak Chaudhary ने बनाया है। इसका MTA, PATH, NJ Transit या m-Indicator से कोई संबंध नहीं है। | N-Indicator 由 Deepak Chaudhary 开发，与 MTA、PATH、NJ Transit 或 m-Indicator 无关。
 Log in or create an account | Inicie sesión o cree una cuenta | लॉग इन करें या खाता बनाएँ | 登录或创建账户
@@ -1324,6 +1324,87 @@ The next trains without opening the app | Los próximos trenes sin abrir la app 
 Search for anything | Busque lo que necesite | कुछ भी खोजें | 搜索任何内容
 Tap the magnifying glass and type what you need in your own words, such as toilet, airport or wheelchair. It finds features, stations and addresses, and forgives spelling mistakes. | Toque la lupa y escriba lo que necesita con sus palabras, como baño, aeropuerto o silla de ruedas. Encuentra funciones, estaciones y direcciones, y perdona las faltas de ortografía. | आवर्धक लेंस पर टैप करें और जो चाहिए उसे अपने शब्दों में लिखें, जैसे टॉयलेट, एयरपोर्ट या व्हीलचेयर। यह सुविधाएँ, स्टेशन और पते ढूँढता है, और वर्तनी की ग़लती भी समझ लेता है। | 点放大镜，用您自己的话输入需要什么，例如厕所、机场或轮椅。它能找到功能、车站和地址，拼写有误也没关系。
 At the top of every screen | Arriba en cada pantalla | हर स्क्रीन के ऊपर | 每个页面的顶部
+Wrong train | Tren equivocado | ग़लत ट्रेन | 坐错车
+Where to get off, and the way back | Dónde bajar y cómo volver | कहाँ उतरें, और वापसी का रास्ता | 在哪里下车，怎样返回
+Stop on the way | Parada en el camino | रास्ते में रुकना | 顺路停一下
+A pharmacy or groceries near your trip | Una farmacia o comida cerca de su viaje | आपकी यात्रा के पास दवा या किराने की दुकान | 行程附近的药店或超市
+Wrong train, a shop, a link for family | Tren equivocado, una tienda, un enlace para la familia | ग़लत ट्रेन, दुकान, परिवार के लिए लिंक | 坐错车、商店、给家人的链接
+I am on the wrong train | Estoy en el tren equivocado | मैं ग़लत ट्रेन में हूँ | 我坐错车了
+Which train are you on? | ¿En qué tren está? | आप किस ट्रेन में हैं? | 您在哪班列车上？
+You got on at {s}. | Subió en $1. | आप $1 से चढ़े। | 您在 $1 上车。
+You want to go to {s}. | Quiere ir a $1. | आप $1 जाना चाहते हैं। | 您要去 $1。
+The train you planned | El tren que tenía previsto | जो ट्रेन आपने चुनी थी | 您原计划的列车
+The app knows no train that left there in the last 45 minutes. | La app no conoce ningún tren que saliera de allí en los últimos 45 minutos. | ऐप को पिछले 45 मिनट में वहाँ से निकली कोई ट्रेन नहीं मिली। | 应用没有找到过去 45 分钟内从那里开出的列车。
+Other trains at this station | Otros trenes en esta estación | इस स्टेशन की दूसरी ट्रेनें | 本站的其他列车
+I got on somewhere else | Subí en otra estación | मैं कहीं और से चढ़ा/चढ़ी | 我在别的车站上车
+I want to go somewhere else | Quiero ir a otro lugar | मुझे कहीं और जाना है | 我要去别的地方
+Where did you get on? | ¿Dónde subió? | आप कहाँ से चढ़े? | 您在哪里上车？
+This train has reached its last stop | Este tren llegó a su última parada | यह ट्रेन अपने आख़िरी स्टॉप पर पहुँच गई है | 本次列车已到终点站
+There is no way from here right now | Ahora no hay ruta desde aquí | अभी यहाँ से कोई रास्ता नहीं है | 现在从这里没有路线
+Get off at the next stop and ask the station staff. | Baje en la próxima parada y pregunte al personal de la estación. | अगले स्टॉप पर उतरें और स्टेशन के कर्मचारी से पूछें। | 请在下一站下车并询问车站工作人员。
+Find a way from a station | Buscar una ruta desde una estación | किसी स्टेशन से रास्ता ढूँढें | 从某个车站查找路线
+Another train | Otro tren | दूसरी ट्रेन | 另一班列车
+Stay on. This train goes there. | Quédese en el tren. Este tren va allí. | ट्रेन में रहें। यह ट्रेन वहाँ जाती है। | 不用下车。本次列车会到那里。
+The next stop, at {t}, in {n} min. | La próxima parada, a las $1, en $2 min. | अगला स्टॉप, $1 पर, $2 मिनट में। | 下一站，$1，$2 分钟后。
+It is {n} stops from here. | Faltan $1 paradas. | यहाँ से $1 स्टॉप। | 还有 $1 站。
+Then | Después | फिर | 然后
+Cross to the other side inside the station. | Cruce al otro lado dentro de la estación. | स्टेशन के अंदर ही दूसरी तरफ़ जाएँ। | 在站内走到对面站台。
+Here you must go out and across the street, and pay again ({$}). | Aquí hay que salir, cruzar la calle y pagar otra vez ($1). | यहाँ बाहर निकलकर सड़क पार करनी होगी और फिर से किराया देना होगा ($1)। | 在这里必须出站、过马路，并重新付费（$1）。
+Cross to the other side. | Cruce al otro lado. | दूसरी तरफ़ जाएँ। | 走到对面站台。
+The app does not know if there is a way inside, so look for a sign before you go out through the gates. | La app no sabe si hay paso por dentro, así que busque un letrero antes de salir por los torniquetes. | ऐप को नहीं पता कि अंदर से रास्ता है या नहीं, इसलिए गेट से बाहर जाने से पहले साइन देखें। | 应用不知道站内是否有通道，所以出闸前请先看指示牌。
+Follow the sign | Siga el letrero | इस साइन के पीछे चलें: | 跟随指示牌
+That is {n} min later than planned. | Son $1 min más tarde de lo previsto. | यह योजना से $1 मिनट देर है। | 比原计划晚 $1 分钟。
+If you miss that stop, get off at {s} at {t}. | Si se pasa esa parada, baje en $1 a las $2. | वह स्टॉप छूट जाए तो $2 पर $1 उतरें। | 如果错过那一站，请在 $1 下车（$2）。
+Follow this way | Seguir esta ruta | इस रास्ते पर चलें | 按这条路线走
+Stops of this train | Paradas de este tren | इस ट्रेन के स्टॉप | 本次列车的停靠站
+Is the time wrong? | ¿La hora no es correcta? | समय ग़लत है? | 时间不对？
+Tap the stop you are at. | Toque la parada donde está. | जिस स्टॉप पर आप हैं उसे छुएँ। | 点按您所在的车站。
+Stay on. | Quédese en el tren. | ट्रेन में रहें। | 不用下车。
+Then take the {s} from {s} at {t}. | Después tome el $1! desde $2 a las $3. | फिर $3 पर $2 से $1! लें। | 然后 $3 在 $2 乘 $1!。
+Choose a trip first, with two different stations. | Primero elija un viaje, con dos estaciones distintas. | पहले दो अलग स्टेशनों वाली यात्रा चुनें। | 请先选择一个有两个不同车站的行程。
+A shop near a station of your trip to | Una tienda cerca de una estación de su viaje a | इस यात्रा के किसी स्टेशन के पास दुकान: | 行程中某站附近的商店，前往
+Pharmacy | Farmacia | दवा की दुकान | 药店
+Groceries | Comida | किराना | 超市
+Time in the shop | Tiempo en la tienda | दुकान में समय | 在店内的时间
+Looking for shops… | Buscando tiendas… | दुकानें ढूँढ रहे हैं… | 正在查找商店…
+No extra time | Sin tiempo extra | कोई अतिरिक्त समय नहीं | 不多花时间
+No extra time. | Sin tiempo extra. | कोई अतिरिक्त समय नहीं। | 不多花时间。
+Adds {n} min | Añade $1 min | $1 मिनट ज़्यादा | 多花 $1 分钟
+Adds {n} min. | Añade $1 min. | $1 मिनट ज़्यादा। | 多花 $1 分钟。
+Get off at {s}, {n} min walk | Baje en $1, $2 min a pie | $1 पर उतरें, $2 मिनट पैदल | 在 $1 下车，步行 $2 分钟
+Before your train, {n} min walk | Antes de su tren, $1 min a pie | आपकी ट्रेन से पहले, $1 मिनट पैदल | 上车之前，步行 $1 分钟
+You pay one more subway fare, {$} | Paga otro pasaje de metro, $1 | सबवे का एक और किराया, $1 | 需再付一次地铁票，$1
+You pay one more subway fare, {$}. | Paga otro pasaje de metro, $1. | सबवे का एक और किराया, $1। | 需再付一次地铁票，$1。
+You pay one more PATH fare, {$} | Paga otro pasaje de PATH, $1 | PATH का एक और किराया, $1 | 需再付一次 PATH 票，$1
+You pay one more PATH fare, {$}. | Paga otro pasaje de PATH, $1. | PATH का एक और किराया, $1। | 需再付一次 PATH 票，$1。
+You may need another ticket | Quizá necesite otro billete | दूसरा टिकट लग सकता है | 可能需要另买一张票
+You may need another ticket. | Quizá necesite otro billete. | दूसरा टिकट लग सकता है। | 可能需要另买一张票。
+A small shop | Una tienda pequeña | छोटी दुकान | 小商店
+The shops on this trip are closed at that time. | Las tiendas de este viaje están cerradas a esa hora. | इस यात्रा की दुकानें उस समय बंद हैं। | 这个行程上的商店那时都已关门。
+The app knows no such shop near the stations of this trip. | La app no conoce ninguna tienda así cerca de las estaciones de este viaje. | ऐप को इस यात्रा के स्टेशनों के पास ऐसी कोई दुकान नहीं मिली। | 应用没有找到这个行程车站附近的此类商店。
+Others on the way | Otras en el camino | रास्ते में और दुकानें | 顺路的其他商店
+Closed at that time | Cerradas a esa hora | उस समय बंद | 那时已关门
+Shops and hours come from OpenStreetMap and Overture Maps. | Las tiendas y los horarios vienen de OpenStreetMap y Overture Maps. | दुकानें और समय OpenStreetMap और Overture Maps से हैं। | 商店和营业时间来自 OpenStreetMap 和 Overture Maps。
+They can be out of date. | Pueden estar desactualizados. | ये पुराने हो सकते हैं। | 信息可能已过时。
+If it matters, call before you go. | Si es importante, llame antes de ir. | ज़रूरी हो तो जाने से पहले फ़ोन करें। | 如果很重要，去之前请先打电话。
+Call the shop | Llamar a la tienda | दुकान को फ़ोन करें | 打电话给商店
+All shops | Todas las tiendas | सभी दुकानें | 所有商店
+Walk to | Camine a | पैदल जाएँ: | 步行到
+{n} min walk from {s} | $1 min a pie desde $2 | $2 से $1 मिनट पैदल | 从 $2 步行 $1 分钟
+Be at {s} by {t} | Esté en $1 antes de las $2 | $2 तक $1 पहुँचें | 请在 $2 前到 $1
+Be back at {s} by {t} | Vuelva a $1 antes de las $2 | $2 तक $1 वापस आएँ | 请在 $2 前回到 $1
+{n} min in the shop | $1 min en la tienda | दुकान में $1 मिनट | 在店内 $1 分钟
+Add this stop to my trip | Añadir esta parada a mi viaje | यह पड़ाव मेरी यात्रा में जोड़ें | 把这一站加入我的行程
+Be back by {t} | Vuelva antes de las $1 | $1 तक वापस आएँ | 请在 $1 前回来
+Be back by {t}. | Vuelva antes de las $1. | $1 तक वापस आएँ। | 请在 $1 前回来。
+Back to your trip | Volver a su viaje | अपनी यात्रा पर वापस | 返回您的行程
+Show me the shop | Mostrarme la tienda | मुझे दुकान दिखाएँ | 带我去商店
+The shop | La tienda | दुकान | 商店
+Map of the streets between you and the shop | Mapa de las calles entre usted y la tienda | आपके और दुकान के बीच की सड़कों का नक्शा | 您与商店之间的街道地图
+Stop at a shop on the way | Parar en una tienda en el camino | रास्ते में दुकान पर रुकें | 顺路去一家商店
+Say which train you are on. | Diga en qué tren está. | बताएँ कि आप किस ट्रेन में हैं। | 选择您所在的列车。
+The app says where to get off and how to get back, also with no signal in the tunnel. | La app dice dónde bajar y cómo volver, también sin señal en el túnel. | ऐप बताता है कि कहाँ उतरें और वापस कैसे आएँ, सुरंग में बिना सिग्नल के भी। | 应用会告诉您在哪里下车、怎样返回，隧道里没有信号也能用。
+Find a pharmacy or groceries near a station of your trip, with the minutes the stop adds and the opening hours when they are known. | Encuentre una farmacia o comida cerca de una estación de su viaje, con los minutos que añade la parada y el horario cuando se conoce. | अपनी यात्रा के किसी स्टेशन के पास दवा या किराने की दुकान ढूँढें, साथ में कितने मिनट ज़्यादा लगेंगे और खुलने का समय, जब पता हो। | 在行程的某个车站附近找药店或超市，并显示多花的分钟数和已知的营业时间。
 ` };
 Lang.build = () => {
   const col = { es: 1, hi: 2, zh: 3 }[Lang.now], esc = s => s.replace(/[.*+?^()|[\]\\$]/g, '\\$&'), kind = { '{n}': '(\\d[\\d.,]*)', '{t}': '(\\d{1,2}:\\d\\d(?: [ap]m)?)', '{$}': '(\\$\\d[\\d.]*)', '{s}': '((?:(?!(?<!\\b(?:St|Mt))[.?] [A-Z$]).)+?)' };

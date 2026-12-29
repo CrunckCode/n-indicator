@@ -31,7 +31,7 @@ Some differences: the widget and alerts with the app closed are Android only, an
 
 ## Where the times come from
 
-Timetables and live times are published by the MTA, the Port Authority (PATH), NJ Transit, NYC Ferry and Citi Bike. Addresses come from the Overture Maps Foundation. Station entrances and streets: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Toilets: New York City open data, the MTA and OpenStreetMap. `docs/exits.json`, `docs/streets.json` and `docs/restrooms.json` contain OpenStreetMap data and are available under the [Open Database License](https://opendatacommons.org/licenses/odbl/). Subway entrances also use New York State open data. N-Indicator is not connected with any of them, or with m-Indicator.
+Timetables and live times are published by the MTA, the Port Authority (PATH), NJ Transit, NYC Ferry and Citi Bike. Addresses come from the Overture Maps Foundation. Station entrances and streets: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Toilets: New York City open data, the MTA and OpenStreetMap. Shops: OpenStreetMap and Overture Maps. `docs/exits.json`, `docs/streets.json`, `docs/restrooms.json` and `docs/shops.json` contain OpenStreetMap data and are available under the [Open Database License](https://opendatacommons.org/licenses/odbl/). Subway entrances also use New York State open data. N-Indicator is not connected with any of them, or with m-Indicator.
 
 ## APIs
 
