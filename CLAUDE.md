@@ -12,9 +12,9 @@ One set of pages runs in three places:
 
 | Where | How | Version |
 | --- | --- | --- |
-| Website | GitHub Pages serves `docs/`: https://crunckcode.github.io/n-indicator/ | 17.0 |
-| iPhone | The same website, added to the Home Screen from Safari | 17.0 |
-| Android | The pages packed inside an app (`install/N-Indicator-version-17.apk`) | 17.0 |
+| Website | GitHub Pages serves `docs/`: https://crunckcode.github.io/n-indicator/ | 18.0 |
+| iPhone | The same website, added to the Home Screen from Safari | 18.0 |
+| Android | The pages packed inside an app (`install/N-Indicator-version-18.apk`) | 18.0 |
 
 It is plain HTML, CSS and JavaScript. There is no framework and no bundler. The only server is the small optional one in `server/` (parts 14 and 15); without it the app works as before. Keep it that way unless Deepak asks for a change.
 
@@ -75,6 +75,7 @@ logo/       the logo in several forms
 | `account.js` | `Account`: joins the saved things of two phones. No screen code; that is in `app.js`, after rider reports |
 | `privacy.html`, `delete-account.html` | Public pages. Google Play asks for both once there are accounts. Change them when what we keep changes |
 | `features.html` | Describes every feature, in the app and as a page to share. Its texts are rows in `i18n.js` too |
+| `toilet.js` | `Toilet`: whether a toilet is open, and which ones to offer. No screen code; that is in `app.js`, at "Toilets near you" |
 | `mix.js` | `Mix`: a bus and a train in one trip |
 | `watch.js` | `Watch`: which MTA and PATH notices matter for one trip. Written again in `Usual.java`: change both together |
 | `follow.html` | The page behind an "I'm on my way" link. The key is after the `#`, so it never reaches a server |
@@ -91,6 +92,7 @@ logo/       the logo in several forms
 | `timetable.json` | Every station, line, trip and change. One record per line; `k` is its kind: `meta`, `route`, `stop`, `transfers`, `shape`, `line` | `build.py`, `distgen.py`, `railgen.py`, `ferrygen.py`, in that order |
 | `bus.json` | 408 bus lines and about 18,000 stops | `busgen.py` |
 | `addresses.json` | 10,722 streets with house numbers | `addrgen.py` |
+| `restrooms.json` | 1,488 public toilets with place, hours and marks (step-free, key, customers only and so on) | `restroomgen.py` |
 | `toilets.json` | Stations with a toilet, where, and when it is open | `toiletgen.js` (the list is typed in from the MTA page, so read that page again now and then) |
 | `acc.json` | Step-free stations and 430 subway elevators | `accgen.py` |
 | `exits.json`, `signs.json` | Station entrances with the direction each serves, and what the signs call each direction | `exitgen.js` |
@@ -145,6 +147,8 @@ Run everything from `tools/`. Start `node serve.js` in one terminal and the test
 | `node ui20.js` | Log in on the front page, and the features page, in every language | yes |
 | `node ui23.js` | The log in page: Google, the code by email, mistakes, in every language, width and look. Needs miniflare, as above | yes |
 | `node ui21.js es`, `node ui21.js zh 360 dark 1` | Airports, toilets, what a week costs, a shared trip with the real server code. The last number is the text size (1 or 2). Needs miniflare, as above | yes |
+| `node ui24.js es`, `node ui24.js zh 360 dark 2` | Toilets near you: list, arrow, closed or not found, reports with the real server code. Needs miniflare, as above | yes |
+| `node t_toilet.js` | Toilets: hours, seasons, holidays, order, and the data file | no |
 | `node ui22.js es`, `node ui22.js hi 320 '' 2` | Meet in the middle, night route, New to New York, underground mode, how late it usually is | yes |
 | `node axe.js en`, `node axe.js zh dark 2` | Screen reader labels and contrast on every main screen. Needs `npm install --no-save axe-core` | yes |
 | `node ui16.js es` | New route when plans change | yes |
@@ -193,7 +197,7 @@ cd /mnt/d/N-Indicator/android
 ANDROID_JAR=~/android/android-all-14-robolectric-10818077.jar bash build.sh <folder with the signing key>
 ```
 
-- Raise `versionCode` (now 23) and `versionName` in `AndroidManifest.xml` first. Android refuses an update with a lower number.
+- Raise `versionCode` (now 26) and `versionName` in `AndroidManifest.xml` first. Android refuses an update with a lower number.
 - **The signing key is not here.** Deepak has it in the project files on claude.ai (`n-indicator/signing`). Keep it outside this repository. Without the same key, a new version cannot install over the old one.
 - Put the result in `install/` with its version in the name, and keep the last tested one.
 - Test the Android code with `JAVA_HOME=<java 8> bash test/run.sh`. It needs Maven and Java 8 (`openjdk-8-jdk`).
@@ -453,3 +457,16 @@ Deepak asked for "a dedicated login page from where everything will work".
 - Closing the page in any way counts as "without an account". Logging in ends that choice. Logging out and deleting the account lead back to the page.
 - The row on the front page is gone. The round button at the top and Menu, Account still open the page.
 - **Tests:** `serve.js` and `ghp.js` start as someone without an account, so the other tests see the app. Add `?first` to the address to start as a new person.
+
+## 22. Version 18: toilets near you
+
+Deepak: toilets on maps are often hard to find, or closed. So the app says which one **should** be open now, leads there with the arrow, and offers the next one after "It is closed" or "I cannot find it".
+
+- **Never write "Open now" for these.** The hours are printed ones. In 2025 the City Council found about 1 park toilet in 9 closed during its hours.
+- **Way in:** `planTap('wc')` and `data-pa="wc"`. `wcNow` draws the list, `wcGo` one toilet. Both share the position, arrow and street map of "Guide me" (`G.on = 'wc'`).
+- **Data:** the city's list "Public Restrooms" (NYC Open Data `i7jb-7jku`: names, hours, out of use) and OpenStreetMap through Overture (door, New Jersey, more places). Where both have a toilet, the row has the city's hours and OpenStreetMap's place. 490 have no published hours, and the app says so. Keep the OpenStreetMap credit.
+- **Refresh**, two or three times a year: download `https://data.cityofnewyork.us/resource/i7jb-7jku.json?$limit=5000` to `raw/restrooms.json`, then in `tools/` run `python3 -I restroomgen.py <Overture release> ../raw/restrooms.json ../docs/restrooms.json` and `node t_toilet.js`. The script prints hours it cannot read; add them to `HAND`.
+- **Parks** close most toilets at 4 pm in winter and later in warm months; the city does not say how much later. Then the app says "It may still be open". Toilets marked seasonal count as closed from November to March. These months are our estimate.
+- **What a rider says** stays on the phone (`ni-wc-mine`: closed for 12 hours, not found for 90 days). Others see it when two networks agree, for 12 hours. The position is never sent.
+
+**Turn on sharing these reports** (Deepak, once): in `server/` run `npx wrangler@4 deploy`. Then add `"toilets": true` to `docs/server.json`, commit and push. Until then the buttons work on the phone only.

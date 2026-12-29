@@ -15,7 +15,7 @@ Full descriptions: https://crunckcode.github.io/n-indicator/features.html
 | Every day | Next trains and fares, one app for every operator, live times and delays, fastest and shortest routes, bus plus train trips, address search, rail map, works without internet |
 | Finding your way | Arrow to the right station entrance, "will I make it", "I'm lost", follow your trip, new route when plans change, voice directions |
 | Before you go | Usual trip check, planned work, trip alerts, fares and taxi comparison |
-| Airport and travel | When to leave for JFK, Newark or LaGuardia, "I'm on my way" link for family, station toilets, cheapest way to pay for a week |
+| Airport and travel | When to leave for JFK, Newark or LaGuardia, "I'm on my way" link for family, the nearest toilet that should be open, cheapest way to pay for a week |
 | Visitors and night | Lessons for newcomers, trips read aloud, underground mode, night route, meet in the middle, how late each line usually is |
 | For everyone | Step-free routes and elevator outages, larger text, screen reader support, English, Spanish, Hindi and Chinese, light and dark, rider reports |
 | Your things | Home, work and saved trips, optional account (Google or email), share a trip, Android home screen widget, send feedback |
@@ -31,7 +31,7 @@ Some differences: the widget and alerts with the app closed are Android only, an
 
 ## Where the times come from
 
-Timetables and live times are published by the MTA, the Port Authority (PATH), NJ Transit, NYC Ferry and Citi Bike. Addresses come from the Overture Maps Foundation. Station entrances and streets: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). `docs/exits.json` and `docs/streets.json` contain OpenStreetMap data and are available under the [Open Database License](https://opendatacommons.org/licenses/odbl/). Subway entrances also use New York State open data. N-Indicator is not connected with any of them, or with m-Indicator.
+Timetables and live times are published by the MTA, the Port Authority (PATH), NJ Transit, NYC Ferry and Citi Bike. Addresses come from the Overture Maps Foundation. Station entrances and streets: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Toilets: New York City open data, the MTA and OpenStreetMap. `docs/exits.json`, `docs/streets.json` and `docs/restrooms.json` contain OpenStreetMap data and are available under the [Open Database License](https://opendatacommons.org/licenses/odbl/). Subway entrances also use New York State open data. N-Indicator is not connected with any of them, or with m-Indicator.
 
 ## APIs
 
