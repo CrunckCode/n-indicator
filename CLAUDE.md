@@ -43,7 +43,7 @@ Do not undo these without asking.
 
 1. Never commit the Android signing key (`n-indicator.keystore`, `password.txt`) or any API key or Google's client secret. `.gitignore` covers the first two. Never print their contents.
 2. Commit with the GitHub no-reply email. Never put a personal email in the repository.
-3. After changing any file in `docs/`, raise the number in `NAME` in `docs/sw.js`, for example `n-indicator-33` to `n-indicator-34`. Otherwise phones keep the old copy. Raise `VERSION` in `docs/app.js` too.
+3. After changing any file in `docs/`, raise the number in `NAME` in `docs/sw.js`, for example `n-indicator-33` to `n-indicator-34`. Otherwise phones keep the old copy. Raise `VERSION` in `docs/app.js` and the version in `docs/index.html` too.
 4. Every text people see needs a row in `docs/i18n.js`: English | Spanish | Hindi | Chinese (Simplified). No native speaker has checked the Chinese yet.
 5. Ask Deepak before anything that is hard to undo: deleting a repository, rewriting history, making something public, or spending money.
 6. Deepak's messages are short. If one can be read two ways, take the likely meaning, say which one you took, and go on.
