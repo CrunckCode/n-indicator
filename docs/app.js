@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('ni-' + k)) ?? d; } catch { return d; } };
 const keep = (k, v) => { try { localStorage.setItem('ni-' + k, JSON.stringify(v)); } catch {} if (k === 'saved' || Account.KEYS.includes(k)) keep.told?.(); };
 { const t = load('theme', ''); if (t) document.documentElement.dataset.theme = t; window.Phone?.look?.(t); const z = load('size', ''); if (z) document.documentElement.dataset.size = z; }
-const VERSION = '21.0';
+const VERSION = '21.1';
 let T, A, live, places = [], tracks, sel = null, plain_ = false, mapReady, count = 8, shown = [], early = false;
 const S = { from: 'PHAR', to: 'PWTC', fromAs: '', toAs: '', fromAt: null, toAt: null, fromPin: '', toPin: '', stn: 'PHAR', stnAt: null, seg: 'rail', now: true, day: '', time: '' };
 let ACC = null, stepOn = load('step', false);

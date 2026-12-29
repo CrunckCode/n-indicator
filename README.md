@@ -20,7 +20,7 @@ Full descriptions: https://crunckcode.github.io/n-indicator/features.html
 | For everyone | Step-free routes and elevator outages, larger text, screen reader support, English, Spanish, Hindi and Chinese, light and dark, rider reports |
 | Your things | Home, work and saved trips, optional account (Google or email), share a trip, Android home screen widget, send feedback |
 
-Some differences: the widget and alerts with the app closed are Android only, and NJ Transit and buses have printed times only.
+Some differences: the widget and alerts with the app closed are Android only, and NJ Transit has printed times only.
 
 ## Put it on an iPhone
 
