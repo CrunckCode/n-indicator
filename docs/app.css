@@ -327,3 +327,8 @@ h1{flex:1 1 0;min-width:34px;height:40px;flex-wrap:wrap;overflow:hidden;column-g
 .grps summary{font-weight:400}.res.ft{display:flex;align-items:center;gap:14px}.ch.try{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}.ch.try button{flex:none;width:auto;min-height:44px;padding:0 16px;border-radius:22px}
 @keyframes flash_{0%,60%{outline:3px solid #ffb400;outline-offset:3px}100%{outline:3px solid transparent;outline-offset:3px}}.flash{animation:flash_ 2.4s}
 @media(max-width:350px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles>*{min-height:92px}}:root[data-size="2"] .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Version 22: wrong train, stop on the way */
+.wf.tw{align-items:center}.wf.tw>span{font-size:14px;font-weight:600;color:var(--dim)}.wb>small:first-child{color:var(--ink)}#sh .near b,#wr .near b{overflow-wrap:anywhere}
+.new .two button:first-child{color:#fff!important;color:light-dark(#fff,#0B121E)!important}
+@media(max-width:380px){.ug button{grid-template-columns:78px minmax(0,1fr);gap:0 10px}.ug button small{grid-column:2;justify-self:start}}
